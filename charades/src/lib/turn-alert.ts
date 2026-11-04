@@ -1,7 +1,8 @@
 // «YOUR TURN»: a buzz, an 8-bit chime and a blinking title. A phone whose
 // game is not on screen hears nothing: گعدة keeps a playing room's frame up.
 
-import { haptic } from '@/lib/miniapp'
+import { bridgeNow } from '@/lib/gathering/bridge'
+import { haptic, sound } from '@/lib/miniapp'
 
 let audio: AudioContext | null = null
 
@@ -60,7 +61,9 @@ function flashTitle(text: string) {
 
 /** Fire everything for a fresh turn. */
 export function alertTurn(text: string): void {
-  haptic('long')
-  chime()
+  haptic('medium')
+  // The app's sound honours the player's switch; the chime is for a plain browser.
+  if (bridgeNow()) sound('join')
+  else chime()
   flashTitle(text)
 }

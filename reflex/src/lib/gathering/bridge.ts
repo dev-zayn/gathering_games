@@ -94,13 +94,24 @@ export interface TournamentApi {
   join: (opts?: { code?: string }) => Promise<{ id: string; code: string }>
 }
 
+/** The app's own sounds (GAME_BRIDGE.md `playSound`): silent while the player has muted the app. */
+export type SoundId = 'tap' | 'tick' | 'join' | 'leave' | 'win' | 'lose' | 'countdown'
+
 export interface Gathering {
   room: RoomApi
   /** Absent in an app from before tournaments. */
   tournament?: TournamentApi
   player: { me: () => Promise<Player | null> }
   haptic: (type?: 'light' | 'medium' | 'heavy' | 'selection' | 'vibrate') => void
+  playSound: (id: SoundId) => void
+  showSplash: (message?: string) => void
   hideSplash: () => void
+  setAppBar: (visible: boolean) => void
+  setAppBarColor: (color: string) => void
+  setStatusBarColor: (color: string) => void
+  showToast: (opts: { title?: string; subtitle?: string }) => void
+  showDialog: (opts: { title?: string; body?: string; confirmText?: string; cancelText?: string }) => Promise<boolean>
+  celebrate: (opts: { kind?: 'win' | 'lose' | 'draw' | 'rank'; title?: string; message?: string }) => Promise<void>
   close: () => void
   openExternalUrl: (url: string) => Promise<boolean>
 }

@@ -40,6 +40,7 @@ export function DrawPad({ view, lit, yours, record, onTap }: Props) {
   const go = l.lit.includes('bg-coin')
   return (
     <button
+      data-own-feedback
       type="button"
       aria-label={`${l.line} ${l.sub}`}
       disabled={!view.dealt}

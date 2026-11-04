@@ -2,6 +2,7 @@ import { ArrowRight, Play, RotateCcw, Zap } from 'lucide-react'
 import { AppShell } from '@/components/layout/AppShell'
 import { PixelTag } from '@/components/game/PixelTag'
 import { Button } from '@/components/ui/button'
+import { useHostBar } from '@/hooks/use-host-bar'
 import { useHiScores } from '@/lib/hi-scores'
 import { duel } from '../duel-store'
 import { TARGET, useReflex } from '../hooks/use-reflex'
@@ -15,6 +16,7 @@ export function Reflex() {
   const hi = useHiScores().reflex
   const { phase, score, tap, start, rematch } = useReflex()
   const names = { p1: 'لاعب ١', p2: 'لاعب ٢' }
+  useHostBar(false)
 
   return (
     <AppShell>

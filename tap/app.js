@@ -676,6 +676,18 @@
 
   async function enterRoom(current) {
     inRoom = true;
+    // The race has the whole screen; the game keeps a way out of its own.
+    g.hideAppBar();
+    $('leave').hidden = false;
+    $('leave').addEventListener('click', function () {
+      g.haptic('light');
+      g.showDialog({
+        title: 'تطلع من السباق؟',
+        body: 'الغرفة تبقى، وترجع من صفحتها.',
+        confirmText: 'أطلع',
+        cancelText: 'أكمل',
+      }).then(function (ok) { if (ok) g.close(); }, noop);
+    });
     isHost = !!(current.you && current.you.role === 'host');
     me = await g.player.me().catch(function () { return null; });
     members = membersOf(await g.room.members().catch(function () { return []; }));
@@ -693,7 +705,11 @@
       counts = {};
       countdown(race);
     });
-    g.room.on('ended', function (e) { celebrateRank(e && e.results); });
+    g.room.on('ended', function (e) {
+      g.showAppBar();
+      $('leave').hidden = true;
+      celebrateRank(e && e.results);
+    });
     tell(isHost ? 'إنت المضيف: ابدأ لمن يجهز الكل.' : 'المضيف يبدي السباق.');
     // Opened on a room already playing (the app opens every member's game
     // on the start): the `started` event went by before this page was
@@ -1234,6 +1250,10 @@
     var host = await bridgeReady();
     inHost = !!host;
     g = host || browserStub();
+    // The bar and the status bar in the game's own ground.
+    var ground = document.querySelector('meta[name="theme-color"]').content;
+    g.setAppBarColor(ground);
+    g.setStatusBarColor(ground);
 
     var key = $('tap');
     key.addEventListener('pointerdown', function (e) {
@@ -1270,8 +1290,7 @@
     render();
     renderWhere();
     route();
-    // The manifest does not ask for the splash, so this changes nothing
-    // here; a game whose manifest does must send it, on every path.
+    // The manifest asks for the splash: the first screen is honest now.
     post('gathering:ready');
     g.log('سباق النقر جاهز:', inHost ? 'داخل التطبيق' : 'بالمتصفح', inRoom ? (match ? '(مباراة بطولة)' : '(غرفة)') : '(لحالك)');
   }

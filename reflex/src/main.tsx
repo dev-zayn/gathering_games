@@ -4,6 +4,7 @@ import { LazyMotion, domMax } from 'framer-motion'
 import { Direction } from 'radix-ui'
 import './index.css'
 import { Toaster } from '@/components/feedback/Toaster'
+import { wireTapFeedback } from '@/lib/miniapp'
 import { GameGate } from '@/features/arcade/components/GameGate'
 import { App } from '@/features/reflex/components/App'
 
@@ -15,6 +16,8 @@ document.addEventListener('contextmenu', (e) => {
   if (el instanceof Element && el.closest('input, textarea, [contenteditable="true"]')) return
   e.preventDefault()
 })
+
+wireTapFeedback()
 
 const root = document.getElementById('root')
 if (root) {

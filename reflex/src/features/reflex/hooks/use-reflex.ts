@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { submitHiScore } from '@/lib/hi-scores'
-import { haptic } from '@/lib/miniapp'
+import { celebrate, haptic, sound } from '@/lib/miniapp'
 import { between } from '@shared/random'
 
 export type Side = 'p1' | 'p2'
@@ -39,6 +39,7 @@ export function useReflex() {
     setPhase({ kind: 'armed' })
     timer.current = window.setTimeout(() => {
       haptic('long')
+      sound('countdown')
       setPhase({ kind: 'go', at: performance.now() })
     }, between(1500, 4500))
   }
@@ -48,6 +49,7 @@ export function useReflex() {
     setScore(next)
     if (next[winner] >= TARGET) {
       setPhase({ kind: 'match', winner })
+      celebrate({ kind: 'rank', title: winner === 'p1' ? 'فاز لاعب ١' : 'فاز لاعب ٢' })
       return
     }
     setPhase({ kind: 'point', winner, ...point })

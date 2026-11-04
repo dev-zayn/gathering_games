@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react'
+import { bridgeNow } from '@/lib/gathering/bridge'
+import { haptic } from '@/lib/miniapp'
 
 // Global, app-wide messaging. Callable from anywhere — a mutation's onError, an
 // event handler — without a provider:
@@ -64,6 +66,14 @@ function dismiss(id: number) {
 }
 
 function show(variant: ToastVariant, message: string, opts: ToastOptions = {}): number {
+  if (variant === 'error') haptic('medium')
+  // In the app its own toast, which keeps clear of the dock and the chat. One
+  // with an action stays ours: the app's has no key.
+  const g = bridgeNow()
+  if (g && !opts.action) {
+    g.showToast({ title: message })
+    return 0
+  }
   const id = counter++
   const toast: Toast = {
     id,

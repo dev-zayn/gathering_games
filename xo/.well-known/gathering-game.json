@@ -5,7 +5,7 @@
   "mode": "embedded",
   "entry": "${PUBLIC_URL}/xo/",
   "orientation": "portrait",
-  "splash": false,
+  "splash": true,
   "publisher": { "tier": "partner", "name": "عيّنات گعدة" },
   "scopes": ["identity:read", "results:write"],
   "permissions": [],

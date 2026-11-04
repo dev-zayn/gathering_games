@@ -63,6 +63,7 @@ export function SpotDisc({ card, seed, faceUp, tone = 'rule', onSpot, shake = 0,
           const symbol = SYMBOLS[p.symbol]
           return (
             <button
+              data-own-feedback
               key={p.symbol}
               type="button"
               aria-label={symbol?.name ?? '؟'}

@@ -241,6 +241,13 @@ function openLobby(){
 function openRoundOver(v){
   const res=v.result; if(!res) return;
   const w=res.winner;
+  // مرة وحدة لكل جولة: الدور يترسم أكثر من مرة
+  const moment=v.phase+":"+v.round;
+  if(UI.moment!==moment){
+    UI.moment=moment;
+    if(v.phase==="match" && UI.mode==="solo") UI.room.celebrate({kind:v.winner===v.seat?"win":"lose"});
+    else if(v.phase==="round") UI.room.sound(w===v.seat?"win":"lose");
+  }
   // الأسماء من موبايلات ثانية: تنكتب نص، مو HTML
   const N=i=>escapeHtml(nameOf(v,i));
   const title = res.blocked
@@ -563,8 +570,8 @@ function logEvents(v){
   const last=v.last; if(!last || last.n<=UI.lastSeen) return;
   UI.lastSeen=last.n;
   const who=nameOf(v,last.seat);
-  if(last.kind==="play") log(`${who} لعب [${last.tile[0]}|${last.tile[1]}]`);
-  else if(last.kind==="draw") log(`${who} سحب حجرًا`);
+  if(last.kind==="play"){ log(`${who} لعب [${last.tile[0]}|${last.tile[1]}]`); UI.room.sound("tap"); UI.room.haptic("light"); }
+  else if(last.kind==="draw"){ log(`${who} سحب حجرًا`); UI.room.sound("tick"); }
   else if(last.kind==="pass") log(`${who} مرّر الدور`);
   else if(last.kind==="round") log(`بدأت جولة جديدة — يبدأ ${who}`);
   else if(last.kind==="end" && v.result) log(`${nameOf(v,v.result.winner)} فاز بالجولة (+${v.result.gained})`);
@@ -655,6 +662,10 @@ function renderToolbar(){
   const host = room && UI.room && UI.room.isHost();
   $("#newBtn").hidden = room;
   $("#endBtn").hidden = !(host && UI.snap.room && UI.snap.room.stage==="playing");
+  // باللعب الشاشة كلها للعبة، وطريق الطلعة بيدها
+  const playing = room && UI.snap.phase==="live" && !!UI.snap.room && UI.snap.room.stage==="playing";
+  $("#leaveBtn").hidden = !playing;
+  if(UI.room) UI.room.setBar(!playing);
 }
 
 /* ====================== السجل والتنبيهات ====================== */
@@ -746,4 +757,10 @@ setInterval(()=>{
 /* بدء: نسأل گعدة إذا انفتحت اللعبة بغرفة؛ برّاها، اللعب ضد الكمبيوتر */
 setStatus("مرحبًا بك!");
 UI.room = R.connect(onRoom);
+$("#leaveBtn").onclick=()=>UI.room.askToLeave();
+// كل زر يرد على الإصبع
+document.addEventListener("click",e=>{
+  const hit=e.target instanceof Element && e.target.closest("button");
+  if(hit && !hit.disabled) UI.room.haptic("selection");
+},{capture:true});
 })();

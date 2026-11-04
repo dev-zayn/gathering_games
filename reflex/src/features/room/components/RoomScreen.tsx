@@ -5,12 +5,14 @@ import { PixelTag } from '@/components/game/PixelTag'
 import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import { GAME } from '@/features/arcade/data/games'
+import { useHostBar } from '@/hooks/use-host-bar'
 import { joinRound, realtime } from '@/lib/realtime/connection'
 import { useRoom } from '../hooks/use-room'
 import { ConnectionPill } from './ConnectionPill'
 import { FrontDoor } from './FrontDoor'
 import { GameDoor } from './GameDoor'
 import { GameLobby } from './GameLobby'
+import { LeaveKey } from './LeaveKey'
 import { GamePlay } from './GamePlay'
 import { MatchBanner } from './MatchBanner'
 import { PlayerList } from './PlayerList'
@@ -25,6 +27,9 @@ import { TurnAlert } from './TurnAlert'
 export function RoomScreen({ game }: { game: OnlineGameId }) {
   const { room, phase, status, results, isHost, clockOffset, match } = useRoom()
   const info = GAME
+  // In play the game has the whole screen, under its own navigation.
+  const immersive = phase === 'live' && !!room && room.stage !== 'lobby'
+  useHostBar(!immersive)
 
   useEffect(() => {
     void joinRound(game)
@@ -34,9 +39,10 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
     <AppShell>
       <TurnAlert />
       <div className="flex flex-1 flex-col gap-4 px-4 pt-safe-4 pb-safe-8 pixel-grid">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           {phase === 'no-room' ? <span /> : <ConnectionPill status={status} />}
           {room && <PixelTag className="text-coin">{`ROOM ${room.code}`}</PixelTag>}
+          {immersive && <LeaveKey />}
         </div>
 
         {match && phase !== 'no-room' && <MatchBanner match={match} room={room} />}
@@ -65,7 +71,7 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
             {/* Once the mini-game is decided its own key shows the results. */}
             {isHost && room.view?.phase !== 'over' && (
               <div className="mt-auto flex flex-col gap-1 pt-4">
-                <Button variant="ghost" size="sm" className="text-ink-faint" onClick={() => void realtime.finish()}>
+                <Button variant="ghost" size="sm" className="text-ink-faint" onClick={() => void realtime.askToFinish()}>
                   <Trophy />
                   إنهاء الجولة وعرض النتائج
                 </Button>

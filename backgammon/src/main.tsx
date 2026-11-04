@@ -5,6 +5,7 @@ import { Direction } from 'radix-ui'
 import './index.css'
 import { App } from '@/App'
 import { Toaster } from '@/components/feedback/Toaster'
+import { wireTapFeedback } from '@/lib/miniapp'
 import { IntroGate } from '@/features/intro/IntroGate'
 
 // App-like touch: suppress the webview's long-press context menu on the
@@ -15,6 +16,8 @@ document.addEventListener('contextmenu', (e) => {
   if (el instanceof Element && el.closest('input, textarea, [contenteditable="true"]')) return
   e.preventDefault()
 })
+
+wireTapFeedback()
 
 const root = document.getElementById('root')
 if (root) {

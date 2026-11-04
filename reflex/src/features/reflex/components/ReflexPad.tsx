@@ -46,6 +46,7 @@ export function ReflexPad({ side, name, score, phase, onTap }: Props) {
 
   return (
     <button
+      data-own-feedback
       type="button"
       aria-label={`${name}: ${line}`}
       onPointerDown={(e) => {

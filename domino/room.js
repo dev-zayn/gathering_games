@@ -389,6 +389,13 @@
       player: { me: function () { return Promise.resolve({ id: id, nickname: name }); } },
       haptic: function () {},
       hideSplash: function () {},
+      showSplash: function () {},
+      setAppBar: function () {},
+      setAppBarColor: function () {},
+      setStatusBarColor: function () {},
+      playSound: function () {},
+      celebrate: function () { return Promise.resolve(); },
+      showDialog: function (o) { return Promise.resolve(window.confirm(o.title || '')); },
       close: function () { location.reload(); },
       openExternalUrl: function (url) { return Promise.resolve(window.open(url, '_blank', 'noopener') !== null); },
     };
@@ -408,6 +415,7 @@
 
     function show(room, offset) {
       clearInterval(syncTimer);
+      if (!snap.room && g) g.hideSplash();
       var turn = room.yourTurn;
       if (turn && turn !== (snap.room && snap.room.yourTurn)) set({ turn: { text: turn, id: ((snap.turn && snap.turn.id) || 0) + 1 } });
       else if (!turn && snap.turn) set({ turn: null });
@@ -456,8 +464,26 @@
       g.room.current().then(function (info) { if (info && info.tournament) set({ match: info.tournament }); }, function () {});
     }
 
+    /** This phone's result, in the app's celebration. */
+    function celebrateResults(results) {
+      var rows = results || [];
+      var rankOf = function (r) { return r.rank || 1 + rows.filter(function (o) { return o.score > r.score; }).length; };
+      var mine = rows.filter(function (r) { return r.player === me; })[0];
+      if (!mine || rows.every(function (r) { return r.score === 0; })) return;
+      var rank = rankOf(mine);
+      var kind = rows.every(function (r) { return rankOf(r) === rank; }) ? 'draw'
+        : rank === 1 ? 'win' : rows.length === 2 ? 'lose' : 'rank';
+      g.celebrate(kind === 'rank' ? { kind: kind, title: 'طلعت بالمركز ' + rank } : { kind: kind }).catch(function () {});
+    }
+
     async function join() {
       g = await bridge();
+      if (g) {
+        // The bar and the status bar in the game's own felt.
+        var felt = document.querySelector('meta[name="theme-color"]').content;
+        g.setAppBarColor(felt);
+        g.setStatusBarColor(felt);
+      }
       var info = g ? await g.room.current().catch(function () { return null; }) : null;
       if (!g || !info || info.status !== 'playing') {
         var self = g ? await g.player.me().catch(function () { return null; }) : null;
@@ -471,12 +497,18 @@
       hostId = (members.filter(function (m) { return m.role === 'host'; })[0] || {}).id || '';
       roomKey = 'arcade.domino.table.' + info.id + '.' + info.round;
       set({ phase: 'waiting', status: 'open', me: self2, inApp: true, match: info.tournament || null });
-      if (g.hideSplash) g.hideSplash();
+      // The first view lowers it; a guest may wait on the host's page.
+      if (hostId !== me) g.showSplash('ننتظر موبايل صاحب الغرفة…');
 
+      var here = members.filter(function (m) { return m.connected; }).length;
       g.room.on('message', function (d) { onMessage(d.from, d.data, d.to); });
       g.room.on('members', function (list) {
         var arr = Array.isArray(list) ? list : (list && list.list) || [];
         if (table) table.setMembers(arr);
+        var now = arr.filter(function (m) { return m.connected; }).length;
+        if (now > here) g.playSound('join');
+        else if (now < here) g.playSound('leave');
+        here = now;
       });
       g.room.on('host', function (d) {
         hostId = d.player;
@@ -496,6 +528,8 @@
         table = null;
         save(null);
         set({ phase: 'ended', results: d.results, turn: null });
+        g.hideSplash();
+        celebrateResults(d.results);
         if (snap.match) setTimeout(readMatch, 1500);
       });
       g.room.on('connection', function (d) {
@@ -538,6 +572,18 @@
       openTournament: function () { if (g && g.tournament) g.tournament.open().catch(function () {}); },
       openUrl: function (url) { if (g && !g.__dev) { g.openExternalUrl(url).catch(function () {}); return true; } return false; },
       haptic: function (kind) { try { if (g) g.haptic(kind || 'light'); else if (navigator.vibrate) navigator.vibrate(15); } catch (e) { /* none */ } },
+      sound: function (id) { if (g) g.playSound(id); },
+      celebrate: function (o) { if (g) g.celebrate(o).catch(function () {}); },
+      setBar: function (shown) { if (g) g.setAppBar(shown); },
+      askToLeave: function () {
+        if (!g) return;
+        g.showDialog({
+          title: 'تطلع من اللعبة؟',
+          body: 'الغرفة تبقى، وترجع للعبة من صفحة الغرفة.',
+          confirmText: 'أطلع',
+          cancelText: 'أكمل',
+        }).then(function (ok) { if (ok) g.close(); }, function () {});
+      },
       dismissTurn: function () { set({ turn: null }); },
       close: function () { if (g) g.close(); },
       isHost: function () { return !!table; },

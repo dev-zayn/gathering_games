@@ -136,7 +136,15 @@ export function devBridge(): Gathering {
     },
     player: { me: () => Promise.resolve({ id, nickname: name }) },
     haptic: () => undefined,
+    playSound: () => undefined,
+    showSplash: () => undefined,
     hideSplash: () => undefined,
+    setAppBar: () => undefined,
+    setAppBarColor: () => undefined,
+    setStatusBarColor: () => undefined,
+    showToast: () => undefined,
+    showDialog: (opts) => Promise.resolve(window.confirm(opts.title ?? opts.body ?? '')),
+    celebrate: () => Promise.resolve(),
     close: () => {
       location.reload()
     },

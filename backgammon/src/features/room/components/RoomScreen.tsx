@@ -3,12 +3,14 @@ import { Flag, Loader2 } from 'lucide-react'
 import type { OnlineGameId } from '@shared/games'
 import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
+import { useHostBar } from '@/hooks/use-host-bar'
 import { joinRound, realtime } from '@/lib/realtime/connection'
 import { useRoom } from '../hooks/use-room'
 import { ConnectionPill } from './ConnectionPill'
 import { FrontDoor } from './FrontDoor'
 import { GameDoor } from './GameDoor'
 import { GameLobby } from './GameLobby'
+import { LeaveKey } from './LeaveKey'
 import { GamePlay } from './GamePlay'
 import { MatchBanner } from './MatchBanner'
 import { PlayerList } from './PlayerList'
@@ -28,11 +30,16 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
   }, [game])
 
   const playing = phase !== 'no-room' && phase !== 'ended' && room?.stage === 'playing'
+  // In play the game has the whole screen, under its own navigation.
+  useHostBar(!playing)
   return (
     <AppShell>
       <TurnAlert />
       <div className="flex flex-1 flex-col gap-3 px-3 pt-safe-3 pb-safe-4 board-chrome-70">
-        <ConnectionPill status={status} />
+        <div className="flex min-h-7 items-center justify-between">
+          <ConnectionPill status={status} />
+          {playing && <LeaveKey />}
+        </div>
         {match && phase !== 'no-room' && <MatchBanner match={match} room={room} />}
 
         {phase === 'booting' || phase === 'waiting' ? (
@@ -57,7 +64,7 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
 
         {/* The host may end the round early: the scores as they stand. */}
         {playing && isHost && room.view?.phase !== 'over' && (
-          <Button variant="ghost" size="sm" className="mt-auto self-center text-ink-faint" onClick={() => void realtime.finish()}>
+          <Button variant="ghost" size="sm" className="mt-auto self-center text-ink-faint" onClick={() => void realtime.askToFinish()}>
             <Flag />
             إنهاء الجولة بالنتيجة الحالية
           </Button>

@@ -6,6 +6,7 @@ import { HostClock } from '@/lib/gathering/host-clock'
 import { Table, type TableSnapshot } from '@/lib/gathering/table'
 import { readWire, type Wire } from '@/lib/gathering/wire'
 import { toast } from '@/lib/toast-store'
+import { ask, celebrateResults, haptic, sound, splashDown, splashSays, wearGameColour } from '@/lib/miniapp'
 import { alertTurn } from '@/lib/turn-alert'
 
 // This phone's place in the round, over گعدة's room (lib/gathering). The
@@ -78,9 +79,22 @@ function set(patch: Partial<Snapshot>) {
   })
 }
 
+/** Where the game stands, in a view that says. */
+const phaseOf = (room: RoomView) => (room.view as { phase?: unknown } | null | undefined)?.phase
+
 /** A view arrived (from the host's page, or this page's own table). */
 function show(room: RoomView, clockOffset: number) {
   window.clearInterval(syncTimer)
+  if (!snapshot.room) splashDown()
+  // The round under way: the game takes the screen.
+  if (snapshot.room?.stage === 'lobby' && room.stage !== 'lobby') {
+    sound('countdown')
+    haptic('medium')
+  } else if (snapshot.room && phaseOf(snapshot.room) !== phaseOf(room)) {
+    // The game moved on (a reveal, a new turn, the vote): the phone says so.
+    sound('tick')
+    haptic('short')
+  }
   const turn = room.yourTurn
   if (turn && turn !== snapshot.room?.yourTurn) {
     alertTurn(turn)
@@ -180,18 +194,22 @@ let joining: Promise<void> | null = null
 
 /** Reads the room this page was opened into and takes its place in the round, once per page. */
 export function joinRound(game: OnlineGameId): Promise<void> {
-  joining ??= join(game)
+  joining ??= join(game).catch(() => {
+    // The room could not be read: never leave the player behind the splash.
+    set({ phase: 'no-room', status: 'idle', inApp: !!g, tournaments: !!g?.tournament })
+    toast.error('ما گدرنا نقرأ الغرفة، جرّب مرة ثانية')
+  })
   return joining
 }
 
 async function join(game: OnlineGameId): Promise<void> {
   g = await bridge()
+  wearGameColour()
   const info = await g?.room.current().catch(() => null)
   if (!g || info?.status !== 'playing') {
     // Opened on its own: the front door, with the way into a room.
     const self = await g?.player.me().catch(() => null)
     set({ phase: 'no-room', status: 'idle', me: self ?? null, inApp: !!g, tournaments: !!g?.tournament })
-    g?.hideSplash()
     return
   }
   const members = await g.room.members()
@@ -200,13 +218,19 @@ async function join(game: OnlineGameId): Promise<void> {
   hostId = members.find((m) => m.role === 'host')?.id ?? ''
   roomKey = `arcade.table.${info.id}.${String(info.round)}`
   set({ phase: 'waiting', status: 'open', match: info.tournament ?? null })
-  g.hideSplash()
+  // The first view lowers it; a guest may wait on the host's page.
+  if (hostId !== me) splashSays('ننتظر موبايل صاحب الغرفة…')
 
   g.room.on('message', (d) => {
     onMessage(d.from, d.data, d.to)
   })
+  let here = new Set(members.filter((m) => m.connected).map((m) => m.id))
   g.room.on('members', (list) => {
     table?.setMembers(list)
+    const now = new Set(list.filter((m) => m.connected).map((m) => m.id))
+    if ([...now].some((id) => !here.has(id))) sound('join')
+    else if ([...here].some((id) => !now.has(id))) sound('leave')
+    here = now
   })
   g.room.on('host', (d) => {
     hostId = d.player
@@ -231,6 +255,8 @@ async function join(game: OnlineGameId): Promise<void> {
     table = null
     saveSnapshot(null)
     set({ phase: 'ended', results: d.results, turn: null })
+    splashDown()
+    celebrateResults(d.results, me)
     // The app counts a match room's round as it closes: its tally a moment later.
     if (snapshot.match) window.setTimeout(readMatch, 1500)
   })
@@ -287,6 +313,16 @@ export const realtime = {
     } catch {
       toast.error('ما گدرنا ننهي الجولة، جرّب مرة ثانية')
     }
+  },
+  /** The host's end of the round, behind a question: everyone's round stops. */
+  async askToFinish(): Promise<void> {
+    const end = await ask({
+      title: 'تنهي الجولة؟',
+      body: 'الجولة تخلص للكل، وتطلع النتائج مثل ما هي هسه.',
+      confirmText: 'أنهيها',
+      cancelText: 'نكمل',
+    })
+    if (end) await realtime.finish()
   },
   /**
    * Into a room from the front door: `create` makes one with this phone as

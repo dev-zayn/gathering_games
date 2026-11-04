@@ -1,14 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PixelSprite } from '@/components/PixelSprite'
 import { PixelTag } from '@/components/game/PixelTag'
-import { haptic } from '@/lib/miniapp'
+import { splashDown } from '@/lib/miniapp'
 import { cn } from '@/lib/utils'
 import type { GameInfo } from '../data/games'
 import { usePosterReady } from '../hooks/use-poster-ready'
-
-const BLOCKS = 12
-/** The bar fills block by block over this long (and never ends sooner). */
-const FILL_MS = 1500
 
 const TUBES = { coin: 'text-coin', neon: 'text-neon', plasma: 'text-plasma' } as const
 
@@ -18,19 +14,22 @@ interface Props {
 }
 
 /**
- * A game's loading screen, as a cabinet would boot it: the tube switches on
- * into the poster, an 8-bit bar fills along the bottom, and «PRESS START»
- * blinks once it's ready. A tap at any moment starts the game — the tube
- * collapses to a line and the game is already mounted underneath.
+ * A game's attract screen, once the app's splash has loaded it: the tube
+ * switches on into the poster and «PRESS START» blinks. A tap starts the game —
+ * the tube collapses to a line and the game is already mounted underneath.
  */
 export function GameIntro({ game, onDone }: Props) {
-  const ready = usePosterReady(game.poster, FILL_MS)
+  const ready = usePosterReady(game.poster, 0)
   const [leaving, setLeaving] = useState(false)
   const tube = TUBES[game.tone]
 
+  // The poster has decoded: the splash can hand over to a whole picture.
+  useEffect(() => {
+    if (ready) splashDown()
+  }, [ready])
+
   const start = () => {
     if (leaving) return
-    haptic()
     setLeaving(true)
     window.setTimeout(onDone, 340)
   }
@@ -45,7 +44,7 @@ export function GameIntro({ game, onDone }: Props) {
       <div
         className={cn(
           'relative flex h-full w-full max-w-md flex-col overflow-hidden',
-          leaving ? 'animate-crt-off' : 'animate-crt-on',
+          leaving ? 'animate-crt-off' : ready ? 'animate-crt-on' : 'invisible',
         )}
       >
         {game.poster ? (
@@ -72,25 +71,7 @@ export function GameIntro({ game, onDone }: Props) {
 
         <div className="relative mt-auto flex flex-col items-center gap-4 px-6 pb-safe-8">
           <p className={cn('font-display text-32 font-extrabold glow-text', tube)}>{game.title}</p>
-          <div
-            role="progressbar"
-            aria-label="جاري التحميل"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={ready ? 100 : undefined}
-            className={cn('flex w-full gap-1 rounded-control border-2 border-current bg-screen/70 p-1', tube)}
-          >
-            {Array.from({ length: BLOCKS }, (_, i) => (
-              <span
-                key={i}
-                className="h-3 flex-1 animate-block-on bg-current"
-                style={{ animationDelay: `${String(Math.round(((i + 1) * FILL_MS) / BLOCKS))}ms` }}
-              />
-            ))}
-          </div>
-          <PixelTag className={cn('text-12', ready ? 'animate-blink text-coin glow-text' : 'text-ink-faint')}>
-            {ready ? 'PRESS START' : 'LOADING…'}
-          </PixelTag>
+          <PixelTag className="animate-blink text-12 text-coin glow-text">PRESS START</PixelTag>
         </div>
       </div>
     </button>

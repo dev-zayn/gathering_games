@@ -105,6 +105,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .key.primary:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 3px 0 var(--accent-pressed), 0 0 0 transparent; }
 .key.ghost { background: rgba(244, 245, 250, 0.06); border-color: transparent; box-shadow: none; }
 .key.ghost:active:not(:disabled) { background: rgba(244, 245, 250, 0.10); box-shadow: none; }
+.top-keys { display: flex; gap: 8px; flex: none; }
 .key.corner { padding: 0 16px; font-size: 13.5px; flex: none; }
 
 /* ---------- the best score and the clock ---------- */

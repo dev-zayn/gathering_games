@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { sound } from '@/lib/miniapp'
 
 /** Whole seconds left until `until` on the host's clock, ticking while there are any. */
 export function useCountdown(until: number, clockOffset: number): number {
@@ -14,6 +15,11 @@ export function useCountdown(until: number, clockOffset: number): number {
       window.clearInterval(timer)
     }
   }, [until, clockOffset])
+
+  // Each second of the count heard, and the go.
+  useEffect(() => {
+    sound(secs > 0 ? 'tick' : 'countdown')
+  }, [secs])
 
   return secs
 }

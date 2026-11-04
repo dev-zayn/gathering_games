@@ -19,6 +19,8 @@ as a studio would ship one: a page beside its manifest at
 | `spot-it/` | `arcade.spot-it` | 2–8 | لگطها!: any two cards share one symbol; first to tap it wins. The box's five mini-games, a race made fair over Wi-Fi. |
 | `giant-uno/` | `arcade.giant-uno` | 2–10 | بقت وحدة!: the colour-and-number card game (the Giant edition's 108 cards, its blank house-rule wilds): match the pile, Draw Four challenges, say «وحدة!» on your last card. One hand, or hands to 200 or 500. |
 | `backgammon/` | `arcade.backgammon` | 2 | طاولي: backgammon by the box's rules (the cube, gammons, Crawford), each side on its own phone; without a room, against الحجّي or two on one phone. A look of its own: a Baghdad café at night, not the arcade's. |
+| `coup/` | `arcade.coup` | 2–6 | انقلاب: Coup by the box's rules: two hidden characters each, claim any of them, «ما أصدّگ!» to challenge, block, coup. The Ambassador or the newer edition's Inquisitor, one game or the first to 2/3. A look of its own: a palace at midnight, the six characters' emblems. |
+| `monopoly/` | `arcade.monopoly` | 2–8 | طابو: Monopoly by the box's rules on a board of Iraq's places (Baghdad's markets to Baghdad Tower): each on their own phone, computer players in any free seat, or alone against the computer. Must-ask rent, auctions, even building, trades at any time. A look of its own: the Ishtar Gate at night, a toy city in CSS 3D, every picture a moving SVG. |
 | `domino/` | `arcade.domino` | 2–4 | الدومينو: double-six dominoes, each player on their own phone (the host's phone deals and sends every phone its own hand), or one player against the computer outside a room. A plain game; its source is github.com/haider-majid/domino. |
 
 ## Two shapes
@@ -26,23 +28,52 @@ as a studio would ship one: a page beside its manifest at
 - **A plain game** (`xo`, `tap`, `domino`): the folder is the page. No build step,
   nothing loaded from the network; opened from disk in a desktop browser, a
   stand-in bridge keeps it working.
-- **A built game** (the eight arcade games): a React + Vite project of its
+- **A built game** (the ten arcade games): a React + Vite project of its
   own (`bun install`, `bun run build`, `bun run lint`, `bun run test`), with
   its own `package.json`, `bun.lock`, tests, README and CLAUDE.md. The
   manifest's source is `public/.well-known/`; the build puts the page and
   the manifest in `dist/`. The first five began as one project and share a
   kit (components, the bridge, the host's table, the look); `spot-it` was
-  built from منو أكثر واحد؟'s copy, `giant-uno` from `spot-it`'s and
-  `backgammon` from `giant-uno`'s (the logic only: its look is its own). Each holds its own copy cut down to what
+  built from منو أكثر واحد؟'s copy, `giant-uno` from `spot-it`'s,
+  `backgammon` from `giant-uno`'s, `coup` from `backgammon`'s and `monopoly`
+  from `coup`'s (the logic only: each look is its own). Each holds its own copy cut down to what
   it uses: change the kit in each game that has it. Only `spot-it`'s and
   `reflex`'s copies read the host's clock (`host-clock.ts`, `ping`/`pong` on
   the wire), which a reaction race needs.
+
+## What every game takes from the frame
+
+The app's whole surface (`../gathering_app/docs/GAME_BRIDGE.md`), the same way
+in each game; in a built game through `src/lib/miniapp.ts` and `src/hooks/use-host-bar.ts`:
+
+- **The splash is the loading screen.** Every manifest says `splash: true`; the
+  page lowers it (`hideSplash`) when its first screen is honest: the poster or
+  the front door outside a room, the first view in a round. A guest waiting on
+  the host's page reads that on the splash (`showSplash(line)`). No game draws
+  a loading bar of its own. Outside a room the poster, the box or the palace
+  doors follow as an attract screen; a round goes straight to the game.
+- **The bar wears the game's colour** (`setAppBarColor`, `setStatusBarColor`,
+  from the page's `theme-color`). **In play the game hides it** (`setAppBar`)
+  and has its own navigation, the way out behind `showDialog`, because an iPhone
+  has no back key. It comes back when the round ends. On Android the app stops
+  the frame under the status bar. `xo` keeps the bar: it is the samples' shape for
+  a game that leaves it up, and it holds the chat's key.
+- **Every round ends in `celebrate`,** each phone with its own result. A game
+  played without a room celebrates too.
+- **Haptics and sounds:** every button answers the thumb (`selection`, `tap`), and
+  a surface tapped against the clock carries `data-own-feedback` and answers for
+  itself. The game's own turn, a phase moving on, the go, the last seconds of a
+  clock, someone joining or dropping use `haptic` and `playSound`, which honour
+  the player's sound switch. `backgammon`, `coup` and `monopoly` also have their own Web Audio
+  sounds, which that switch does not reach yet (`monopoly` has its own switch in «أكثر»).
+- **Toasts** are the app's (`showToast`); only one with an action key stays the game's.
+  The host's early end of a round is behind `showDialog`.
 
 ## Tournaments
 
 The room games take part in the platform's tournaments
 (`../gathering/docs/TOURNAMENTS.md`) through `window.gathering.tournament`.
-Opened outside a room, `xo`, `tap`, `reflex`, `spot-it`, `giant-uno` and `backgammon` offer «سوّي
+Opened outside a room, `xo`, `tap`, `reflex`, `spot-it`, `giant-uno`, `backgammon`, `coup` and `monopoly` offer «سوّي
 بطولة» and «انضم لبطولة» (any format: they seat two), and the four other
 arcade room games offer a league («سوّي دوري»: they seat three or more, too
 many for a knockout's duels). In a match room each shows a
@@ -58,15 +89,18 @@ other from the folder itself, and `${PUBLIC_URL}` in a manifest or a page is
 filled in with the server's address.
 
     cd ../gathering
-    make games      # build the five arcade games, then the brand check over this folder
+    make games      # build the arcade games, then the brand check over this folder
     PUBLIC_URL=http://localhost:8091 API_URL=http://localhost:8080 make fixtures
 
-For a phone on the Wi-Fi, `PUBLIC_URL` is the Mac's address
-(`http://<ip>:8091`). The registry keeps each game's manifest address, so
-after the address changes, move every game to it from the console (or
-`PUT /v1/admin/games/{id}/manifest`). `scripts/games-on-wifi.sh` in
-`../gathering` does both at once: it restarts the fixtures on :8093 at the
-Mac's current address and moves every game there.
+The registry keeps each game's manifest address, so the games live at
+`http://localhost:8091`, which no change of network breaks: an iOS simulator
+reaches the Mac's localhost as is, an Android emulator through `adb reverse
+tcp:8091 tcp:8091` (and `tcp:8080` for the api). `scripts/games-local.sh` in
+`../gathering` restarts the fixtures there, runs the `adb reverse` for every
+emulator it sees and moves every game in the registry to them. A phone on
+the Wi-Fi cannot reach the Mac's localhost: `scripts/games-local.sh wifi`
+serves and moves them at the Mac's address instead, again after every
+change of network.
 
 ## Adding a game
 

@@ -5,7 +5,7 @@
   "mode": "embedded",
   "entry": "${PUBLIC_URL}/tap/",
   "orientation": "portrait",
-  "splash": false,
+  "splash": true,
   "publisher": { "tier": "partner", "name": "عيّنات گعدة" },
   "scopes": ["identity:read", "results:write"],
   "permissions": [],
@@ -16,6 +16,7 @@
     "lan": true,
     "state": "none",
     "rejoin": false,
-    "spectators": true
+    "spectators": true,
+    "chat": false
   }
 }

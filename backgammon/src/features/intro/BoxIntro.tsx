@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BoxLid } from '@/components/art/BoxLid'
 import { TeaGlass } from '@/components/art/TeaGlass'
-import { haptic } from '@/lib/miniapp'
+import { splashDown } from '@/lib/miniapp'
 import { clack } from '@/lib/sound'
 import { cn } from '@/lib/utils'
 import { GAME } from '@/features/backgammon/data/game'
@@ -11,16 +11,19 @@ interface Props {
 }
 
 /**
- * The game's loading screen: the closed box on a café table under the
+ * The game's attract screen, once the app's splash has loaded it: the closed box on a café table under the
  * lamp, a glass of tea beside it. A tap anywhere swings the lid open on
  * its hinge, and the table (already set up underneath) shows through.
  */
 export function BoxIntro({ onDone }: Props) {
   const [opening, setOpening] = useState(false)
 
+  useEffect(() => {
+    splashDown()
+  }, [])
+
   const open = () => {
     if (opening) return
-    haptic()
     clack()
     setOpening(true)
     window.setTimeout(onDone, 760)

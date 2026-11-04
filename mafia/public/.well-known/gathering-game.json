@@ -5,7 +5,7 @@
   "mode": "embedded",
   "entry": "${PUBLIC_URL}/mafia/",
   "orientation": "portrait",
-  "splash": false,
+  "splash": true,
   "publisher": {
     "tier": "partner",
     "name": "أركيد گعدة"

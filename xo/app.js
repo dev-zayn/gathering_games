@@ -1247,6 +1247,10 @@
     var host = await bridgeReady();
     inHost = !!host;
     g = host || browserStub();
+    // The bar and the status bar in the game's own ground.
+    var ground = document.querySelector('meta[name="theme-color"]').content;
+    g.setAppBarColor(ground);
+    g.setStatusBarColor(ground);
 
     buildBoard();
     $('again').addEventListener('click', function () { again(); });
@@ -1276,8 +1280,7 @@
     render();
     renderWhere();
     route();
-    // The manifest does not ask for the splash, so this changes nothing
-    // here; a game whose manifest does must send it, on every path.
+    // The manifest asks for the splash: the first screen is honest now.
     post('gathering:ready');
     g.log('إكس أو جاهزة:', inHost ? 'داخل التطبيق' : 'بالمتصفح', inRoom ? (match ? '(مباراة بطولة)' : '(غرفة)') : '(تمرين)');
   }

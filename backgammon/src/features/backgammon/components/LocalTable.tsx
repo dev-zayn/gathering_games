@@ -1,6 +1,9 @@
+import { useEffect } from 'react'
 import { ArrowRight, ChevronsLeft, RotateCcw } from 'lucide-react'
 import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
+import { useHostBar } from '@/hooks/use-host-bar'
+import { celebrate } from '@/lib/miniapp'
 import { cn } from '@/lib/utils'
 import { useLocalMatch } from '../hooks/use-local-match'
 import { localStore, localTable, rematch } from '../local-store'
@@ -13,6 +16,15 @@ import { BackgammonTable } from './BackgammonTable'
  */
 export function LocalTable() {
   const local = useLocalMatch()
+  useHostBar(false)
+  const winner = local?.view.phase === 'over' ? local.view.winner : null
+  const names = local?.match.names
+  const vsBot = local?.match.mode === 'bot'
+  useEffect(() => {
+    if (winner === null || !names) return
+    if (vsBot) celebrate({ kind: winner === 0 ? 'win' : 'lose' })
+    else celebrate({ kind: 'rank', title: `فاز ${names[winner]}` })
+  }, [winner, names, vsBot])
   if (!local) return null
   const { match, view, controller, act } = local
   const bot = match.mode === 'bot'
