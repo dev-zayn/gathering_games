@@ -1,0 +1,104 @@
+import type { Dice, MonoEvent } from '@shared/protocol'
+import { THEATRE } from '@shared/timing'
+import { haptic } from '@/lib/miniapp'
+import { clank, diceLand, diceRattle } from '@/lib/sound'
+import { diceFist } from '../dice-store'
+import { WORDS } from '../data/words'
+import { nameOf, tokenOf } from '../lib/people'
+import { CONTACTS } from '../lib/dice-path'
+import { screenSize, type Point } from '../lib/places'
+import { landing } from '../lib/dice-landing'
+import { Dice3D } from '../moments/Dice3D'
+import { JailDice } from '../moments/JailDice'
+import { OrderTag } from '../moments/OrderTag'
+import { Poster } from '../moments/Poster'
+import { Ring } from '../moments/Ring'
+import type { Run } from '../run'
+import { jolt } from './kit'
+
+type Roll = Extract<MonoEvent, { k: 'roll' }>
+type OrderRoll = Extract<MonoEvent, { k: 'orderRoll' }>
+type JailTry = Extract<MonoEvent, { k: 'jailTry' }>
+
+const THROW = 1080
+const LINGER = 720
+
+/** The throw's knocks on the table, each softer. */
+function knocks(run: Run, ms: number) {
+  run.cue(CONTACTS[0] * ms, () => {
+    diceLand(1)
+    haptic('short')
+  })
+  run.cue(CONTACTS[1] * ms, () => {
+    diceLand(0.6)
+  })
+  run.cue(CONTACTS[2] * ms, () => {
+    diceLand(0.3)
+  })
+}
+
+function throwDice(run: Run, dice: Dice, cracked: boolean): Point {
+  const { w, h } = screenSize()
+  const held = diceFist.take()
+  const under = { x: w / 2 + 40, y: h + 70 }
+  const start: readonly [Point, Point] = held ? landing(held, 22) : [{ x: under.x - 40, y: under.y }, { x: under.x + 30, y: under.y + 20 }]
+  const at = { x: w / 2, y: h * 0.52 }
+  diceRattle()
+  run.show('world', Dice3D, { dice, from: start, to: landing(at, 46), ms: run.t(THROW), lingerMs: run.t(LINGER), cracked }, THROW + LINGER)
+  knocks(run, THROW)
+  return at
+}
+
+export async function rollScript(run: Run, e: Roll): Promise<void> {
+  const third = e.doubles && e.streak >= 3
+  const at = throwDice(run, e.dice, third)
+  await run.wait(CONTACTS[2] * THROW)
+  if (e.doubles) {
+    const { h } = screenSize()
+    const wordAt = { x: at.x, y: h * 0.68 }
+    run.show('big', Ring, { x: at.x, y: at.y, size: 120, color: third ? 'var(--color-crimson-lit)' : 'var(--color-gold-lit)', ms: run.t(460), to: 2.4 }, 480)
+    if (third) {
+      run.show('big', Poster, { ...wordAt, ms: run.t(1050), plate: 'crimson', size: 'text-48', children: WORDS.thirdDouble }, 1060)
+      run.cue(120, () => {
+        clank()
+        jolt(true)
+        haptic('long')
+      })
+    } else {
+      run.show('big', Poster, { ...wordAt, ms: run.t(1050), plate: 'gold', size: 'text-48', children: WORDS.doubles }, 1060)
+      run.cue(40, () => {
+        haptic('medium')
+      })
+    }
+  }
+  run.land()
+  await run.wait(THEATRE.roll - CONTACTS[2] * THROW)
+}
+
+export async function orderRollScript(run: Run, e: OrderRoll): Promise<void> {
+  const at = throwDice(run, e.dice, false)
+  run.show('world', OrderTag, { token: tokenOf(run.view, e.who), name: nameOf(run.view, e.who), total: e.dice[0] + e.dice[1], x: at.x, y: at.y + 92, ms: run.t(THROW + LINGER), showAt: run.t(THROW * 0.8) }, THROW + LINGER)
+  await run.wait(THROW)
+  run.land()
+  await run.wait(THEATRE.orderRoll - THROW)
+}
+
+export async function jailTryScript(run: Run, e: JailTry): Promise<void> {
+  const ms = 900
+  const linger = 700
+  diceRattle()
+  run.show('big', JailDice, { dice: e.dice, ms: run.t(ms), lingerMs: run.t(linger) }, ms + linger)
+  knocks(run, ms)
+  const { w, h } = screenSize()
+  await run.wait(ms)
+  run.land()
+  if (e.ok) {
+    run.show('big', Poster, { x: w / 2, y: h * 0.32, ms: run.t(800), plate: 'gold', size: 'text-48', children: WORDS.doubles }, 800)
+    haptic('medium')
+  } else {
+    clank()
+    jolt()
+    run.show('big', Poster, { x: w / 2, y: h * 0.32, ms: run.t(800), plate: 'crimson', size: 'text-40', children: WORDS.stillIn }, 800)
+  }
+  await run.wait(THEATRE.jailTry - ms)
+}

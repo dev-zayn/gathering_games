@@ -1,0 +1,29 @@
+{
+  "id": "arcade.monopoly",
+  "name": "طابو",
+  "version": "1.0.0",
+  "mode": "embedded",
+  "entry": "${PUBLIC_URL}/monopoly/",
+  "orientation": "portrait",
+  "splash": true,
+  "publisher": {
+    "tier": "partner",
+    "name": "أركيد گعدة"
+  },
+  "scopes": [
+    "identity:read"
+  ],
+  "permissions": [],
+  "room": {
+    "players": {
+      "min": 2,
+      "max": 8
+    },
+    "host": "authoritative",
+    "pace": "turn",
+    "lan": true,
+    "state": "none",
+    "rejoin": true,
+    "spectators": false
+  }
+}

@@ -1,0 +1,291 @@
+/* The card pictures' one small loop each, and the documents' sizing (docs.css).
+   Paused until `.live` (art.css). Transform and opacity only. */
+@import "../../docs/docs.css";
+
+/* Shared moves. */
+/* Every loop's first frame is its picture: paused off the camera, the steam is
+   still there, the flash still caught, the eye still winking. */
+@keyframes ca-rise {
+  0%, 100% { opacity: 0.95; transform: translateY(0); }
+  60% { opacity: 0; transform: translateY(-7px); }
+  61% { opacity: 0; transform: translateY(6px); }
+}
+@keyframes ca-puff {
+  0%, 100% { opacity: 1; transform: translate(0, 0) scale(1); }
+  65% { opacity: 0; transform: translate(-3px, -7px) scale(1.25); }
+  66% { opacity: 0; transform: translate(4px, 9px) scale(0.5); }
+}
+@keyframes ca-twinkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.75); }
+}
+@keyframes ca-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+@keyframes ca-hop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-6px); }
+}
+@keyframes ca-sway {
+  0%, 100% { transform: rotate(-3.5deg); }
+  50% { transform: rotate(3.5deg); }
+}
+@keyframes ca-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+@keyframes ca-turn {
+  to { transform: rotate(360deg); }
+}
+
+.ca-tower-star { animation: ca-twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ca-tower-star-b { animation-delay: -0.9s; }
+.ca-tower-star-c { animation-delay: -1.7s; }
+.ca-tower-steam { animation: ca-rise 2.4s ease-out infinite; }
+.ca-tower-steam-b { animation-delay: -1.2s; }
+
+.ca-go-rays { animation: ca-turn 28s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ca-go-note { animation: ca-go-note 1.8s ease-in-out infinite; }
+.ca-go-note-a { animation-delay: -0.5s; }
+.ca-go-note-b { animation-delay: -1s; }
+@keyframes ca-go-note {
+  0%, 100% { transform: translateY(3px); }
+  50% { transform: translateY(-2px); }
+}
+.ca-go-coin { animation: ca-hop 1.6s ease-in-out infinite; }
+.ca-go-coin-b { animation-delay: -0.5s; }
+.ca-go-coin-c { animation-delay: -1s; }
+
+.ca-falls-stream { animation: ca-falls-stream 0.9s linear infinite; }
+@keyframes ca-falls-stream {
+  to { transform: translateY(14px); }
+}
+.ca-falls-foam { animation: ca-pop 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+.ca-ishtar-bus { animation: ca-bob 0.9s ease-in-out infinite; }
+.ca-ishtar-wave { animation: ca-ishtar-wave 0.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+@keyframes ca-ishtar-wave {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+.ca-train-puff { animation: ca-puff 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.ca-train-puff-b { animation-delay: -0.8s; }
+.ca-train-puff-c { animation-delay: -1.6s; }
+.ca-train-body { animation: ca-train-body 0.5s ease-in-out infinite; }
+@keyframes ca-train-body {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.8px); }
+}
+.ca-train-wheel { animation: ca-turn 1s linear infinite; transform-box: fill-box; transform-origin: center; }
+.ca-train-man { animation: ca-hop 0.5s ease-in-out infinite; }
+
+.ca-bulb-glow { animation: ca-bulb-fade 3.2s ease-in-out infinite; }
+.ca-bulb-lit { animation: ca-bulb-lit 3.2s ease-in-out infinite; }
+@keyframes ca-bulb-fade {
+  0%, 25% { opacity: 0.4; }
+  55%, 75% { opacity: 0; }
+  100% { opacity: 0.4; }
+}
+@keyframes ca-bulb-lit {
+  0%, 25% { opacity: 0.95; }
+  55%, 75% { opacity: 0.08; }
+  100% { opacity: 0.95; }
+}
+.ca-bulb-moth { animation: ca-bob 1.6s ease-in-out infinite; }
+.ca-bulb-wing { animation: ca-bulb-wing 0.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ca-bulb-wing {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(0.82); }
+}
+.ca-bulb-tear { animation: ca-bulb-tear 1.6s ease-in infinite; }
+@keyframes ca-bulb-tear {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  60% { opacity: 0; transform: translateY(7px); }
+  61% { opacity: 0; transform: translateY(-1px); }
+}
+
+.ca-stall-coin { animation: ca-hop 1.2s ease-in-out infinite; }
+.ca-stall-coin-b { animation-delay: -0.6s; }
+
+.ca-key-swing { animation: ca-sway 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+.ca-key-tag { animation: ca-sway 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 0%; }
+.ca-key-eye { animation: ca-key-eye 3.6s step-end infinite; }
+.ca-key-wink { animation: ca-key-wink 3.6s step-end infinite; }
+@keyframes ca-key-eye {
+  0%, 18%, 100% { opacity: 0; }
+  19%, 99% { opacity: 1; }
+}
+@keyframes ca-key-wink {
+  0%, 18%, 100% { opacity: 1; }
+  19%, 99% { opacity: 0; }
+}
+
+.ca-phone-buzz { animation: ca-phone-buzz 1.8s linear infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes ca-phone-buzz {
+  0%, 40%, 100% { transform: rotate(0); }
+  5%, 15%, 25%, 35% { transform: rotate(-1.6deg); }
+  10%, 20%, 30% { transform: rotate(1.6deg); }
+}
+.ca-phone-ring { animation: ca-phone-ring 1.8s ease-out infinite; }
+.ca-phone-ring-b { animation-delay: 0.2s; }
+@keyframes ca-phone-ring {
+  0%, 40% { opacity: 1; }
+  70%, 100% { opacity: 0.1; }
+}
+.ca-phone-steam { animation: ca-rise 2.6s ease-out infinite; }
+
+.ca-police-palm { animation: ca-police-palm 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 100%; }
+@keyframes ca-police-palm {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(4deg); }
+}
+.ca-police-lamp { animation: ca-police-lamp 2s ease-in-out infinite; }
+@keyframes ca-police-lamp {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+.ca-repair-drop { animation: ca-repair-drop 2.2s ease-in infinite; }
+.ca-repair-drop-b { animation-delay: -1.1s; }
+@keyframes ca-repair-drop {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  70% { opacity: 1; transform: translateY(14px); }
+  78% { opacity: 0; transform: translateY(17px); }
+  79% { opacity: 0; transform: translateY(-3px); }
+}
+.ca-repair-ripple { animation: ca-pop 1.1s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+.ca-speed-flash { animation: ca-speed-flash 3s ease-out infinite; }
+@keyframes ca-speed-flash {
+  0%, 100% { opacity: 1; }
+  28%, 88% { opacity: 0; }
+}
+.ca-speed-car { animation: ca-speed-car 0.5s ease-in-out infinite; }
+@keyframes ca-speed-car {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(1.5px, -0.6px); }
+}
+
+.ca-mukhtar-tache { animation: ca-mukhtar-tache 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 40%; }
+@keyframes ca-mukhtar-tache {
+  0%, 60%, 100% { transform: scaleX(1) rotate(0); }
+  70% { transform: scaleX(1.06) rotate(-2deg); }
+  80% { transform: scaleX(1.06) rotate(2deg); }
+}
+.ca-mukhtar-stamp { animation: ca-bob 2.2s ease-in-out infinite; }
+
+.ca-deed-tick { animation: ca-pop 2s ease-in-out infinite; transform-box: fill-box; transform-origin: 40% 70%; }
+.ca-deed-bit { animation: ca-hop 2.2s ease-in-out infinite; }
+.ca-deed-bit-b { animation-delay: -1.1s; }
+
+.ca-bank-grin { animation: ca-pop 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ca-bank-circle { animation: ca-bank-circle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ca-bank-circle {
+  0%, 100% { transform: rotate(-3deg) scale(1); }
+  50% { transform: rotate(3deg) scale(1.05); }
+}
+.ca-bank-coin { animation: ca-hop 1.8s ease-in-out infinite; }
+
+.ca-doctor-roll { animation: ca-doctor-roll 3.4s ease-in-out infinite; }
+@keyframes ca-doctor-roll {
+  0%, 100% { transform: translateY(-1px); }
+  50% { transform: translateY(2px); }
+}
+.ca-doctor-swing { animation: ca-sway 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 20% 0%; }
+.ca-doctor-pill { animation: ca-hop 2.2s ease-in-out infinite; }
+
+.ca-car-drip { animation: ca-repair-drop 2.6s ease-in infinite; }
+.ca-car-glint { animation: ca-twinkle 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ca-car-glint-b { animation-delay: -1.1s; }
+
+.ca-fight-cloud { animation: ca-fight-cloud 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes ca-fight-cloud {
+  0%, 100% { transform: scale(1) rotate(0); }
+  50% { transform: scale(1.03) rotate(1.5deg); }
+}
+.ca-fight-left { animation: ca-fight-left 0.9s ease-in-out infinite; }
+.ca-fight-right { animation: ca-fight-right 0.9s ease-in-out infinite; }
+@keyframes ca-fight-left {
+  0%, 100% { transform: translate(-3px, 1px); }
+  50% { transform: translate(3px, -1px); }
+}
+@keyframes ca-fight-right {
+  0%, 100% { transform: translate(-3px, 1px); }
+  50% { transform: translate(3px, -1px); }
+}
+.ca-fight-star { animation: ca-twinkle 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ca-fight-star-b { animation-delay: -0.6s; }
+
+.ca-jamiya-ring { animation: ca-turn 7s linear infinite; transform-box: fill-box; transform-origin: center; }
+
+.ca-refund-arrow { animation: ca-refund-arrow 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes ca-refund-arrow {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+.ca-refund-note { animation: ca-refund-note 2.4s ease-in-out infinite; }
+@keyframes ca-refund-note {
+  0%, 100% { transform: translateY(-5px); }
+  50% { transform: translateY(4px); }
+}
+
+.ca-cake-flame { animation: ca-cake-flame 0.7s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.ca-cake-flame-b { animation-delay: -0.25s; }
+.ca-cake-flame-c { animation-delay: -0.45s; }
+@keyframes ca-cake-flame {
+  0%, 100% { transform: scale(1, 1) rotate(-3deg); }
+  50% { transform: scale(0.88, 1.12) rotate(4deg); }
+}
+
+.ca-eidiya-beads { animation: ca-sway 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+.ca-eidiya-note { animation: ca-bob 1.8s ease-in-out infinite; }
+.ca-eidiya-glint { animation: ca-twinkle 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+.ca-generator-shake { animation: ca-generator-shake 0.22s linear infinite; }
+@keyframes ca-generator-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-0.6px, 0.4px); }
+  75% { transform: translate(0.6px, -0.4px); }
+}
+.ca-generator-puff { animation: ca-puff 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.ca-generator-puff-b { animation-delay: -0.6s; }
+.ca-generator-puff-c { animation-delay: -1.2s; }
+.ca-generator-roar { animation: ca-police-lamp 0.9s ease-in-out infinite; }
+.ca-generator-bill { animation: ca-generator-bill 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+@keyframes ca-generator-bill {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+.ca-school-bill { animation: ca-school-bill 2.2s ease-in-out infinite; transform-box: fill-box; transform-origin: 40% 100%; }
+@keyframes ca-school-bill {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(3deg); }
+}
+
+.ca-neighbour-shake { animation: ca-neighbour-shake 0.9s ease-in-out infinite; }
+@keyframes ca-neighbour-shake {
+  0%, 100% { transform: translateY(-1.5px); }
+  50% { transform: translateY(2px); }
+}
+
+.ca-roadworks-steam { animation: ca-rise 2.2s ease-out infinite; }
+.ca-roadworks-steam-b { animation-delay: -0.7s; }
+.ca-roadworks-steam-c { animation-delay: -1.4s; }
+.ca-roadworks-roller { animation: ca-train-body 0.6s ease-in-out infinite; }
+.ca-roadworks-drum { animation: ca-turn 3.2s linear infinite reverse; transform-box: fill-box; transform-origin: center; }
+
+.ca-dolma-steam { animation: ca-rise 2.8s ease-out infinite; }
+.ca-dolma-steam-b { animation-delay: -0.9s; }
+.ca-dolma-steam-c { animation-delay: -1.8s; }
+.ca-dolma-medal { animation: ca-sway 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+
+.ca-inherit-eyes { animation: ca-inherit-eyes 4s ease-in-out infinite; }
+@keyframes ca-inherit-eyes {
+  0%, 40%, 100% { transform: translateX(0); }
+  50%, 88% { transform: translateX(-2px); }
+}
+.ca-inherit-key { animation: ca-sway 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+.ca-inherit-glint { animation: ca-twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }

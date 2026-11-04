@@ -1,0 +1,1152 @@
+/* طابو's board. Pure CSS 3D. Depth order is DOM order and each flat layer sits a
+   hair above the last. Only `transform` and `opacity` move. Raw colours are art.
+
+   The two camera variables are registered as non-inherited: the rig sets them on
+   the billboard layer and each billboard takes them with an explicit `inherit`,
+   so changing them recalculates those few elements and never the art inside. */
+
+@property --bb-turn {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@property --bb-tilt {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+/* Tokens grow a little as the camera pulls back, to stay readable from afar. */
+@property --bb-k {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.st-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  contain: strict;
+}
+.st-camera {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
+
+/* Laid out at twice the world's size and scaled back, on a layer of its own: the
+   layer rasterises at the bigger size, so a close-up stays sharp. */
+.st-dense {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1000px;
+  height: 1000px;
+  zoom: var(--dense, 2);
+  transform: scale(var(--dense-in, 0.5));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.st-dense-zero {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  zoom: var(--dense, 2);
+  transform: scale(var(--dense-in, 0.5));
+  transform-origin: 0 0;
+}
+.st-plane {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(0, 0, 0);
+}
+.st-marks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(0, 0, 1px);
+}
+.st-focused {
+  /* The one space in focus is small and worth every pixel. */
+  --dense: 2;
+  --dense-in: 0.5;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate3d(0, 0, 0.6px);
+}
+
+
+/* ── The table ─────────────────────────────────────────────────────────────── */
+
+/* 1000 px of layout blown up 3×: -1000…2000 in the world. */
+.st-ground {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1000px;
+  height: 1000px;
+  /* Half the pixels: the table is out of focus anyway. Lengths here count double. */
+  zoom: 0.5;
+  transform: translate3d(-2000px, -2000px, -68px) scale(3);
+  transform-origin: 0 0;
+  will-change: transform;
+  background-color: #0a1538;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Crect width='80' height='40' fill='%23091338'/%3E%3Cg%3E%3Crect x='.6' y='.6' width='18.8' height='8.8' rx='1.4' fill='%23193480'/%3E%3Crect x='20.6' y='.6' width='18.8' height='8.8' rx='1.4' fill='%23142b6e'/%3E%3Crect x='40.6' y='.6' width='18.8' height='8.8' rx='1.4' fill='%231d3c90'/%3E%3Crect x='60.6' y='.6' width='18.8' height='8.8' rx='1.4' fill='%23162f75'/%3E%3Crect x='-9.4' y='10.6' width='18.8' height='8.8' rx='1.4' fill='%23142a6a'/%3E%3Crect x='10.6' y='10.6' width='18.8' height='8.8' rx='1.4' fill='%231a3785'/%3E%3Crect x='30.6' y='10.6' width='18.8' height='8.8' rx='1.4' fill='%23122660'/%3E%3Crect x='50.6' y='10.6' width='18.8' height='8.8' rx='1.4' fill='%231c3a8c'/%3E%3Crect x='70.6' y='10.6' width='18.8' height='8.8' rx='1.4' fill='%23142a6a'/%3E%3Crect x='.6' y='20.6' width='18.8' height='8.8' rx='1.4' fill='%23162f75'/%3E%3Crect x='20.6' y='20.6' width='18.8' height='8.8' rx='1.4' fill='%231e3f96'/%3E%3Crect x='40.6' y='20.6' width='18.8' height='8.8' rx='1.4' fill='%23132868'/%3E%3Crect x='60.6' y='20.6' width='18.8' height='8.8' rx='1.4' fill='%231a3683'/%3E%3Crect x='-9.4' y='30.6' width='18.8' height='8.8' rx='1.4' fill='%231a3683'/%3E%3Crect x='10.6' y='30.6' width='18.8' height='8.8' rx='1.4' fill='%23122660'/%3E%3Crect x='30.6' y='30.6' width='18.8' height='8.8' rx='1.4' fill='%231c3a8c'/%3E%3Crect x='50.6' y='30.6' width='18.8' height='8.8' rx='1.4' fill='%23152c70'/%3E%3Crect x='70.6' y='30.6' width='18.8' height='8.8' rx='1.4' fill='%231a3683'/%3E%3C/g%3E%3Cg fill='%2382a4ff' fill-opacity='.2'%3E%3Crect x='2' y='1.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='22' y='1.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='42' y='1.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='62' y='1.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='12' y='11.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='32' y='11.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='52' y='11.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='2' y='21.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='22' y='21.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='42' y='21.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='62' y='21.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='12' y='31.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='32' y='31.4' width='16' height='1.3' rx='.6'/%3E%3Crect x='52' y='31.4' width='16' height='1.3' rx='.6'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 48px 24px;
+}
+/* The bricks sink into the room's dark before the plane ends, wherever it ends. */
+.st-ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, rgb(10 21 56 / 0.5) 0%, rgb(10 21 56 / 0.62) 45%, #0a1538 96%);
+}
+/* Things on the table round the board: a tea tray, the bank's spare notes. Flat, one small layer. */
+.st-table-group {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.st-table-prop {
+  position: absolute;
+  display: block;
+}
+/* The Gate's rosette frieze set in the table round the board. World -170…1170. */
+.st-ground-frieze {
+  --rosette: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a1538'/%3E%3Cg fill='%23ffd978'%3E%3Ccircle cx='16' cy='7.5' r='3.6'/%3E%3Ccircle cx='16' cy='24.5' r='3.6'/%3E%3Ccircle cx='7.5' cy='16' r='3.6'/%3E%3Ccircle cx='24.5' cy='16' r='3.6'/%3E%3Ccircle cx='10' cy='10' r='3.6'/%3E%3Ccircle cx='22' cy='10' r='3.6'/%3E%3Ccircle cx='10' cy='22' r='3.6'/%3E%3Ccircle cx='22' cy='22' r='3.6'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='4.2' fill='%23c2281d'/%3E%3C/svg%3E");
+  z-index: 1;
+  position: absolute;
+  left: 276.66px;
+  top: 276.66px;
+  width: 446.67px;
+  height: 446.67px;
+  background-image:
+    var(--rosette),
+    var(--rosette),
+    var(--rosette),
+    var(--rosette);
+  background-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+  background-position: top, bottom, left, right;
+  background-size: 16px 16px;
+}
+/* Warm light pooled on the table round the board, and the board's own fall of shadow. */
+.st-ground-pool {
+  position: absolute;
+  left: 180px;
+  top: 180px;
+  width: 640px;
+  height: 640px;
+  z-index: 1;
+  background: radial-gradient(closest-side, rgb(255 217 120 / 0.2), rgb(255 217 120 / 0.08) 62%, transparent);
+}
+.st-ground-shadow {
+  z-index: 1;
+  position: absolute;
+  left: 332px;
+  top: 340px;
+  width: 345px;
+  height: 345px;
+  border-radius: 8px;
+  background: rgb(2 4 18 / 0.72);
+  box-shadow: 0 0 24px 14px rgb(2 4 18 / 0.6);
+}
+
+/* The slab's faces: 34 world px of dark walnut, folded down from the frame's edges. */
+.st-slab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1052px;
+  height: 34px;
+  transform-origin: 0 0;
+  backface-visibility: hidden;
+  background: linear-gradient(180deg, #5b3a1f 0%, #3a2312 34%, #24140a 100%);
+}
+.st-slab-inlay {
+  position: absolute;
+  inset: 8px 0 auto;
+  height: 3px;
+  background: #b0821f;
+}
+.st-slab-0 {
+  transform: translate3d(500px, 500px, 0) rotateZ(0deg) translate3d(-526px, 526px, 0) rotateX(-90deg);
+}
+.st-slab-90 {
+  transform: translate3d(500px, 500px, 0) rotateZ(90deg) translate3d(-526px, 526px, 0) rotateX(-90deg);
+}
+.st-slab-180 {
+  transform: translate3d(500px, 500px, 0) rotateZ(180deg) translate3d(-526px, 526px, 0) rotateX(-90deg);
+}
+.st-slab-270 {
+  transform: translate3d(500px, 500px, 0) rotateZ(270deg) translate3d(-526px, 526px, 0) rotateX(-90deg);
+}
+
+/* ── The frame and the spaces ──────────────────────────────────────────────── */
+
+.st-frame {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 1052px;
+  height: 1052px;
+  border-radius: 5px;
+  background:
+    repeating-linear-gradient(92deg, rgb(255 220 160 / 0.05) 0 3px, transparent 3px 11px),
+    linear-gradient(135deg, #6d4524 0%, #4a2d16 45%, #3a2312 100%);
+}
+.st-frame-inlay {
+  position: absolute;
+  inset: 9px;
+  border-radius: 3px;
+  border: 3px solid #e3b23c;
+  box-shadow:
+    0 0 0 1px #2a1c10,
+    inset 0 0 0 1px #2a1c10;
+}
+.st-ring-floor {
+  position: absolute;
+  inset: -1px;
+  background: #2a1c10;
+}
+.st-tile {
+  position: absolute;
+  display: flex;
+  width: 80px;
+  height: 140px;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 0.5px rgb(42 28 16 / 0.55);
+}
+.st-band {
+  flex: none;
+  width: 100%;
+  border-bottom: 1.5px solid #2a1c10;
+}
+.st-band-street {
+  height: 24px;
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.28) 0 2px, transparent 2px 19px, rgb(0 0 0 / 0.16) 19px);
+}
+.st-band-station,
+.st-band-utility,
+.st-band-chest,
+.st-band-chance,
+.st-band-tax {
+  height: 9px;
+}
+.st-band-station {
+  background: #3c2a1a;
+}
+.st-band-utility {
+  background: #2bb3b1;
+}
+.st-band-chest {
+  background: #c8553d;
+}
+.st-band-chance {
+  background: #1b3278;
+}
+.st-band-tax {
+  background: #c2281d;
+}
+.st-name {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  padding: 3px 2px 0;
+  text-align: center;
+  line-height: 1.16;
+  color: #2a1c10;
+}
+.st-tile-art {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 74px;
+}
+.st-price {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  padding-bottom: 3px;
+  color: #2a1c10;
+}
+.st-price-tax {
+  color: #7c130c;
+}
+.st-price-coin {
+  width: 11px;
+  height: 11px;
+}
+
+/* Corners. In a corner's own coordinates the top-left faces the board's middle. */
+.st-corner {
+  position: absolute;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 0.5px rgb(42 28 16 / 0.55);
+}
+.st-corner-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.st-corner-guilloche {
+  position: absolute;
+  inset: 4px;
+  border-radius: 3px;
+  border: 1px solid rgb(42 28 16 / 0.45);
+}
+.st-go-art {
+  position: absolute;
+  right: 6px;
+  top: 8px;
+  width: 58px;
+  height: 58px;
+}
+.st-go-name {
+  position: absolute;
+  left: 10px;
+  top: 8px;
+  line-height: 1.2;
+  color: #2a1c10;
+}
+.st-go-pay {
+  position: absolute;
+  left: 14px;
+  top: 56px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  line-height: 1.2;
+  color: #7c130c;
+}
+.st-go-arrow {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  width: 116px;
+  height: 46px;
+}
+.st-jail {
+  background: #f3e7c9;
+}
+.st-jail-cell {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 98px;
+  height: 98px;
+  overflow: hidden;
+  background: #d8342c;
+  border-right: 1.5px solid #2a1c10;
+  border-bottom: 1.5px solid #2a1c10;
+  background-image: linear-gradient(135deg, #e0604f, #b5261d);
+}
+.st-jail-art {
+  position: absolute;
+  left: 8px;
+  top: 2px;
+  width: 80px;
+  height: 80px;
+}
+.st-jail-name {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: center;
+  line-height: 1.25;
+  color: #fff4d9;
+  background: rgb(42 28 16 / 0.72);
+}
+.st-jail-visit {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  width: 98px;
+  text-align: center;
+  line-height: 1.2;
+  color: #6b5536;
+}
+.st-jail-visit-side {
+  position: absolute;
+  left: 71px;
+  top: 37px;
+  width: 98px;
+  text-align: center;
+  line-height: 1.2;
+  color: #6b5536;
+  transform: rotate(90deg);
+}
+.st-garage {
+  background: #efe0b8;
+}
+.st-garage-bays {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 24px, rgb(107 85 54 / 0.4) 24px 26px);
+}
+.st-corner-art {
+  position: absolute;
+  left: 26px;
+  top: 12px;
+  width: 88px;
+  height: 88px;
+}
+.st-corner-name {
+  position: absolute;
+  inset: auto 0 9px;
+  text-align: center;
+  line-height: 1.2;
+  color: #2a1c10;
+}
+.st-corner-name-light {
+  color: #fff4d9;
+}
+
+/* ── The middle ────────────────────────────────────────────────────────────── */
+
+.st-center {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 720px;
+  transform: translate3d(140px, 140px, 0.4px);
+}
+/* The middle at a little over one device pixel a world unit: a painting, seen past the
+   tile the camera is on. Its own layer at that size. */
+.st-center-thin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 720px;
+  height: 720px;
+  zoom: var(--center, 0.7);
+  transform: scale(var(--center-in, 1.4286));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.st-center-map {
+  position: absolute;
+  inset: 0;
+  width: 720px;
+  height: 720px;
+}
+.st-center-rim {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 0 0 0 2px #2a1c10,
+    inset 0 0 0 7px #e0cfa2,
+    inset 0 0 0 8.5px #2a1c10,
+    inset 0 0 36px rgb(107 85 54 / 0.4);
+}
+/* Half the layout, doubled: soft light needs no more pixels. */
+.st-shimmer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 360px;
+  height: 360px;
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  animation: st-shimmer 5.2s ease-in-out infinite alternate;
+}
+.st-shimmer-b {
+  animation-duration: 6.6s;
+  animation-delay: -2.4s;
+}
+@keyframes st-shimmer {
+  from {
+    opacity: 0.12;
+    transform: translate3d(-3px, -2px, 0) scale(2);
+  }
+  to {
+    opacity: 0.85;
+    transform: translate3d(3px, 2px, 0) scale(2);
+  }
+}
+.st-center-logo {
+  position: absolute;
+  left: 168px;
+  top: 226px;
+  width: 384px;
+  transform: rotate(-9deg);
+}
+.st-deck {
+  position: absolute;
+  width: 104px;
+  height: 148px;
+}
+.st-deck-chance {
+  left: 548px;
+  top: 64px;
+  transform: rotate(14deg);
+}
+.st-deck-chest {
+  left: 66px;
+  top: 58px;
+  transform: rotate(-12deg);
+}
+.st-deck-shade {
+  position: absolute;
+  inset: 6px -2px -14px -10px;
+  border-radius: 10px;
+  background: rgb(60 36 12 / 0.42);
+  box-shadow: 0 0 14px 4px rgb(60 36 12 / 0.34);
+}
+.st-deck-card {
+  position: absolute;
+  inset: 0;
+}
+.st-deck-1 {
+  transform: translate(-2px, 3px) rotate(-1deg);
+}
+.st-deck-2 {
+  transform: translate(-4px, 6px) rotate(1deg);
+}
+.st-deck-3 {
+  transform: translate(-6px, 9px) rotate(-0.6deg);
+}
+.st-deck-face {
+  width: 100%;
+  height: 100%;
+}
+.st-counters {
+  position: absolute;
+  left: 52px;
+  top: -90px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.st-counter {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: max-content;
+  padding: 0 8px 0 3px;
+  border-radius: 7px;
+  border: 1.5px solid #2a1c10;
+  line-height: 1.3;
+  color: #fff4d9;
+  background: #12235a;
+}
+.st-counter-art {
+  width: 17px;
+  height: 17px;
+}
+
+/* ── The day ───────────────────────────────────────────────────────────────── */
+
+.st-wash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 105.2px;
+  height: 105.2px;
+  opacity: 0;
+  transform: translate3d(-26px, -26px, 2px) scale(10);
+  transform-origin: 0 0;
+  transition: opacity 1.5s ease;
+  will-change: opacity;
+}
+.st-room-night {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 600px;
+  height: 600px;
+  opacity: 0;
+  background: rgb(4 8 34 / 0.56);
+  transform: translate3d(-2500px, -2500px, -33px) scale(10);
+  transform-origin: 0 0;
+  transition: opacity 1.5s ease;
+  will-change: opacity;
+}
+.st-slab-dim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: rgb(4 8 34 / 0.56);
+  transition: opacity 1.5s ease;
+}
+.st-wash-on {
+  opacity: 1;
+}
+.st-wash-dawn {
+  background: rgb(255 168 120 / 0.17);
+}
+.st-wash-dusk {
+  background: rgb(226 106 44 / 0.26);
+}
+.st-wash-night {
+  background: rgb(10 24 112 / 0.46);
+}
+.st-lamp-glow {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  margin: -85px 0 0 -85px;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(closest-side, rgb(255 205 110 / 0.5), rgb(255 180 80 / 0.14) 52%, transparent);
+  transition: opacity 1.5s ease;
+  will-change: opacity;
+}
+.st-lamp-glow-on {
+  opacity: 1;
+}
+
+/* ── Effects on a space ────────────────────────────────────────────────────── */
+
+.st-fx {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 0, 3px);
+}
+.st-fx-ring,
+.st-fx-glow,
+.st-fx-pit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 6px;
+}
+.st-fx-ring {
+  border: 3.5px solid currentcolor;
+}
+.st-fx-glow {
+  border: 3px solid currentcolor;
+  background: color-mix(in srgb, currentcolor 26%, transparent);
+}
+.st-fx-pit {
+  background: #120a04;
+}
+.st-fx-copy {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+/* ── Billboards ────────────────────────────────────────────────────────────── */
+
+.st-billboards {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 0, 4px);
+  --bb-turn: 0deg;
+  --bb-tilt: 38deg;
+  --bb-k: 1;
+}
+.st-bb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  --bb-turn: inherit;
+  --bb-tilt: inherit;
+  --bb-k: inherit;
+  transform: rotateZ(calc(var(--bb-turn) * -1)) rotateX(calc(var(--bb-tilt) * -1));
+  transform-origin: 0 0;
+}
+.st-bb-at {
+  transform: translate3d(var(--x), var(--y), 0) rotateZ(calc(var(--bb-turn) * -1)) rotateX(calc(var(--bb-tilt) * -1));
+}
+
+/* Tokens: 60 world px tall, the art at 3× and scaled back to stay sharp up close. */
+.st-actor,
+.st-lift {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  --bb-turn: inherit;
+  --bb-tilt: inherit;
+  --bb-k: inherit;
+}
+.st-squash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.st-grow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  --bb-k: inherit;
+  --cur: 1;
+  transform: scale(calc(var(--bb-k) * var(--cur)));
+  transform-origin: 0 0;
+}
+.st-grow-current {
+  --cur: 1.1;
+}
+.st-token {
+  position: absolute;
+  left: -30px;
+  top: -55.2px;
+  width: 60px;
+  height: 60px;
+}
+.st-token-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 180px;
+  height: 180px;
+  transform: scale(0.33334);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.st-token-shadow {
+  position: absolute;
+  left: -28px;
+  top: -24px;
+  width: 56px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(20 10 5 / 0.6), rgb(20 10 5 / 0.32) 58%, transparent);
+}
+.st-token-ring {
+  position: absolute;
+  left: -33px;
+  top: -30px;
+  width: 66px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3.5px solid #ffd978;
+  background: rgb(255 217 120 / 0.2);
+  animation: st-ring-breathe 1.8s ease-in-out infinite alternate;
+}
+@keyframes st-ring-breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.st-me-pip {
+  position: absolute;
+  left: -8px;
+  top: -74px;
+  width: 16px;
+  height: 14px;
+  background: #ffd978;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: st-pip 1.1s ease-in-out infinite alternate;
+}
+@keyframes st-pip {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+/* Buildings and the rest, feet on the point the billboard stands on. */
+.st-house {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  transform: translate(-16px, -30.4px) scale(0.5);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.st-hotel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 124px;
+  height: 124px;
+  transform: translate(-31px, -60.14px) scale(0.5);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.st-bld-exit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+.st-crane {
+  position: absolute;
+  left: -50px;
+  top: -92px;
+  width: 100px;
+  height: 100px;
+}
+.st-puff {
+  position: absolute;
+  left: -30px;
+  top: -44px;
+  width: 60px;
+  height: 60px;
+}
+.st-blob {
+  position: absolute;
+  width: 34px;
+  height: 22px;
+  margin: -11px 0 0 -17px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(20 10 5 / 0.55), transparent);
+}
+.st-blob-big {
+  width: 64px;
+  height: 40px;
+  margin: -20px 0 0 -32px;
+}
+.st-pennant {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 80px;
+  height: 80px;
+  transform: translate(-12px, -36px) scale(0.5);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.st-lamp {
+  position: absolute;
+  left: -12px;
+  top: -58px;
+  width: 24px;
+  height: 60px;
+}
+.st-palm {
+  position: absolute;
+  left: -66px;
+  top: -119px;
+  width: 132px;
+  height: 121px;
+  transform: scale(calc(var(--k, 1)));
+  transform-origin: 66px 119px;
+}
+.st-vault-spot {
+  position: absolute;
+  left: -48px;
+  top: -92px;
+  width: 96px;
+  height: 96px;
+}
+.st-vault {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 192px;
+  height: 192px;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.st-vault-shadow {
+  position: absolute;
+  width: 110px;
+  height: 56px;
+  margin: -28px 0 0 -55px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(60 36 12 / 0.5), transparent);
+}
+.st-boat-drift {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  --bb-turn: inherit;
+  --bb-tilt: inherit;
+  animation: st-boat-drift 64s linear infinite alternate;
+}
+@keyframes st-boat-drift {
+  0% {
+    transform: translate3d(452px, 322px, 0);
+  }
+  30% {
+    transform: translate3d(592px, 512px, 0);
+  }
+  58% {
+    transform: translate3d(702px, 638px, 0);
+  }
+  100% {
+    transform: translate3d(808px, 740px, 0);
+  }
+}
+.st-boat {
+  position: absolute;
+  left: -36px;
+  top: -62px;
+  width: 72px;
+  height: 72px;
+}
+
+/* The name's sign, laid out big and scaled back like the tiles, centred over its feet. */
+.st-sign-seat {
+  position: absolute;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+.st-sign-dense {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: max-content;
+  zoom: var(--dense, 2);
+  transform: scale(var(--dense-in, 0.5)) translate(-50%, 0);
+  transform-origin: 0 100%;
+  will-change: transform;
+}
+.st-sign {
+  position: relative;
+  max-width: 96px;
+  overflow: hidden;
+  padding: 6px 8px 5px;
+  border: 1.5px solid #2a1c10;
+  border-radius: 4px;
+  text-align: center;
+  line-height: 1.2;
+  box-shadow: 0 2px 0 #2a1c10;
+}
+.st-sign-band {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+}
+.st-in-sign {
+  animation: st-sign 340ms var(--ease-out-back) 120ms backwards;
+}
+@keyframes st-sign {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.8);
+  }
+}
+
+/* ── The vignette: small and blown up, a soft gradient needs no pixels ─────── */
+
+.st-vignette {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 25%;
+  height: 25%;
+  transform: scale(4);
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+  background: radial-gradient(ellipse 74% 58% at 50% 44%, transparent 46%, rgb(3 7 28 / 0.66) 100%);
+}
+
+/* ── Entrances: only on what appears while the game is on (`useFresh`). ───── */
+
+.st-in-drop {
+  animation: st-drop 620ms both;
+}
+@keyframes st-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-170px) scale(0.88, 1.14);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  12% {
+    opacity: 1;
+  }
+  58% {
+    transform: translateY(0) scale(0.92, 1.1);
+    animation-timing-function: ease-out;
+  }
+  70% {
+    transform: translateY(0) scale(1.3, 0.62);
+    animation-timing-function: ease-in-out;
+  }
+  86% {
+    transform: translateY(0) scale(0.95, 1.07);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+.st-in-rise {
+  animation: st-rise 760ms 520ms both;
+}
+@keyframes st-rise {
+  0% {
+    transform: scale(0.9, 0);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  76% {
+    transform: scale(1.06, 1.08);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+.st-in-crane {
+  animation: st-crane 1500ms ease both;
+}
+@keyframes st-crane {
+  0% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  14%,
+  76% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.st-in-blob {
+  animation: st-fade 300ms ease-out 300ms backwards;
+}
+.st-in-grey {
+  animation: st-fade 340ms ease-out backwards;
+}
+@keyframes st-fade {
+  from {
+    opacity: 0;
+  }
+}
+.st-in-strip {
+  animation: st-strip 420ms var(--ease-settle) backwards;
+}
+@keyframes st-strip {
+  from {
+    transform: scaleX(0);
+  }
+}
+.st-in-slap {
+  animation: st-slap 380ms var(--ease-slam) backwards;
+}
+@keyframes st-slap {
+  from {
+    opacity: 0;
+    transform: scale(2.6) rotate(-24deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-7deg);
+  }
+}
+.st-in-pennant {
+  animation: st-pennant 620ms both;
+}
+.st-pennant-seat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+@keyframes st-pennant {
+  0% {
+    opacity: 0;
+    transform: translateY(-90px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  14% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(0) scale(1, 1);
+    animation-timing-function: ease-out;
+  }
+  66% {
+    transform: translateY(-12px) scale(0.96, 1.05);
+    animation-timing-function: ease-in;
+  }
+  80% {
+    transform: translateY(0) scale(1.14, 0.84);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+/* ── Ownership on the flat ─────────────────────────────────────────────────── */
+
+.st-mark {
+  position: absolute;
+  overflow: hidden;
+}
+.st-strip {
+  position: absolute;
+  inset: auto 0 0;
+  height: 8px;
+  box-shadow: 0 -1px 0 #2a1c10;
+}
+.st-mortgage-grey {
+  position: absolute;
+  inset: 0;
+  background: rgb(78 74 70 / 0.62);
+}
+.st-mortgage-paper {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 58px;
+  padding: 2px 0 3px;
+  border: 1px solid #2a1c10;
+  border-radius: 2px;
+  text-align: center;
+  line-height: 1.25;
+  color: #fff4d9;
+  transform: rotate(-7deg);
+}
+
+/* ── Lite ──────────────────────────────────────────────────────────────────────
+   A phone that can't keep up (lib/quality.ts): the same game and the same theatre,
+   without what moves only for the mood. A loop anywhere recomposites the whole
+   screen every frame, so these buy the most. */
+.tabu-lite .st-shimmer,
+.tabu-lite .st-lamp-glow,
+.tabu-lite .st-vignette {
+  display: none;
+}
+.tabu-lite .art:not(.art-once) * {
+  animation: none !important;
+}
+.tabu-lite .st-boat-drift,
+.tabu-lite .st-token-ring,
+.tabu-lite .st-me-pip {
+  animation: none;
+}

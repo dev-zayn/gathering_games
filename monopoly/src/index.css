@@ -1,0 +1,565 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* Self-hosted Lalezar + IBM Plex Sans Arabic + Aref Ruqaa (see src/fonts.css):
+   the same files Google serves, from our own origin, so a game on a Wi-Fi
+   without the internet still paints in its own hand. */
+@import "./fonts.css";
+@import "./features/monopoly/art/art.css";
+
+/* One theme ships: lapis night. Pinning the variant to a class nobody sets
+   keeps the shadcn primitives' `dark:` utilities inert. */
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* طابو's palette: the glazed lapis of the Ishtar Gate for the ground and the
+     panels (kept under the kit's names: palace, velvet), old dinar paper for
+     everything that is a document, gold for money and every key a hand
+     reaches for, the rubber stamp's red for what is final. */
+  --palace: #0a1538;
+  --velvet: #12235a;
+  --velvet-raised: #1b3278;
+  --velvet-deep: #0c1a45;
+  --gold: #e3b23c;
+  --crimson: #c2281d;
+  --parchment: #fff4d9;
+
+  /* Semantic tokens mapped onto the palette (shadcn-compatible names). */
+  --background: var(--palace);
+  --foreground: var(--parchment);
+  --card: var(--velvet);
+  --card-foreground: var(--parchment);
+  --popover: var(--velvet-raised);
+  --popover-foreground: var(--parchment);
+  /* The hand's reach: a gold key with ink type. */
+  --primary: var(--gold);
+  --primary-foreground: #2a1c10;
+  --secondary: var(--velvet-raised);
+  --secondary-foreground: var(--parchment);
+  --muted: #1b3278;
+  --muted-foreground: #a9b6dd;
+  --accent: #1f3a8a;
+  --accent-foreground: #ffd978;
+  --destructive: var(--crimson);
+  --border: rgb(255 244 217 / 0.12);
+  --input: rgb(255 244 217 / 0.18);
+  --ring: var(--gold);
+
+  /* Safe-area insets, indirected so a frame that misreports them can be
+     corrected in one place. Always consume these, never raw env(). */
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  /* The poster hand: titles, amounts, big moments. One weight: never made bolder. */
+  --font-decree: "Lalezar", "IBM Plex Sans Arabic", sans-serif;
+  /* The registrar's hand: a title deed, a stamp, a card's title: official Ruqaa. */
+  --font-deed: "Aref Ruqaa", "Lalezar", serif;
+
+  /* Font-size-only tokens, px-named, with NO line-height companion. Register
+     every new one in the tailwind-merge font-size group in src/lib/utils.ts. */
+  --text-9: 0.5625rem;
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --text-20: 1.25rem;
+  --text-22: 1.375rem;
+  --text-24: 1.5rem;
+  --text-28: 1.75rem;
+  --text-32: 2rem;
+  --text-40: 2.5rem;
+  --text-48: 3rem;
+  --text-64: 4rem;
+
+  /* Radii by role — cut corners, a little worn. */
+  --radius-control: 0.5rem; /* 8 — chips, tiles */
+  --radius-button: 0.75rem; /* 12 — keys */
+  --radius-card: 1rem; /* 16 — slabs */
+  --radius-sheet: 1.5rem; /* 24 — sheets */
+  --radius-court: 0.625rem; /* 10 — a court card */
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Ink: warm light on lapis. */
+  --color-ink: var(--parchment);
+  --color-ink-soft: #c9d2ee;
+  --color-ink-faint: #8796c6;
+  /* Surfaces: the ground, the lapis slabs, a slab lifted under the hand. */
+  --color-palace: var(--palace);
+  --color-velvet: var(--velvet);
+  --color-velvet-raised: var(--velvet-raised);
+  --color-velvet-deep: var(--velvet-deep);
+  --color-hairline: rgb(255 244 217 / 0.12);
+  --color-hairline-strong: rgb(255 244 217 / 0.24);
+  /* Gold: money, the call to action. */
+  --color-gold: var(--gold);
+  --color-gold-lit: #ffd978;
+  --color-gold-deep: #8d6418;
+  --color-gold-soft: #3a2c10;
+  --color-gold-ink: #2a1c10;
+  /* The stamp's red: what is final, a debt, a jail. */
+  --color-crimson: var(--crimson);
+  --color-crimson-lit: #ff6a58;
+  --color-crimson-deep: #7c130c;
+  --color-crimson-soft: #3a120f;
+  /* Old dinar paper and its brown ink: deeds, cards, the board's tiles. */
+  --color-paper: #f3e7c9;
+  --color-paper-lit: #fbf4df;
+  --color-paper-deep: #e0cfa2;
+  --color-paper-ink: #2a1c10;
+  --color-paper-soft: #6b5536;
+  /* Glazes from the gate. */
+  --color-turquoise: #2bb3b1;
+  --color-terracotta: #c8553d;
+  /* The eight colour groups (keep in step with shared/data/board.ts). */
+  --color-g-souq: #8a5a34;
+  --color-g-water: #59c3e8;
+  --color-g-ancient: #e0559a;
+  --color-g-basra: #f08a24;
+  --color-g-north: #d8342c;
+  --color-g-culture: #f4c92f;
+  --color-g-tigris: #1f9d55;
+  --color-g-capital: #2450c4;
+  /* Status. */
+  --color-jade: #4fd18a;
+  --color-jade-soft: #123a2a;
+  --color-azure: #59c3e8;
+
+  /* Easings: `settle` comes to rest; `out-back` overshoots; `slam` is a stamp. */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --ease-slam: cubic-bezier(0.5, 0, 0.75, 0);
+
+  /* ── Motion ────────────────────────────────────────────────────────────────
+     Transform/opacity only, every loop on the compositor.  */
+
+  /* A slab or a line settling into place. `backwards`, not `both`: a kept
+     transform would trap any `position: fixed` child. */
+  --animate-rise-in: rise-in 360ms var(--ease-settle) backwards;
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  /* A panel laid on the table: a short drop and a settle. */
+  --animate-lay-down: lay-down 420ms var(--ease-out-back) backwards;
+  @keyframes lay-down {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.94);
+    }
+  }
+  /* A proclamation unrolling: the claim's board when an action is declared. */
+  --animate-unroll: unroll 520ms var(--ease-out-back) backwards;
+  @keyframes unroll {
+    from {
+      opacity: 0;
+      transform: scaleY(0.2) translateY(-12px);
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+  --animate-fade-out: fade-out 520ms ease-in 240ms both;
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* Light running across gold. */
+  --animate-glint: glint 3.6s ease-in-out infinite;
+  @keyframes glint {
+    0%,
+    55% {
+      transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+      transform: translateX(220%) skewX(-18deg);
+    }
+  }
+  /* The seat whose turn it is: a slow gold pulse. */
+  --animate-lamp: lamp 2.2s ease-in-out infinite;
+  @keyframes lamp {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* A refused move, a challenge: the table shakes its head. */
+  --animate-shake: shake 420ms ease-out both;
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-7px) rotate(-0.4deg);
+    }
+    45% {
+      transform: translateX(6px) rotate(0.3deg);
+    }
+    70% {
+      transform: translateX(-3px);
+    }
+  }
+  /* A coup: the whole hall jolts. */
+  --animate-quake: quake 620ms ease-out both;
+  @keyframes quake {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    10% {
+      transform: translate(-9px, 4px) rotate(-0.6deg);
+    }
+    25% {
+      transform: translate(8px, -5px) rotate(0.5deg);
+    }
+    40% {
+      transform: translate(-6px, 3px);
+    }
+    60% {
+      transform: translate(4px, -2px);
+    }
+    80% {
+      transform: translate(-2px, 1px);
+    }
+  }
+  /* A stamp slammed onto the table, held, then lifted. */
+  --animate-stamp: stamp 1500ms var(--ease-slam) both;
+  @keyframes stamp {
+    0% {
+      opacity: 0;
+      transform: scale(2.4) rotate(-14deg);
+    }
+    16% {
+      opacity: 1;
+      transform: scale(0.94) rotate(-6deg);
+    }
+    24% {
+      transform: scale(1.04) rotate(-6deg);
+    }
+    30% {
+      transform: scale(1) rotate(-6deg);
+    }
+    82% {
+      opacity: 1;
+      transform: scale(1) rotate(-6deg);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.08) rotate(-6deg) translateY(-8px);
+    }
+  }
+  /* A stamp that stays: «منفي» on a seat. */
+  --animate-stamp-stay: stamp-stay 520ms var(--ease-slam) backwards;
+  @keyframes stamp-stay {
+    from {
+      opacity: 0;
+      transform: scale(2.2) rotate(-24deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.95) rotate(-12deg);
+    }
+  }
+  /* The ring a stamp throws when it lands. */
+  --animate-shockwave: shockwave 700ms var(--ease-settle) 200ms both;
+  @keyframes shockwave {
+    from {
+      opacity: 0.8;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
+  /* The hall flashing red (a coup) or gold (a crown). */
+  --animate-flash: flash 900ms ease-out both;
+  @keyframes flash {
+    0% {
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  /* «+3» rising off a purse. */
+  --animate-float-up: float-up 1300ms var(--ease-settle) both;
+  @keyframes float-up {
+    0% {
+      opacity: 0;
+      transform: translateY(6px) scale(0.7);
+    }
+    18% {
+      opacity: 1;
+      transform: translateY(-4px) scale(1.1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-34px) scale(1);
+    }
+  }
+  /* A purse's count bumping when coins land in it. */
+  --animate-bump: bump 420ms var(--ease-out-back) both;
+  @keyframes bump {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+  /* The crown dropping onto the winner. */
+  --animate-crown: crown 900ms var(--ease-out-back) backwards;
+  @keyframes crown {
+    0% {
+      opacity: 0;
+      transform: translateY(-60px) rotate(-12deg) scale(1.3);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(4px) rotate(3deg) scale(1);
+    }
+  }
+  /* Gold leaf falling for the winner (`--x`, `--r` set per leaf). */
+  --animate-leaf: leaf 2600ms ease-in both;
+  @keyframes leaf {
+    0% {
+      opacity: 0;
+      transform: translate(0, -20px) rotate(0deg);
+    }
+    10% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--x, 0px), 420px) rotate(var(--r, 360deg));
+    }
+  }
+  /* Decision windows breathing while they wait on this phone. */
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* A win's headline landing. */
+  --animate-celebrate: celebrate 640ms var(--ease-out-back) backwards;
+  @keyframes celebrate {
+    0% {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    background-color: var(--background);
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    overscroll-behavior: none;
+  }
+  a,
+  img,
+  svg {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Safe-area padding with a spacing-scale floor: `pb-safe-4` →
+   max(bottom-inset, 1rem). Always these, never raw env(). */
+@utility pt-safe-* {
+  padding-top: max(var(--safe-top), --spacing(--value(number)));
+}
+@utility pb-safe-* {
+  padding-bottom: max(var(--safe-bottom), --spacing(--value(number)));
+}
+
+/* The ground: the Ishtar Gate's glazed lapis bricks at night, a pool of warm
+   light from above and the deep blue falling away at the floor. Never animated. */
+@utility palace-ground {
+  background-color: var(--palace);
+  background-image:
+    radial-gradient(120% 55% at 50% -10%, rgb(255 217 120 / 0.14), transparent 62%),
+    radial-gradient(110% 45% at 50% 112%, rgb(43 179 177 / 0.12), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' viewBox='0 0 64 32'%3E%3Cg fill='none' stroke='%23ffd978' stroke-opacity='0.055' stroke-width='1'%3E%3Cpath d='M0 0h64M0 16h64M0 32h64M16 0v16M48 0v16M0 16v16M32 16v16M64 16v16'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* A slab: a lit top edge, a soft fall of shadow. */
+@utility shadow-slab {
+  box-shadow:
+    inset 0 1px 0 rgb(190 210 255 / 0.1),
+    0 1px 0 rgb(0 0 0 / 0.45),
+    0 14px 30px -16px rgb(0 0 0 / 0.75);
+}
+/* A key: polished face, the darker lip it presses into. */
+@utility shadow-key {
+  box-shadow:
+    inset 0 1px 0 rgb(255 245 220 / 0.4),
+    inset 0 -2px 0 rgb(0 0 0 / 0.2),
+    0 3px 0 rgb(0 0 0 / 0.4),
+    0 10px 18px -10px rgb(0 0 0 / 0.65);
+}
+@utility shadow-key-pressed {
+  box-shadow:
+    inset 0 1px 0 rgb(255 245 220 / 0.3),
+    inset 0 2px 4px rgb(0 0 0 / 0.28),
+    0 1px 0 rgb(0 0 0 / 0.4);
+}
+/* A card or a deed lying on the table. */
+@utility shadow-court {
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.5),
+    0 10px 22px -10px rgb(0 0 0 / 0.85);
+}
+/* Gold leaf: the face of every gold key, coin and crown. */
+@utility gold-face {
+  background-image: linear-gradient(180deg, #ffe39a 0%, #e3b23c 52%, #b0821f 100%);
+}
+@utility crimson-face {
+  background-image: linear-gradient(180deg, #ef5a48 0%, #c2281d 55%, #8f1a12 100%);
+}
+@utility jade-face {
+  background-image: linear-gradient(180deg, #5fe39a 0%, #1f9d55 58%, #137240 100%);
+}
+/* A coin: struck gold, lit from the upper edge. */
+@utility coin-face {
+  background-image: radial-gradient(circle at 35% 30%, #fff5cf 0%, #ffd978 24%, #e3b23c 56%, #8d6418 100%);
+}
+/* Old dinar paper: a document's cream, with the banknote's fine guilloche lines. */
+@utility paper-face {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.5), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='24' viewBox='0 0 48 24'%3E%3Cg fill='none' stroke='%236b5536' stroke-opacity='0.1' stroke-width='0.7'%3E%3Cpath d='M0 12c6-10 18-10 24 0s18 10 24 0'/%3E%3Cpath d='M0 12c6 10 18 10 24 0s18-10 24 0'/%3E%3C/g%3E%3C/svg%3E");
+  color: var(--color-paper-ink);
+}
+
+/* A gradient stop in a token colour: `<stop className="stop-gold-lit" />`. */
+@utility stop-* {
+  stop-color: --value(--color-*);
+}
+
+/* Bottom-sheet ceiling. */
+@utility max-h-sheet {
+  max-height: 85dvh;
+}
+
+/* Stagger a one-off entrance: `animation-delay-150` → 150ms. */
+@utility animation-delay-* {
+  animation-delay: calc(--value(integer) * 1ms);
+}
+
+/* Wide screens: the app is framed as a phone-width card with a 1rem margin,
+   and its <main> becomes the scroller. */
+@utility h-shell {
+  height: calc(100dvh - 2rem);
+}
+
+/* 3D card flips: the parent keeps its children's depth; a face hides its back. */
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+@utility perspective-card {
+  perspective: 700px;
+}
+
+/* Lalezar comes in one heavy weight: a `font-bold` beside it must not smear it into a fake bolder one. */
+@layer utilities {
+  .font-decree {
+    font-synthesis-weight: none;
+  }
+  .text-outline {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.14em var(--color-paper-ink);
+  }
+}
+
+

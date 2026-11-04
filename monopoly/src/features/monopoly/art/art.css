@@ -1,0 +1,23 @@
+@import "./tokens/tokens.css";
+@import "./landmarks/landmarks.css";
+@import "./props/props.css";
+@import "./cardart/cardart.css";
+
+/* طابو's animated art. Every loop inside an SVG is a class here, and every one
+   runs only under `.live` (or an ancestor that sets --play: running), so forty
+   landmarks on the board cost nothing until the camera is on one.
+   Transform and opacity only. `transform-box: fill-box` on anything that turns
+   round its own middle. Groups append their keyframes to their own file below. */
+
+/* A CSS animation inside an SVG, even paused, promotes its element to a compositor
+   layer. So a picture that isn't `.live` has no animations at all: a screen of still
+   pictures costs nothing. `.art-once` (a burst, a puff, a spinning coin) always plays. */
+.art:not(.live, .live *, .art-once) * {
+  animation: none;
+}
+.art * {
+  animation-play-state: var(--play, paused);
+}
+.live {
+  --play: running;
+}

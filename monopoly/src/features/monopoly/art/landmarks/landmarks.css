@@ -1,0 +1,194 @@
+/* The landmarks' one gentle loop each. Prefixed lm-<id>-; paused until `.live`
+   (art.css). Transform and opacity only; a loop's first frame is its still pose,
+   because that is what the board shows until the camera comes near. */
+
+/* go */
+.lm-go-arrow { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-go-pulse 1.8s ease-in-out infinite; }
+@keyframes lm-go-pulse { 0%, 100% { transform: translateX(0) scale(1); } 50% { transform: translateX(-2.5px) scale(1.04); } }
+
+/* chest */
+.lm-chest-lid { transform-box: fill-box; transform-origin: 50% 100%; animation: lm-chest-lid 2.2s ease-in-out infinite; }
+@keyframes lm-chest-lid { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.07); } }
+
+/* chance */
+.lm-chance-bead { transform-box: view-box; transform-origin: 50px 2px; animation: lm-chance-wobble 2.6s ease-in-out infinite; }
+@keyframes lm-chance-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+
+/* jail */
+.lm-jail-head { transform-box: view-box; transform-origin: 50px 68px; animation: lm-jail-sigh 3.6s ease-in-out infinite; }
+@keyframes lm-jail-sigh { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } 70% { transform: rotate(4deg); } }
+
+/* garage */
+.lm-garage-z1, .lm-garage-z2, .lm-garage-z3 { animation: lm-garage-snore 3s ease-in-out infinite; }
+.lm-garage-z1 { animation-delay: -1.5s; }
+.lm-garage-z2 { animation-delay: -2.1s; }
+.lm-garage-z3 { animation-delay: -.9s; }
+@keyframes lm-garage-snore { 0% { opacity: .35; transform: translate(-3px, 4px); } 50% { opacity: 1; transform: translate(0, 0); } 100% { opacity: .35; transform: translate(3px, -4px); } }
+
+/* goToJail */
+.lm-goToJail-beam-red { animation: lm-goToJail-flash 1.4s ease-in-out infinite; }
+.lm-goToJail-beam-blue { animation: lm-goToJail-flash 1.4s ease-in-out infinite; animation-delay: -.7s; }
+@keyframes lm-goToJail-flash { 0%, 100% { opacity: .75; } 50% { opacity: .08; } }
+
+/* incomeTax */
+.lm-incomeTax-stamp { animation: lm-incomeTax-stamp 2.4s cubic-bezier(.5, 0, .75, 1) infinite; }
+@keyframes lm-incomeTax-stamp { 0%, 55% { transform: translateY(0); } 72%, 80% { transform: translateY(9px); } 100% { transform: translateY(0); } }
+
+/* luxuryTax */
+.lm-luxuryTax-spark1, .lm-luxuryTax-spark2, .lm-luxuryTax-spark3 { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-luxuryTax-spark 2.4s ease-in-out infinite; }
+.lm-luxuryTax-spark2 { animation-delay: -.8s; }
+.lm-luxuryTax-spark3 { animation-delay: -1.6s; }
+@keyframes lm-luxuryTax-spark { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.45); opacity: .35; } }
+
+/* station */
+.lm-station-wheel { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-station-turn 1.2s linear infinite; }
+@keyframes lm-station-turn { to { transform: rotate(-360deg); } }
+.lm-station-rodx { animation: lm-station-rodx .6s cubic-bezier(.37, 0, .63, 1) infinite alternate; }
+.lm-station-rody { animation: lm-station-rody .6s cubic-bezier(.37, 0, .63, 1) infinite alternate; animation-delay: -.9s; }
+@keyframes lm-station-rodx { from { transform: translateX(6px); } to { transform: translateX(-6px); } }
+@keyframes lm-station-rody { from { transform: translateY(-6px); } to { transform: translateY(6px); } }
+.lm-station-puff1, .lm-station-puff2, .lm-station-puff3 { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-station-puff 3s ease-out infinite; }
+.lm-station-puff2 { animation-delay: -1s; }
+.lm-station-puff3 { animation-delay: -2s; }
+@keyframes lm-station-puff { 0% { transform: translate(-6px, 3px) scale(.75); opacity: 1; } 80% { transform: translate(8px, -4px) scale(1.15); opacity: .85; } 100% { transform: translate(12px, -6px) scale(1.25); opacity: 0; } }
+
+/* electric */
+.lm-electric-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-electric-flicker 2.2s linear infinite; }
+@keyframes lm-electric-flicker { 0%, 38% { opacity: .65; } 44% { opacity: .15; } 50% { opacity: .55; } 56% { opacity: .2; } 62%, 100% { opacity: .65; } }
+
+/* water */
+.lm-water-drop { animation: lm-water-drip 2s ease-in infinite; }
+@keyframes lm-water-drip { 0%, 40% { transform: translateY(0) scaleY(1); opacity: 1; } 85% { transform: translateY(9px); opacity: 1; } 92%, 100% { transform: translateY(11px); opacity: 0; } }
+
+/* ghazl */
+.lm-ghazl-flyer { animation: lm-ghazl-hover 1.6s ease-in-out infinite; }
+@keyframes lm-ghazl-hover { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-3px, -2.5px); } }
+.lm-ghazl-wing { transform-box: fill-box; transform-origin: 40% 100%; animation: lm-ghazl-flap .4s ease-in-out infinite alternate; }
+@keyframes lm-ghazl-flap { from { transform: scaleY(1); } to { transform: scaleY(.25); } }
+
+/* safafeer */
+.lm-safafeer-hammer { transform-box: view-box; transform-origin: 96px 8px; animation: lm-safafeer-tap 1.5s ease-in infinite; }
+@keyframes lm-safafeer-tap { 0%, 40% { transform: rotate(0); } 62%, 70% { transform: rotate(-22deg); } 100% { transform: rotate(0); } }
+.lm-safafeer-spark { opacity: 0; animation: lm-safafeer-spark 1.5s linear infinite; }
+@keyframes lm-safafeer-spark { 0%, 60% { opacity: 0; } 64% { opacity: 1; } 78%, 100% { opacity: 0; } }
+
+/* marshes */
+.lm-marshes-reeds-a, .lm-marshes-reeds-b { transform-box: fill-box; transform-origin: 50% 100%; animation: lm-marshes-sway 3.2s ease-in-out infinite; }
+.lm-marshes-reeds-b { animation-delay: -1.1s; }
+@keyframes lm-marshes-sway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(2.5deg); } 75% { transform: rotate(-2.5deg); } }
+.lm-marshes-ripple, .lm-marshes-ripple2 { animation: lm-marshes-ripple 3s ease-in-out infinite; }
+.lm-marshes-ripple2 { animation-delay: -1.5s; }
+@keyframes lm-marshes-ripple { 0%, 100% { transform: translateX(0); opacity: 1; } 50% { transform: translateX(3px); opacity: .45; } }
+
+/* habbaniyah */
+.lm-habbaniyah-glint1, .lm-habbaniyah-glint2, .lm-habbaniyah-glint3 { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-habbaniyah-glint 2.4s ease-in-out infinite; }
+.lm-habbaniyah-glint2 { animation-delay: -.8s; }
+.lm-habbaniyah-glint3 { animation-delay: -1.6s; }
+@keyframes lm-habbaniyah-glint { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.4); opacity: .3; } }
+.lm-habbaniyah-boat { animation: lm-habbaniyah-bob 3s ease-in-out infinite; }
+@keyframes lm-habbaniyah-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(1.4px); } }
+
+/* shatt */
+.lm-shatt-ship { animation: lm-shatt-pass 5s linear infinite; }
+@keyframes lm-shatt-pass { 0% { transform: translateX(0); opacity: 1; } 42% { transform: translateX(-22px); opacity: 1; } 49% { transform: translateX(-26px); opacity: 0; } 51% { transform: translateX(26px); opacity: 0; } 58% { transform: translateX(22px); opacity: 1; } 100% { transform: translateX(0); opacity: 1; } }
+.lm-shatt-crown { transform-box: fill-box; transform-origin: 50% 70%; animation: lm-shatt-crown 3.4s ease-in-out infinite; }
+@keyframes lm-shatt-crown { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(2deg); } }
+
+/* ishtar */
+.lm-ishtar-glint1, .lm-ishtar-glint2, .lm-ishtar-glint3 { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-ishtar-glint 3s ease-in-out infinite; }
+.lm-ishtar-glint2 { animation-delay: -1s; }
+.lm-ishtar-glint3 { animation-delay: -2s; }
+@keyframes lm-ishtar-glint { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.3); opacity: .2; } }
+
+/* ur */
+.lm-ur-bird { transform-box: view-box; transform-origin: 79px 18px; animation: lm-ur-circle 5s linear infinite; }
+@keyframes lm-ur-circle { to { transform: rotate(360deg); } }
+
+/* malwiya */
+.lm-malwiya-cloud { animation: lm-malwiya-cloud 5s ease-in-out infinite; }
+@keyframes lm-malwiya-cloud { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-8px); } }
+.lm-malwiya-climber { animation: lm-malwiya-climb 5s linear infinite; }
+@keyframes lm-malwiya-climb { 0% { transform: translate(0, 0); opacity: 1; } 78% { transform: translate(19px, -5px); opacity: 1; } 88%, 100% { transform: translate(23px, -6px); opacity: 0; } }
+
+/* sayyab */
+.lm-sayyab-gull1, .lm-sayyab-gull2 { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-sayyab-gull 1.4s ease-in-out infinite; }
+.lm-sayyab-gull2 { animation-delay: -.6s; }
+@keyframes lm-sayyab-gull { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(1.6px) scaleY(.5); } }
+
+/* sindbad */
+.lm-sindbad-ship { transform-box: fill-box; transform-origin: 50% 100%; animation: lm-sindbad-rock 3.2s ease-in-out infinite; }
+@keyframes lm-sindbad-rock { 0%, 100% { transform: rotate(-1.4deg) translateY(0); } 50% { transform: rotate(1.6deg) translateY(1px); } }
+.lm-sindbad-waves-back { animation: lm-sindbad-wave 3s linear infinite; }
+.lm-sindbad-waves-front { animation: lm-sindbad-wave 2s linear infinite reverse; }
+@keyframes lm-sindbad-wave { to { transform: translateX(12px); } }
+
+/* hunood */
+.lm-hunood-awning { transform-box: fill-box; transform-origin: 50% 0; animation: lm-hunood-flap 2.2s ease-in-out infinite; }
+@keyframes lm-hunood-flap { 0%, 100% { transform: skewX(0) scaleY(1); } 30% { transform: skewX(4deg) scaleY(.9); } 70% { transform: skewX(-3deg) scaleY(1.08); } }
+
+/* mosulForest */
+.lm-mosulForest-wheel { transform-box: view-box; transform-origin: 50px 38px; animation: lm-mosulForest-turn 5s linear infinite; }
+@keyframes lm-mosulForest-turn { to { transform: rotate(120deg); } }
+.lm-mosulForest-car { transform-box: view-box; transform-origin: 0 0; animation: lm-mosulForest-level 5s linear infinite; }
+@keyframes lm-mosulForest-level { to { transform: rotate(-120deg); } }
+
+/* erbil */
+.lm-erbil-flag { transform-box: fill-box; transform-origin: 0 50%; animation: lm-erbil-flag 1.2s ease-in-out infinite alternate; }
+@keyframes lm-erbil-flag { from { transform: scaleX(1) skewY(0); } to { transform: scaleX(.86) skewY(5deg); } }
+
+/* gaillyAliBeg */
+.lm-gaillyAliBeg-streaks { animation: lm-gaillyAliBeg-fall .9s linear infinite; }
+@keyframes lm-gaillyAliBeg-fall { to { transform: translateY(22px); } }
+.lm-gaillyAliBeg-foam { transform-box: fill-box; transform-origin: 50% 100%; animation: lm-gaillyAliBeg-foam 1.3s ease-in-out infinite alternate; }
+@keyframes lm-gaillyAliBeg-foam { from { transform: scale(1); } to { transform: scale(1.05, .9); } }
+
+/* mutanabbi */
+.lm-mutanabbi-page { transform-box: fill-box; transform-origin: 0 50%; animation: lm-mutanabbi-page 2.6s ease-in-out infinite; }
+@keyframes lm-mutanabbi-page { 0%, 55%, 100% { transform: scaleX(1); } 72% { transform: scaleX(-.05) skewY(-8deg); } 86% { transform: scaleX(.75); } }
+
+/* qishla */
+.lm-qishla-hand { transform-box: view-box; transform-origin: 50px 38px; animation: lm-qishla-hand 5s steps(60) infinite; }
+@keyframes lm-qishla-hand { to { transform: rotate(360deg); } }
+
+/* freedom */
+.lm-freedom-bird { animation: lm-freedom-fly 5s linear infinite; }
+@keyframes lm-freedom-fly { 0% { transform: translate(0, 0); opacity: 1; } 55% { transform: translate(60px, -3px); opacity: 1; } 62% { transform: translate(68px, -3px); opacity: 0; } 64% { transform: translate(-30px, 2px); opacity: 0; } 72% { transform: translate(-22px, 2px); opacity: 1; } 100% { transform: translate(0, 0); opacity: 1; } }
+
+/* abuNuwas */
+.lm-abuNuwas-flame-back, .lm-abuNuwas-flame-mid, .lm-abuNuwas-flame-core { transform-box: fill-box; transform-origin: 50% 100%; animation: lm-abuNuwas-flame 1.1s ease-in-out infinite alternate; }
+.lm-abuNuwas-flame-mid { animation-duration: .8s; animation-delay: -.3s; }
+.lm-abuNuwas-flame-core { animation-duration: .6s; animation-delay: -.2s; }
+@keyframes lm-abuNuwas-flame { from { transform: scale(1, 1); } to { transform: scale(.94, 1.08) skewX(2.5deg); } }
+.lm-abuNuwas-smoke1, .lm-abuNuwas-smoke2, .lm-abuNuwas-smoke3 { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-abuNuwas-smoke 3.6s ease-out infinite; }
+.lm-abuNuwas-smoke1 { animation-delay: -1.2s; }
+.lm-abuNuwas-smoke2 { animation-delay: -2.1s; }
+.lm-abuNuwas-smoke3 { animation-delay: -2.8s; }
+@keyframes lm-abuNuwas-smoke { 0% { transform: translateY(16px) scale(.6); opacity: 0; } 15% { opacity: .95; } 80% { opacity: .9; } 100% { transform: translateY(-10px) scale(1.2); opacity: 0; } }
+
+/* karrada */
+.lm-karrada-sign { animation: lm-karrada-blink 2.4s ease-in-out infinite; }
+@keyframes lm-karrada-blink { 0%, 55%, 100% { opacity: 1; } 65% { opacity: .35; } 72% { opacity: 1; } 80% { opacity: .35; } 88% { opacity: 1; } }
+.lm-karrada-taxi { animation: lm-karrada-taxi 3s ease-in-out infinite; }
+@keyframes lm-karrada-taxi { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-5px); } }
+
+/* rasheed */
+.lm-rasheed-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-rasheed-glow 3s ease-in-out infinite; }
+@keyframes lm-rasheed-glow { 0%, 100% { transform: scale(1); opacity: .65; } 50% { transform: scale(.72); opacity: .3; } }
+
+/* princesses */
+.lm-princesses-jets { transform-box: fill-box; transform-origin: 50% 66%; animation: lm-princesses-jets 1.8s ease-in-out infinite alternate; }
+@keyframes lm-princesses-jets { from { transform: scale(1, 1); } to { transform: scale(1.06, .9); } }
+.lm-princesses-drop1, .lm-princesses-drop2 { animation: lm-princesses-drop 1.2s ease-in infinite; }
+.lm-princesses-drop2 { animation-delay: -.6s; }
+@keyframes lm-princesses-drop { 0% { transform: translateY(-5px); opacity: 1; } 85% { transform: translateY(4px); opacity: 1; } 100% { transform: translateY(6px); opacity: 0; } }
+
+/* baghdadTower */
+.lm-baghdadTower-halo { transform-box: fill-box; transform-origin: 50% 50%; animation: lm-baghdadTower-beacon 2s ease-in-out infinite; }
+@keyframes lm-baghdadTower-beacon { 0%, 100% { transform: scale(1); opacity: .55; } 50% { transform: scale(.4); opacity: 0; } }
+.lm-baghdadTower-cloud1 { animation: lm-baghdadTower-slide 5s ease-in-out infinite alternate; }
+.lm-baghdadTower-cloud2 { animation: lm-baghdadTower-slide 5s ease-in-out infinite alternate-reverse; }
+@keyframes lm-baghdadTower-slide { from { transform: translateX(0); } to { transform: translateX(8px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .art [class*='lm-'] { animation: none; }
+}

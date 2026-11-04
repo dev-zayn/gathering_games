@@ -1,0 +1,179 @@
+/* The props. Loops wait for `.live`, as all art does. The one-shots (Dust, Firework)
+   and a Coin asked to `spin` are moments, not idle loops, so they always run. */
+
+.pr-hotel-lamp {
+  animation: pr-hotel-lamp 1.6s steps(1) infinite;
+}
+@keyframes pr-hotel-lamp {
+  0%, 60%, 100% { opacity: 1; }
+  61%, 99% { opacity: 0.1; }
+}
+
+.pr-crane-hook {
+  transform-origin: 72px 28px;
+  animation: pr-crane-hook 2.4s ease-in-out infinite;
+}
+@keyframes pr-crane-hook {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
+.pr-pennant-f1 { animation: pr-pennant-1 0.84s linear infinite; }
+.pr-pennant-f2 { opacity: 0; animation: pr-pennant-2 0.84s linear infinite; }
+.pr-pennant-f3 { opacity: 0; animation: pr-pennant-3 0.84s linear infinite; }
+@keyframes pr-pennant-1 {
+  0%, 33% { opacity: 1; }
+  33.1%, 100% { opacity: 0; }
+}
+@keyframes pr-pennant-2 {
+  0%, 33% { opacity: 0; }
+  33.1%, 66% { opacity: 1; }
+  66.1%, 100% { opacity: 0; }
+}
+@keyframes pr-pennant-3 {
+  0%, 66% { opacity: 0; }
+  66.1%, 100% { opacity: 1; }
+}
+
+.pr-vault-wheel {
+  transform-origin: 50px 50px;
+  animation: pr-vault-wheel 5s ease-in-out infinite;
+}
+@keyframes pr-vault-wheel {
+  0%, 100% { transform: rotate(0deg); }
+  45%, 55% { transform: rotate(120deg); }
+}
+
+.art .pr-coin-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pr-coin-spin 0.9s linear infinite;
+  animation-play-state: running;
+}
+@keyframes pr-coin-spin {
+  0%, 100% { transform: scaleX(1); }
+  25% { transform: scaleX(0.1); }
+  50% { transform: scaleX(1); }
+  75% { transform: scaleX(0.1); }
+}
+
+.pr-police-red {
+  animation: pr-police-red 1.1s ease-in-out infinite;
+}
+.pr-police-blue {
+  opacity: 0;
+  animation: pr-police-blue 1.1s ease-in-out infinite;
+}
+@keyframes pr-police-red {
+  0%, 42%, 100% { opacity: 1; }
+  50%, 92% { opacity: 0; }
+}
+@keyframes pr-police-blue {
+  0%, 42%, 100% { opacity: 0; }
+  50%, 92% { opacity: 1; }
+}
+
+/* Dust: spreads and thins once. */
+.art .pr-dust {
+  animation: 0.75s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  animation-play-state: running;
+}
+.pr-dust-mid { animation-name: pr-dust-mid !important; }
+.pr-dust-left { animation-name: pr-dust-left !important; }
+.pr-dust-right { animation-name: pr-dust-right !important; }
+.pr-dust-upleft { animation-name: pr-dust-upleft !important; }
+.pr-dust-upright { animation-name: pr-dust-upright !important; }
+@keyframes pr-dust-mid {
+  0% { opacity: 1; transform: scale(0.5); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15) translateY(-3px); }
+}
+@keyframes pr-dust-left {
+  0% { opacity: 1; transform: translate(14px, -3px) scale(0.4); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-6px, 2px) scale(1.1); }
+}
+@keyframes pr-dust-right {
+  0% { opacity: 1; transform: translate(-14px, -3px) scale(0.4); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translate(6px, 2px) scale(1.1); }
+}
+@keyframes pr-dust-upleft {
+  0% { opacity: 1; transform: translate(10px, 14px) scale(0.3); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-5px, -6px) scale(1.1); }
+}
+@keyframes pr-dust-upright {
+  0% { opacity: 1; transform: translate(-10px, 14px) scale(0.3); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translate(5px, -6px) scale(1.1); }
+}
+
+.pr-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pr-spark 1.7s ease-in-out infinite;
+}
+@keyframes pr-spark {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(0.7) rotate(12deg); }
+}
+
+/* Firework: pops once. */
+.art .pr-firework {
+  transform-origin: 50px 50px;
+  animation: pr-firework 1.1s cubic-bezier(0.15, 0.8, 0.3, 1) both;
+  animation-play-state: running;
+}
+@keyframes pr-firework {
+  0% { opacity: 1; transform: scale(0.1) rotate(-12deg); }
+  45% { opacity: 1; transform: scale(1) rotate(0deg); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.1) rotate(4deg); }
+}
+
+.pr-keychain-swing {
+  transform-origin: 34px 34px;
+  animation: pr-keychain-swing 2.2s ease-in-out infinite;
+}
+@keyframes pr-keychain-swing {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+.pr-tea-steam {
+  animation: pr-tea-steam 2.8s ease-in-out infinite;
+  animation-delay: -1.1s;
+}
+.pr-tea-steam-late {
+  animation-delay: -2.3s;
+}
+@keyframes pr-tea-steam {
+  0% { opacity: 0; transform: translateY(5px); }
+  30% { opacity: 1; }
+  65% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+
+/* The skyline's windows, three slow rhythms. */
+.pr-skyline-win {
+  animation: pr-skyline-win 3.1s ease-in-out infinite;
+}
+.pr-skyline-win-1 {
+  animation-duration: 4.3s;
+  animation-delay: -1.3s;
+}
+.pr-skyline-win-2 {
+  animation-duration: 5s;
+  animation-delay: -2.9s;
+}
+@keyframes pr-skyline-win {
+  0%, 62%, 100% { opacity: 1; }
+  78% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art [class*="pr-"] {
+    animation: none !important;
+  }
+}
