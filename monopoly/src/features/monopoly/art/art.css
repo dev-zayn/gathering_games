@@ -4,8 +4,8 @@
 @import "./cardart/cardart.css";
 
 /* طابو's animated art. Every loop inside an SVG is a class here, and every one
-   runs only under `.live` (or an ancestor that sets --play: running), so forty
-   landmarks on the board cost nothing until the camera is on one.
+   runs only under `.live` (on the picture or an ancestor), so forty landmarks on
+   the board cost nothing until the camera is on one.
    Transform and opacity only. `transform-box: fill-box` on anything that turns
    round its own middle. Groups append their keyframes to their own file below. */
 

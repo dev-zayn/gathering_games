@@ -39,9 +39,12 @@ is one component, named export, with `className` and `style` props, rendering
 `<svg className={cn('art', className)} aria-hidden …>`.
 
 Animated parts are CSS classes in the group's css file (`art/<group>/<group>.css`,
-imported by `art/art.css`), prefixed by the art's name (`.tk-tuktuk-puff`). All
-loops are paused until an ancestor has class `live` (`art.css` wires this through
-`--play`), so they cost nothing on the board until the camera is near. Transform
+imported by `art/art.css`), prefixed by the art's name (`.tk-tuktuk-puff`). A
+picture's loops run only under class `live` (on it or an ancestor); anywhere else
+`art.css` takes its animations away entirely, because on Android even a paused
+animation inside an SVG makes its element a layer (`CLAUDE.md`, "Performance").
+A burst that plays once (dust, a firework, a spinning coin) carries `art-once`.
+Keep one or two things `live` on a screen, never a row of them. Transform
 and opacity only; `transform-box: fill-box; transform-origin: …` on parts that turn
 round themselves. Loops gentle and short (1 to 5 s), never strobing.
 

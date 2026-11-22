@@ -102,6 +102,10 @@ the Wi-Fi cannot reach the Mac's localhost: `scripts/games-local.sh wifi`
 serves and moves them at the Mac's address instead, again after every
 change of network.
 
+On ga3da.fun every game is at `https://games.ga3da.fun/<folder>/`; to send
+one game without the rest, see `../gathering/deploy/hetzner/README.md`, "One
+game alone".
+
 ## Adding a game
 
 A new folder with its page and `.well-known/gathering-game.json` (`id`,

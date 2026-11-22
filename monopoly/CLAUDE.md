@@ -43,8 +43,8 @@ In the real app: `E2E_TEST=monopoly scripts/room_e2e.sh` in `../../gathering_app
   director plays `view.log` event by event into `shownStore`; `scripts/` one per event,
   `moments/` what they show), `hud/` (rail, dock, keys, auction, token pick, trade
   contract), `sheets/` (portfolio, deed, composer, log, more), `lobby/`, `end/`,
-  `docs/` (deed, cards, logo), `art/` (tokens, landmarks, props, card pictures; every
-  loop paused until an ancestor has class `live`).
+  `docs/` (deed, cards, logo), `art/` (tokens, landmarks, props, card pictures; a
+  loop runs only under class `live`, `art-once` for a burst).
 - `lib/sound.ts`: the game's own Web Audio; `setSoundOn` is the switch in «أكثر».
 
 A view stays under the relay's 16 KiB frame (a test keeps it under 12 KiB in real
@@ -69,6 +69,7 @@ the layers in DevTools, on Android, not on the Mac: on the Mac everything looks 
 
 `dist/` is the game. The fixtures serve `../` and answer `/monopoly/` from `dist/`, so
 build before opening it in the app. In the platform Makefile's `ARCADE`. Local registry:
-published. Production: published 2026-11-02 at https://games.ga3da.fun/monopoly/ (rsync of this
-folder alone, then games.sh's calls for this id, not deploy.sh). It hides the bar in play, so it
-draws under the status bar on Android until the app build with the newer frame (build 6) ships.
+published. Production: published 2026-11-02 at https://games.ga3da.fun/monopoly/, the folder
+sent alone (`../../gathering/deploy/hetzner/README.md`, "One game alone"); to update it, build,
+check, and send the folder again. It hides the bar in play, so on Android it draws under the
+status bar on app build 5 and older; build 6 (committed 2026-11-04) stops the frame under it.
