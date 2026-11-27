@@ -12,6 +12,7 @@ as a studio would ship one: a page beside its manifest at
 | `xo/` | `fixture.xo` | 2 | إكس أو: turn by turn, an authoritative host and a state blob. Plain HTML, CSS and JS. |
 | `tap/` | `fixture.tap` | 2–8 | سباق النقر: ten seconds of real-time tapping, no state blob. Plain HTML, CSS and JS. |
 | `outsider/` | `arcade.outsider` | 3–12 | برا السالفة: find the one who doesn't know the word. |
+| `outsider-2/` | `arcade.outsider-2` | 3–12 | برا السالفة, rebuilt on طابو's architecture (the store's «برا السالفة 2»): every change a played event, typed or out-loud questions, a secret vote with a runoff, the outsider's last guess from eight. A look of its own: an afternoon گعدة on a red rug, cut out of paper, twelve faces drawn for it. The first version stays beside it. |
 | `mafia/` | `arcade.mafia` | 5–16 | المافيا: private roles, night moves, a day vote. |
 | `charades/` | `arcade.charades` | 4–16 | مثّلها: two teams, the actor's phone shows the word. |
 | `most-likely/` | `arcade.most-likely` | 3–16 | منو أكثر واحد؟: secret votes, crowns as scores. |
@@ -28,15 +29,15 @@ as a studio would ship one: a page beside its manifest at
 - **A plain game** (`xo`, `tap`, `domino`): the folder is the page. No build step,
   nothing loaded from the network; opened from disk in a desktop browser, a
   stand-in bridge keeps it working.
-- **A built game** (the ten arcade games): a React + Vite project of its
+- **A built game** (the eleven arcade games): a React + Vite project of its
   own (`bun install`, `bun run build`, `bun run lint`, `bun run test`), with
   its own `package.json`, `bun.lock`, tests, README and CLAUDE.md. The
   manifest's source is `public/.well-known/`; the build puts the page and
   the manifest in `dist/`. The first five began as one project and share a
   kit (components, the bridge, the host's table, the look); `spot-it` was
   built from منو أكثر واحد؟'s copy, `giant-uno` from `spot-it`'s,
-  `backgammon` from `giant-uno`'s, `coup` from `backgammon`'s and `monopoly`
-  from `coup`'s (the logic only: each look is its own). Each holds its own copy cut down to what
+  `backgammon` from `giant-uno`'s, `coup` from `backgammon`'s, `monopoly`
+  from `coup`'s and `outsider-2` from `monopoly`'s (the logic only: each look is its own). Each holds its own copy cut down to what
   it uses: change the kit in each game that has it. Only `spot-it`'s and
   `reflex`'s copies read the host's clock (`host-clock.ts`, `ping`/`pong` on
   the wire), which a reaction race needs.

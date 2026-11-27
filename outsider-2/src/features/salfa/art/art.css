@@ -1,0 +1,111 @@
+/* برا السالفة's animated art. Every loop inside an SVG is a class here, and
+   every one runs only under `.live` (on the picture or an ancestor), so twelve
+   faces round the rug cost nothing until one of them is talking.
+   Transform and opacity only. `transform-box: fill-box` on anything that turns
+   round its own middle. */
+
+/* A CSS animation inside an SVG, even paused, promotes its element to a compositor
+   layer. So a picture that isn't `.live` has no animations at all: a screen of still
+   pictures costs nothing. `.art-once` (a burst, a pop) always plays. */
+.art:not(.live, .live *, .art-once) * {
+  animation: none;
+}
+.art * {
+  animation-play-state: var(--play, paused);
+}
+.live,
+.art-once {
+  --play: running;
+}
+
+/* ── The loops. A loop's frame at rest is the picture's pose, so a picture that
+   isn't `.live` (no animation at all) still looks right. ── */
+
+/* Face: every mood blinks; the eyes squash shut for a beat every ~4 s. */
+.face-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: face-blink 4.2s ease-in-out infinite;
+}
+@keyframes face-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95.5% { transform: scaleY(0.08); }
+}
+
+/* Face (talk): the open mouth opens and shuts from its top lip, unevenly, like speech. */
+.face-talk {
+  transform-box: fill-box;
+  transform-origin: 50% 15%;
+  animation: face-talk 1.3s ease-in-out infinite;
+}
+@keyframes face-talk {
+  0%, 100% { transform: scaleY(1); }
+  18% { transform: scaleY(0.35); }
+  34% { transform: scaleY(0.9); }
+  50% { transform: scaleY(0.45); }
+  68% { transform: scaleY(1.05); }
+  84% { transform: scaleY(0.3); }
+}
+
+/* Face (sweat): the drop slides down the temple and fades, then wells up again. */
+.face-sweat {
+  animation: face-sweat 2.4s ease-in infinite;
+}
+@keyframes face-sweat {
+  0% { opacity: 0; transform: translateY(-3px); }
+  15%, 70% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(9px); }
+}
+
+/* Tea tray: steam curls up off each glass and thins. */
+.tray-steam {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: tray-steam 3s ease-out infinite;
+}
+.tray-steam-late {
+  animation-delay: -1s;
+}
+.tray-steam-later {
+  animation-delay: -2s;
+}
+@keyframes tray-steam {
+  0% { opacity: 0; transform: translateY(3px) scaleY(0.7); }
+  30% { opacity: 0.9; }
+  70% { opacity: 0.6; }
+  100% { opacity: 0; transform: translateY(-6px) scaleY(1.1); }
+}
+
+/* Lamp: the lantern sways from where its chain meets the ceiling. */
+.lamp-sway {
+  transform-origin: 50px 0;
+  animation: lamp-sway 3.6s ease-in-out infinite;
+}
+@keyframes lamp-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+
+/* Logo: the «برا» tag wiggles, as if it's still flying out of the talk. */
+.logo-wiggle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: logo-wiggle 2.2s ease-in-out infinite;
+}
+@keyframes logo-wiggle {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-4deg) translateY(-1px); }
+  50% { transform: rotate(0deg) translateY(0); }
+  75% { transform: rotate(3deg) translateY(-0.5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face-blink,
+  .face-talk,
+  .face-sweat,
+  .tray-steam,
+  .lamp-sway,
+  .logo-wiggle {
+    animation: none;
+  }
+}

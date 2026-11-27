@@ -1,0 +1,29 @@
+{
+  "id": "arcade.outsider-2",
+  "name": "برا السالفة 2",
+  "version": "2.0.0",
+  "mode": "embedded",
+  "entry": "${PUBLIC_URL}/outsider-2/",
+  "orientation": "portrait",
+  "splash": true,
+  "publisher": {
+    "tier": "partner",
+    "name": "أركيد گعدة"
+  },
+  "scopes": [
+    "identity:read"
+  ],
+  "permissions": [],
+  "room": {
+    "players": {
+      "min": 3,
+      "max": 12
+    },
+    "host": "authoritative",
+    "pace": "turn",
+    "lan": true,
+    "state": "none",
+    "rejoin": true,
+    "spectators": false
+  }
+}
