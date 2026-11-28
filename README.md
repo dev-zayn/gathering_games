@@ -16,9 +16,9 @@ as a studio would ship one: a page beside its manifest at
 | `mafia/` | `arcade.mafia` | 5–16 | المافيا: private roles, night moves, a day vote. |
 | `charades/` | `arcade.charades` | 4–16 | مثّلها: two teams, the actor's phone shows the word. |
 | `most-likely/` | `arcade.most-likely` | 3–16 | منو أكثر واحد؟: secret votes, crowns as scores. |
-| `reflex/` | `arcade.reflex` | 2–12 | أسرع إصبع: every phone lights at once, first finger down takes the point (timed on each phone, so lag never decides). Without a room: the split-screen duel on one phone. |
-| `spot-it/` | `arcade.spot-it` | 2–8 | لگطها!: any two cards share one symbol; first to tap it wins. The box's five mini-games, a race made fair over Wi-Fi. |
-| `giant-uno/` | `arcade.giant-uno` | 2–10 | بقت وحدة!: the colour-and-number card game (the Giant edition's 108 cards, its blank house-rule wilds): match the pile, Draw Four challenges, say «وحدة!» on your last card. One hand, or hands to 200 or 500. |
+| `reflex/` | `arcade.reflex` | 2–12 | أسرع إصبع: every phone lights at once, first finger down takes the point (timed on each phone, so lag never decides). Without a room: «وحدك», five lights and their average on the platform's board, and the split-screen duel on one phone. |
+| `spot-it/` | `arcade.spot-it` | 2–8 | لگطها!: any two cards share one symbol; first to tap it wins. The box's five mini-games, a race made fair over Wi-Fi. Without a room: «ضد الساعة», twenty cards against the clock on the platform's board. |
+| `giant-uno/` | `arcade.giant-uno` | 2–10 | بقت وحدة!: the colour-and-number card game (the Giant edition's 108 cards, its blank house-rule wilds): match the pile, Draw Four challenges, say «وحدة!» on your last card. One hand, or hands to 200 or 500. Without a room: «ضد الكمبيوتر», against 1 to 5 computer players, a won hand's points on the platform's board. |
 | `backgammon/` | `arcade.backgammon` | 2 | طاولي: backgammon by the box's rules (the cube, gammons, Crawford), each side on its own phone; without a room, against الحجّي or two on one phone. A look of its own: a Baghdad café at night, not the arcade's. |
 | `coup/` | `arcade.coup` | 2–6 | انقلاب: Coup by the box's rules: two hidden characters each, claim any of them, «ما أصدّگ!» to challenge, block, coup. The Ambassador or the newer edition's Inquisitor, one game or the first to 2/3. A look of its own: a palace at midnight, the six characters' emblems. |
 | `monopoly/` | `arcade.monopoly` | 2–8 | طابو: Monopoly by the box's rules on a board of Iraq's places (Baghdad's markets to Baghdad Tower): each on their own phone, computer players in any free seat, or alone against the computer. Must-ask rent, auctions, even building, trades at any time. A look of its own: the Ishtar Gate at night, a toy city in CSS 3D, every picture a moving SVG. |
@@ -69,6 +69,13 @@ in each game; in a built game through `src/lib/miniapp.ts` and `src/hooks/use-ho
   sounds, which that switch does not reach yet (`monopoly` has its own switch in «أكثر»).
 - **Toasts** are the app's (`showToast`); only one with an action key stays the game's.
   The host's early end of a round is behind `showDialog`.
+- **A game played alone keeps its best on a board** (`../gathering/docs/SCORES.md`):
+  the manifest declares `scores.boards`, the page keeps the best on the phone at
+  once and, only when the bridge has `scores` (an app from before them and a
+  browser have none), sends it with `scores.submit` and shows `scores.board`
+  among friends. Nothing waits on the platform and no refusal is shown.
+  `reflex`, `spot-it` and `giant-uno` do (`?dev&door` shows their front door
+  with stand-in boards in a browser).
 
 ## Tournaments
 
