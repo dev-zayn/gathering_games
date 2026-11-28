@@ -16,9 +16,8 @@ export function PairBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Tag className="text-15">{view.mode === 'well' ? 'البير' : 'صينية النص'}</Tag>
-      <div key={center?.id ?? 'none'} className="w-full max-w-60 animate-deal short:max-w-46">
+    <div className="flex flex-col items-center gap-3">
+      <div key={center?.id ?? 'none'} className="tray-half relative animate-deal">
         <SpotDisc
           card={center}
           seed={view.seed}
@@ -28,8 +27,9 @@ export function PairBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
           label="صينية النص"
           empty="خلص الكوم"
         />
+        <Tag className="absolute top-0 start-0 text-15">{view.mode === 'well' ? 'البير' : 'صينية النص'}</Tag>
       </div>
-      <div className="w-full max-w-60 short:max-w-46">
+      <div className="tray-half relative">
         <SpotDisc
           card={mine}
           seed={view.seed}
@@ -40,13 +40,13 @@ export function PairBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
           label="صينيتك"
           empty={view.dealt ? 'خلصت صوانيك!' : 'تتفرج هالجولة'}
         />
+        <Tag tone="turmeric" className="absolute bottom-0 start-0 text-15">
+          {view.mode === 'well' ? 'باقي' : 'برجك'}
+          <span dir="ltr" className="text-sumac">
+            {String(view.count)}
+          </span>
+        </Tag>
       </div>
-      <Tag tone="turmeric" className="text-15">
-        {view.mode === 'well' ? 'صينيتك، باقي' : 'برجك'}
-        <span dir="ltr" className="text-sumac">
-          {String(view.count)}
-        </span>
-      </Tag>
     </div>
   )
 }

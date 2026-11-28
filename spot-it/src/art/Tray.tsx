@@ -12,33 +12,26 @@ const CLOTH: Record<TrayTone, { face: string; deep: string } | null> = {
   grid: null,
 }
 
-// The cloth's scalloped edge peeking out round the tray: 24 bumps.
-const SCALLOP = Array.from({ length: 24 }, (_, i) => {
-  const a = (i / 24) * Math.PI * 2
-  return { id: `s${String(i)}`, x: 50 + 46 * Math.cos(a), y: 50 + 46 * Math.sin(a) }
-})
-
 /**
  * A round tray seen from above: a card. Brass (copper on the triplet's grid),
  * an engraved ring and a few punched dots on the rim, on its hard shadow; a
- * turmeric cloth under yours, a sumac one under another player's.
+ * band of turmeric cloth under yours, of sumac under another player's, stitched.
  */
 export function Tray({ tone = 'pile', className, style }: { tone?: TrayTone; className?: string; style?: CSSProperties }) {
   const cloth = CLOTH[tone]
   const metal = tone === 'grid' ? { rim: P.copper, lit: P.copperPale, deep: P.copperDeep } : { rim: P.brass, lit: P.brassPale, deep: P.brassDeep }
-  const r = cloth ? 44 : 47
+  const r = cloth ? 45 : 47
   return (
     <svg viewBox="0 0 100 100" className={cn('art', className)} style={style} aria-hidden>
       {cloth && (
-        <g {...INK} strokeWidth={2}>
-          {SCALLOP.map((s) => (
-            <circle key={s.id} cx={s.x} cy={s.y + 1.5} r={4.6} fill={cloth.deep} />
-          ))}
-          <circle cx={50} cy={51.5} r={46} fill={cloth.face} stroke="none" />
+        <g>
+          <circle cx={50} cy={50} r={49} fill={cloth.face} stroke={P.ink} strokeWidth={2} />
+          <circle cx={50} cy={50} r={47.2} fill="none" stroke={cloth.deep} strokeWidth={1.1} strokeDasharray="2.2 1.8" />
         </g>
       )}
       <g {...INK}>
-        <circle cx={50} cy={52.5} r={r} fill={P.ink} />
+        {/* On the jute the tray stands on its shadow; on a cloth, the cloth is its ground. */}
+        {!cloth && <circle cx={50} cy={52.5} r={r} fill={P.ink} />}
         <circle cx={50} cy={50} r={r} fill={metal.rim} />
         <circle cx={50} cy={50} r={r - 5.5} fill={metal.lit} strokeWidth={2} />
       </g>

@@ -55,7 +55,7 @@ export function SpotDisc({ card, seed, faceUp, tone = 'pile', onSpot, shake = 0,
         <>
           <Tray tone={tone} className="absolute inset-0 size-full" />
           {layoutOf(card, seed).map((p) => {
-            const side = p.size * (dense ? 1.2 : 1)
+            const side = p.size * (dense ? 1.22 : 1.1)
             const place = {
               left: `${String(p.x - p.hit / 2)}%`,
               top: `${String(p.y - p.hit / 2)}%`,

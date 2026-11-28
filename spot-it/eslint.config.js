@@ -8,7 +8,8 @@ import reactDom from 'eslint-plugin-react-dom'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'public']),
+  // The icon is drawn by a tool run by hand with bun, outside every tsconfig.
+  globalIgnores(['dist', 'public', 'scripts/render-icon.tsx']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

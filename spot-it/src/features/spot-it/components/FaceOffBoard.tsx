@@ -14,12 +14,13 @@ export function FaceOffBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
   const potato = view.mode === 'potato'
   const main = potato ? view.mine : view.center
   const live = canTap && isUp(main, now)
-  // One rival sits in the middle; up to four in pairs; more in threes.
-  const cols = view.seats.length === 1 ? 'mx-auto w-1/2 grid-cols-1' : view.seats.length <= 4 ? 'grid-cols-2' : 'grid-cols-3'
+  // One rival: a duel, two trays as big as a pair's. Up to four in pairs; more in threes.
+  const duel = view.seats.length === 1
+  const cols = duel ? 'tray-half grid-cols-1' : view.seats.length <= 4 ? 'w-full grid-cols-2' : 'w-full grid-cols-3'
 
   return (
     <div className="flex flex-col items-center gap-2.5">
-      <div key={main?.id ?? 'none'} className="w-full max-w-48 animate-deal short:max-w-40">
+      <div key={main?.id ?? 'none'} className={cn('relative animate-deal', duel ? 'tray-half' : 'tray-third')}>
         <SpotDisc
           card={main}
           seed={view.seed}
@@ -29,14 +30,17 @@ export function FaceOffBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
           label={potato ? 'صينيتك' : 'صينية النص'}
           empty={potato ? (view.dealt ? 'إنت سالم هالجولة، تفرّج' : 'تتفرج هالجولة') : 'خلص الكوم'}
         />
+        <Tag tone={potato ? 'turmeric' : 'sumac'} className="absolute bottom-0 start-0 text-15">
+          {potato ? 'بإيدك' : 'مسموم عندك'}
+          <span dir="ltr" className={potato ? 'text-sumac' : 'text-cream'}>
+            {String(view.count)}
+          </span>
+        </Tag>
       </div>
-      <Tag tone={potato ? 'turmeric' : 'sumac'} className="text-15">
-        {potato ? `بإيدك ${String(view.count)} صينية` : `مسموم عندك ${String(view.count)}`}
-      </Tag>
       <p className="text-center text-14 font-medium text-ink-soft">
         {potato ? 'لگط الشي على صينية غيرك وانطيه صوانيك' : 'لگط الشي على صينية واحد، والهدية تروح له'}
       </p>
-      <div className={cn('grid w-full gap-x-3 gap-y-2', cols)}>
+      <div className={cn('grid gap-x-3 gap-y-3', cols)}>
         {view.seats.map((seat) => (
           <SeatCard
             key={seat.id}

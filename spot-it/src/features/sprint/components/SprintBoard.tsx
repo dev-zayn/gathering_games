@@ -32,15 +32,9 @@ export function SprintBoard({ run, faceUp, live, spot, shakeOf }: Props) {
       : undefined
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <Tag className="text-15">
-        الكوم، باقي
-        <span dir="ltr" className="text-sumac">
-          {String(SPRINT_CARDS - run.taken)}
-        </span>
-      </Tag>
+    <div className="flex flex-col items-center gap-3">
       {/* Each new tray off the pile is dealt in: the eye sees it came. */}
-      <div key={next?.id ?? 'none'} className="w-full max-w-60 animate-deal short:max-w-46">
+      <div key={next?.id ?? 'none'} className="tray-run relative animate-deal">
         <SpotDisc
           card={next}
           seed={run.seed}
@@ -50,19 +44,19 @@ export function SprintBoard({ run, faceUp, live, spot, shakeOf }: Props) {
           label="صينية الكوم"
           empty="خلص الكوم"
         />
+        <Tag className="absolute top-0 start-0 text-15">
+          باقي
+          <span dir="ltr" className="text-sumac">
+            {String(SPRINT_CARDS - run.taken)}
+          </span>
+        </Tag>
       </div>
-      <div className="w-full max-w-60 short:max-w-46">
-        <SpotDisc
-          card={held}
-          seed={run.seed}
-          faceUp={faceUp}
-          tone="mine"
-          shake={shakeOf(held?.id ?? null)}
-          onSpot={tap(held)}
-          label="صينيتك"
-        />
+      <div className="tray-run relative">
+        <SpotDisc card={held} seed={run.seed} faceUp={faceUp} tone="mine" shake={shakeOf(held?.id ?? null)} onSpot={tap(held)} label="صينيتك" />
+        <Tag tone="turmeric" className="absolute bottom-0 start-0 text-15">
+          صينيتك
+        </Tag>
       </div>
-      <Tag tone="turmeric" className="text-15">صينيتك</Tag>
     </div>
   )
 }

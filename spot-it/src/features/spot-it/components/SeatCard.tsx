@@ -16,7 +16,7 @@ interface Props {
 export function SeatCard({ seat, view, now, onSpot, shake }: Props) {
   const frozen = seat.frozenUntil > now
   return (
-    <div className="flex min-w-0 flex-col items-center gap-1">
+    <div className="relative min-w-0">
       <SpotDisc
         key={seat.top?.id ?? 'none'}
         card={seat.top}
@@ -30,7 +30,7 @@ export function SeatCard({ seat, view, now, onSpot, shake }: Props) {
         empty={view.mode === 'potato' ? 'سالم' : undefined}
         className={cn('animate-deal', frozen && 'opacity-55 saturate-50')}
       />
-      <span className="flex max-w-full items-center gap-1 rounded-control border-2 border-ink bg-cream px-2 pt-0.5 font-sign text-14 leading-snug shadow-sticker-sm">
+      <span className="absolute bottom-0 start-0 flex max-w-full items-center gap-1 rounded-control border-2 border-ink bg-cream px-2 pt-0.5 font-sign text-14 leading-snug shadow-sticker-sm">
         {!seat.connected && <WifiOff aria-label="طالع" className="size-3.5 shrink-0 text-ink-faint" />}
         {frozen && <Snowflake aria-label="مجمّد" className="size-3.5 shrink-0 text-ice-deep" />}
         <span className="truncate">{seat.name}</span>

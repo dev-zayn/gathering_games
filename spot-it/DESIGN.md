@@ -80,10 +80,16 @@ and the trays dealt again (a tap deals the next), then the ways in where the thu
 is: one teal key («العب ويّا ربعك» in گعدة, «ضد الساعة» outside it) and tiles
 (ضد الساعة, a league or the rules), each opening a sheet.
 
-In a round, back to front: the jute ground; the awning with the mini-game's sign
-and the deal's tag; the line of the latest catch; the trays; the players' tags
-(who has how many) at the bottom. Covers (the countdown's three tin numbers, the
-ice block) sit over the trays only, never over the whole screen.
+In a round, back to front: the jute ground; the awning with the mini-game's sign,
+the deal's tag and the round keys (the host's «إنهاء الجولة», the way out); the
+line of the latest catch; the trays; the players' tags (who has how many) at the
+bottom. The trays are as big as the phone lets them be (`tray-half` for two
+stacked, `tray-run` for ضد الساعة's, `tray-third` for the main tray over a table
+of rivals, in `src/index.css`: sized by the screen's height, so a round never
+scrolls); a tray's own tag hangs on its empty corner, not on a row of its own.
+Yours sits on a stitched band of turmeric cloth, a rival's on sumac, the pile's
+on its own hard shadow. Covers (the countdown's three tin numbers, the ice
+block) sit over the trays only, never over the whole screen.
 
 ## Rules of the code
 

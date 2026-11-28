@@ -71,7 +71,8 @@ board)) → `features/room/components/FrontDoor|GameLobby|GamePlay|RoomScreen`
 (where the room's screens hand over to the game) → the manifest in
 `public/.well-known/` (`pace: realtime`; `scores.boards`: `sprint`, `low`,
 8000–900000 ms, in step with `SPRINT_BOARD`). `public/favicon.svg` and
-`art/icon.png` (the store tile) are the stall's awning over a tray.
+`art/icon.png` (the store tile) are the stall's awning over a tray of four of
+the deck's emoji, drawn by `bun scripts/render-icon.tsx`.
 
 ## Components
 

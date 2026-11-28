@@ -71,18 +71,17 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
               aside={
                 <>
                   <ConnectionPill status={status} />
+                  {/* The host may end the round early; once the mini-game is decided its own key shows the results. */}
+                  {isHost && room.view?.phase !== 'over' && (
+                    <Button variant="cream" size="icon" aria-label="إنهاء الجولة وعرض النتائج" className="rounded-full" onClick={() => void realtime.askToFinish()}>
+                      <Trophy />
+                    </Button>
+                  )}
                   <LeaveKey />
                 </>
               }
             />
             {match && <MatchBanner match={match} room={room} />}
-            {/* Once the mini-game is decided its own key shows the results. */}
-            {isHost && room.view?.phase !== 'over' && (
-              <Button variant="ghost" size="sm" className="mt-auto self-center text-ink-soft" onClick={() => void realtime.askToFinish()}>
-                <Trophy />
-                إنهاء الجولة وعرض النتائج
-              </Button>
-            )}
           </>
         ) : (
           <>

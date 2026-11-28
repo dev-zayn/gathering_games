@@ -140,9 +140,9 @@ src/
 ├── features/spot-it/   the mini-game picker, the trays, the boards
 └── features/sprint/    ضد الساعة: the run, the end, the friends' board, the phone's best
 public/.well-known/     the manifest (with the `sprint` board), copied into dist/
-scripts/                selfhost-fonts.mjs
+scripts/                render-icon.tsx (favicon and store tile), selfhost-fonts.mjs
 test/                   spot-it.test.ts, table.test.ts, sprint.test.ts
-art/icon.png            the store tile (the awning over a tray) (the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.spot-it/icon)
+art/icon.png            the store tile (the awning over a tray of emoji) (the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.spot-it/icon)
 ```
 
 ## The look

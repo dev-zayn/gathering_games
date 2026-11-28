@@ -9,7 +9,7 @@ export function TripletBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
   return (
     <div className="flex flex-col items-center gap-2.5">
       <p className="text-center text-14 font-medium text-ink-soft">لگط شي موجود على ثلاث صواني</p>
-      <div className="grid w-full grid-cols-3 gap-2">
+      <div className="grid w-full grid-cols-3 gap-1.5">
         {view.grid.map((card, i) => (
           <SpotDisc
             key={`${String(i)}-${String(card.id)}`}

@@ -233,29 +233,6 @@
       transform: scale(2.4) rotate(-10deg);
     }
   }
-  /* «+1» rising off a tag. */
-  --animate-float-up: float-up 1200ms var(--ease-settle) both;
-  @keyframes float-up {
-    0% {
-      opacity: 0;
-      transform: translateY(6px) scale(0.7);
-    }
-    18% {
-      opacity: 1;
-      transform: translateY(-4px) scale(1.15);
-    }
-    100% {
-      opacity: 0;
-      transform: translateY(-34px) scale(1);
-    }
-  }
-  /* A count bumping when a card lands on it. */
-  --animate-bump: bump 420ms var(--ease-out-back) both;
-  @keyframes bump {
-    40% {
-      transform: scale(1.35);
-    }
-  }
   /* A ring flaring round the thing just caught. */
   --animate-flare: flare 560ms var(--ease-settle) both;
   @keyframes flare {
@@ -297,12 +274,6 @@
     from {
       opacity: 0;
       transform: translateY(-40px) scale(1.15);
-    }
-  }
-  --animate-fade-out: fade-out 420ms ease-in both;
-  @keyframes fade-out {
-    to {
-      opacity: 0;
     }
   }
 }
@@ -432,27 +403,26 @@
 @utility shadow-sticker-pressed {
   box-shadow: 0 1px 0 var(--ink);
 }
-/* A sheet or a big moment lifted over the market. */
-@utility shadow-lifted {
-  box-shadow:
-    0 6px 0 var(--ink),
-    0 22px 40px -18px rgb(42 26 16 / 0.55);
-}
 /* A cut shape's hard ink shadow, following its edge (a box shadow is clipped with it). */
 @utility drop-sticker {
   filter: drop-shadow(0 3px 0 var(--ink));
-}
-/* A price tag's cut corners, the hole for its string on the start side. */
-@utility tag-cut {
-  clip-path: polygon(0.75rem 0, 100% 0, 100% 100%, 0.75rem 100%, 0 50%);
 }
 /* A sheet never covers the whole screen: the top of the market stays in sight. */
 @utility max-h-sheet {
   max-height: calc(100dvh - max(var(--safe-top), 1rem) - 3.5rem);
 }
-/* Stagger a one-off entrance: `animation-delay-150` → 150ms. */
-@utility animation-delay-* {
-  animation-delay: calc(--value(integer) * 1ms);
+/* A round's trays, as big as the phone lets them be with the awning, the catch line
+   and the standings still in sight: two stacked (the tower, the well, a duel, ضد
+   الساعة), or the main one over a table of rivals. */
+@utility tray-half {
+  width: min(100%, 23rem, calc((100dvh - 17rem) / 2));
+}
+/* ضد الساعة's two trays: no standings under them, so a little bigger still. */
+@utility tray-run {
+  width: min(100%, 23rem, calc((100dvh - 12rem) / 2));
+}
+@utility tray-third {
+  width: min(64%, 15rem, calc((100dvh - 17rem) / 3));
 }
 /* Wide screens: the app is framed as a phone-width card with a 1rem margin,
    and its <main> becomes the scroller. */
