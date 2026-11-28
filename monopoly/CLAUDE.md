@@ -47,7 +47,10 @@ In the real app: `E2E_TEST=monopoly scripts/room_e2e.sh` in `../../gathering_app
   camera transform, flat layers, billboards; `controls.ts` is its remote), `fx/` (the
   director plays `view.log` event by event into `shownStore`; `scripts/` one per event,
   `moments/` what they show), `hud/` (rail, dock, keys, auction, token pick, trade
-  contract), `sheets/` (portfolio, deed, composer, log, more), `lobby/`, `end/`,
+  contract), `sheets/` (portfolio, deed, composer, log, more), `lobby/`, `door/` (the
+  front door's title screen: the token on its pedestal, the menu keys, the solo set-up
+  sheet; `room/components/FrontDoor` lays it out, and plays its entrance when
+  `intro-store` says the title deed has begun to peel), `end/`,
   `docs/` (deed, cards, logo), `art/` (tokens, landmarks, props, card pictures; a
   loop runs only under class `live`, `art-once` for a burst).
 - `lib/sound.ts`: the game's own Web Audio; `setSoundOn` is the switch in «أكثر».

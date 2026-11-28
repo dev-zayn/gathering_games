@@ -1,6 +1,6 @@
 import { AnimatePresence } from 'framer-motion'
 import type { MonopolyView } from '@shared/protocol'
-import { useSheet } from './sheets-store'
+import { sheets, useSheet } from './sheets-store'
 import { DeedDetail } from './DeedDetail'
 import { LogSheet } from './LogSheet'
 import { MoreSheet } from './MoreSheet'
@@ -34,7 +34,15 @@ export function SheetsLayer({ view, me, isHost }: Props) {
       case 'more':
         return <MoreSheet key="more" isHost={isHost} canResign={!view.players.find((p) => p.id === me)?.out && view.phase === 'play'} />
       case 'rules':
-        return <RulesSheet key="rules" />
+        return (
+          <RulesSheet
+            key="rules"
+            onClose={sheets.close}
+            onBack={() => {
+              sheets.open({ kind: 'more' })
+            }}
+          />
+        )
     }
   })()
   return <AnimatePresence>{shown}</AnimatePresence>

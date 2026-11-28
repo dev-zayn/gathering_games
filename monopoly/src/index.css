@@ -10,6 +10,8 @@
 /* One theme ships: lapis night. Pinning the variant to a class nobody sets
    keeps the shadcn primitives' `dark:` utilities inert. */
 @custom-variant dark (&:is(.dark *));
+/* A short phone, or the page under the app's bar: the front door draws its pictures smaller. */
+@custom-variant short (@media (max-height: 720px));
 
 :root {
   /* طابو's palette: the glazed lapis of the Ishtar Gate for the ground and the
@@ -521,6 +523,11 @@
 /* A gradient stop in a token colour: `<stop className="stop-gold-lit" />`. */
 @utility stop-* {
   stop-color: --value(--color-*);
+}
+
+/* A paper ribbon's swallow-tailed ends. */
+@utility ribbon-cut {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.75rem) 50%, 100% 100%, 0 100%, 0.75rem 50%);
 }
 
 /* Bottom-sheet ceiling. */

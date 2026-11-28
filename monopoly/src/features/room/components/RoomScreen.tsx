@@ -8,7 +8,6 @@ import { joinRound, realtime } from '@/lib/realtime/connection'
 import { useRoom } from '../hooks/use-room'
 import { ConnectionPill } from './ConnectionPill'
 import { FrontDoor } from './FrontDoor'
-import { GameDoor } from './GameDoor'
 import { GameLobby } from './GameLobby'
 import { GamePlay } from './GamePlay'
 import { MatchBanner } from './MatchBanner'
@@ -19,8 +18,8 @@ import { TurnAlert } from './TurnAlert'
 /**
  * One round of طابو in گعدة's room: the host's set-up, the board, and the
  * round's end. The room itself — the code, who joins, the start and the
- * results — is the app's. Opened outside a room: the front door. In play the
- * board has the whole screen, under the game's own navigation.
+ * results — is the app's. Opened outside a room: the front door, a title screen
+ * of its own. In play the board has the whole screen, under the game's own navigation.
  */
 export function RoomScreen({ game }: { game: OnlineGameId }) {
   const { room, phase, status, results, isHost, clockOffset, match, solo } = useRoom()
@@ -31,6 +30,14 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
 
   const playing = phase !== 'no-room' && phase !== 'ended' && room?.stage === 'playing'
   useHostBar(!playing)
+
+  if (phase === 'no-room') {
+    return (
+      <AppShell>
+        <FrontDoor />
+      </AppShell>
+    )
+  }
 
   if (playing) {
     return (
@@ -57,17 +64,13 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
         <div className="flex min-h-7 items-center justify-between">
           <ConnectionPill status={status} />
         </div>
-        {match && phase !== 'no-room' && <MatchBanner match={match} room={room} />}
+        {match && <MatchBanner match={match} room={room} />}
 
         {phase === 'booting' || phase === 'waiting' ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-3">
             <Loader2 aria-label="جاري الاتصال" className="size-8 animate-spin text-gold" />
             {phase === 'waiting' && <p className="text-15 font-semibold text-ink-soft">ننتظر موبايل صاحب الغرفة…</p>}
           </div>
-        ) : phase === 'no-room' ? (
-          <FrontDoor>
-            <GameDoor />
-          </FrontDoor>
         ) : phase === 'ended' ? (
           <RoundOver room={room} results={results} />
         ) : room ? (

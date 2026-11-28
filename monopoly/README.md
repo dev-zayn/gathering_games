@@ -74,7 +74,7 @@ board), the same game and the same theatre, and remembers it.
 | Command | What it does |
 | --- | --- |
 | `bun install` | the dependencies (never `npm`) |
-| `bun run dev` | Vite; `http://localhost:5173/?dev&name=علي` in two to eight tabs plays one room across them; without `?dev`, the front door and a game against the computer |
+| `bun run dev` | Vite; `http://localhost:5173/?dev&name=علي` in two to eight tabs plays one room across them; `?dev&door` the front door as in گعدة (its room and tournament keys answer «cancelled»); without `?dev`, the front door outside the app and a game against the computer |
 | `bun run build` | `tsc -b`, then the page into `dist/` |
 | `bun run lint` | ESLint (strict, type-checked) |
 | `bun run test` | every rule by hand, hundreds of whole games between the brains, random keys, the host's table |

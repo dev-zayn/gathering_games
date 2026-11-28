@@ -17,8 +17,10 @@ interface Props {
   children: ReactNode
   /** Fill the whole sheet's height, even with little in it. */
   tall?: boolean
-  /** The paper's own classes; `bare` drops the paper for a slab's own content. */
+  /** The paper's own classes. */
   paperClass?: string
+  /** No paper: keys and switches on the slab's own lapis (the front door's set-ups). */
+  bare?: boolean
 }
 
 /**
@@ -26,7 +28,7 @@ interface Props {
  * document inside. Drag the strap down to put it away. Not modal: the urgent
  * key and an auction stay under the thumb above it.
  */
-export function SlabSheet({ title, onClose, onBack, footer, head, children, tall, paperClass }: Props) {
+export function SlabSheet({ title, onClose, onBack, footer, head, children, tall, paperClass, bare }: Props) {
   const still = useReducedMotion()
   const drag = useDragControls()
   return (
@@ -94,7 +96,16 @@ export function SlabSheet({ title, onClose, onBack, footer, head, children, tall
             </div>
           </div>
           {head && <div className="shrink-0 px-3 pb-2">{head}</div>}
-          <div className={cn('mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-t-card border-x border-t border-paper-deep paper-face', !footer && 'mb-0 pb-safe-3', paperClass)}>{children}</div>
+          <div
+            className={cn(
+              'min-h-0 flex-1 overflow-y-auto overscroll-contain',
+              bare ? 'px-4 pt-1 pb-4' : 'mx-2 rounded-t-card border-x border-t border-paper-deep paper-face',
+              !footer && 'pb-safe-3',
+              paperClass,
+            )}
+          >
+            {children}
+          </div>
           {footer && <div className="shrink-0 border-t-2 border-gold-deep px-3 pt-2 pb-safe-3">{footer}</div>}
         </m.div>
       </Dialog.Content>

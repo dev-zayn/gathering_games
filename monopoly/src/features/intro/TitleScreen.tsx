@@ -21,7 +21,7 @@ const DONE = 2350
  * stamp down: the logo prints where it hits, ink flies, the screen jolts, coins
  * rain, and the paper peels off the front door waiting behind it.
  */
-export function TitleScreen({ onDone }: { onDone: () => void }) {
+export function TitleScreen({ onPeel, onDone }: { onPeel: () => void; onDone: () => void }) {
   const reduced = useReducedMotion()
   const [step, setStep] = useState<Step>('waiting')
 
@@ -45,6 +45,7 @@ export function TitleScreen({ onDone }: { onDone: () => void }) {
     })
     after(reduced ? 700 : PEEL, () => {
       setStep('peeling')
+      onPeel()
     })
     after(reduced ? 1000 : DONE, onDone)
     if (!reduced) for (const ms of [IMPACT + 120, IMPACT + 340, IMPACT + 620, IMPACT + 900]) after(ms, () => { clink() })
