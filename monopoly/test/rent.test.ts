@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test } from 'bun:test'
+import { monopoly } from '@engine/games/monopoly'
 import { RENT_HOLD_MS, type State } from '@engine/games/monopoly/rules'
+import { lastRoll, statusLine } from '@/features/monopoly/hud/lib/status-line'
 import { act, cashOf, dice, fairDice, kinds, own, put, refusal, ringOf, since, table, tick, topCard, viewOf } from './helpers'
 
 afterEach(fairDice)
@@ -140,8 +142,23 @@ describe('the card rents', () => {
     expect(s.again).toBe(false)
     expect(s.dice).toEqual([6, 6])
     const shown = since(before, s).filter((e) => e.k === 'roll')
-    expect(shown[1]).toEqual({ k: 'roll', who: 'a', dice: [6, 6], doubles: false, streak: 0 })
+    expect(shown[1]).toEqual({ k: 'roll', who: 'a', dice: [6, 6], doubles: false, streak: 0, rent: true })
     expect(since(before, s).find((e) => e.k === 'rentDue')).toMatchObject({ amount: 120, times: 10 })
+  })
+
+  test('after a double, the utility\'s rent roll leaves the second go to the turn and to the phone', () => {
+    let s = drawn(6, (t) => {
+      put(t, 'a', 1)
+      own(t, 'b', [12])
+    })
+    dice(3, 3, 2, 1)
+    s = act(s, 'a', { type: 'roll' })
+    expect(s.p.a?.at).toBe(12)
+    expect(paid(s)).toBe(30)
+    expect(s.step).toBe('roll')
+    const v = viewOf(s, 'a')
+    expect(lastRoll(v)).toMatchObject({ dice: [3, 3], doubles: true })
+    expect(statusLine(v, 'a')).toBe('دبل! ارمي مرة ثانية')
   })
 
   test('nearest utility, unowned: the normal choice opens', () => {
@@ -174,8 +191,8 @@ describe('the owner must ask', () => {
 
   test('landing opens it, and only the owner\'s phone rings', () => {
     const s = landed()
-    expect(viewOf(s, 'a').rent).toMatchObject({ tile: 3, owner: 'b', payer: 'a', amount: 4 })
-    expect(s.rent?.holdUntil).toBe(s.busyUntil + RENT_HOLD_MS)
+    expect(viewOf(s, 'a').rents).toMatchObject([{ tile: 3, owner: 'b', payer: 'a', amount: 4 }])
+    expect(s.rents[0]?.holdUntil).toBe(s.busyUntil + RENT_HOLD_MS)
     expect(s.log.at(-1)?.e).toEqual({ k: 'rentDue', tile: 3, owner: 'b', payer: 'a', amount: 4, ask: true })
     expect(cashOf(s, 'a')).toBe(1500)
     expect(viewOf(s, 'b').can.askRent).toBe(true)
@@ -189,7 +206,7 @@ describe('the owner must ask', () => {
     const t = act(s, 'b', { type: 'askRent' })
     expect(cashOf(t, 'a')).toBe(1496)
     expect(cashOf(t, 'b')).toBe(1504)
-    expect(t.rent).toBeNull()
+    expect(t.rents).toEqual([])
     expect(kinds(s, t)).toEqual(['rentAsked', 'cash'])
     expect(refusal(t, 'b', { type: 'askRent' })).toBe('ماكو إيجار تطلبه')
   })
@@ -199,17 +216,36 @@ describe('the owner must ask', () => {
   })
 
   test('the next roll by anyone closes it unasked, but not before the hold ends', () => {
-    let s = landed()
+    // c owns the space, so b, the next to roll, is somebody else's roll to hold.
+    let s = table(['a', 'b', 'c'])
+    own(s, 'c', [3])
+    dice(1, 2)
+    s = act(s, 'a', { type: 'roll' })
     s = act(s, 'a', { type: 'end' })
     expect(s.turn).toBe('b')
-    const hold = s.rent?.holdUntil ?? 0
+    const hold = s.rents[0]?.holdUntil ?? 0
     expect(refusal(s, 'b', { type: 'roll' }, hold - 1)).toContain('صاحب الملك')
     expect(viewOf(s, 'b', hold - 1).can.rollHeldUntil).toBe(hold)
     expect(viewOf(s, 'b', hold).can.rollHeldUntil).toBe(0)
     const before = s
-    dice(1, 2)
+    dice(2, 3)
     s = act(s, 'b', { type: 'roll' }, hold)
-    expect(s.rent).toBeNull()
+    expect(s.rents).toEqual([])
+    expect(since(before, s)[0]).toEqual({ k: 'rentMissed', tile: 3, owner: 'c', payer: 'a', amount: 4 })
+    expect(cashOf(s, 'a')).toBe(1500)
+  })
+
+  test('the owner next to roll is never held: rolling unasked is their own loss', () => {
+    let s = landed()
+    s = act(s, 'a', { type: 'end' })
+    expect(s.turn).toBe('b')
+    const hold = s.rents[0]?.holdUntil ?? 0
+    expect(viewOf(s, 'b', hold - 1).can.rollHeldUntil).toBe(0)
+    expect(viewOf(s, 'b', hold - 1).can.askRent).toBe(true)
+    const before = s
+    dice(1, 2)
+    s = act(s, 'b', { type: 'roll' }, hold - 1)
+    expect(s.rents).toEqual([])
     expect(since(before, s)[0]).toEqual({ k: 'rentMissed', tile: 3, owner: 'b', payer: 'a', amount: 4 })
     expect(cashOf(s, 'a')).toBe(1500)
   })
@@ -223,17 +259,48 @@ describe('the owner must ask', () => {
     expect(s.step).toBe('roll')
   })
 
-  test('the payer\'s own second roll closes it too', () => {
-    let s = table(['a', 'b'])
-    own(s, 'b', [2 + 2 + 1])
+  test('a double\'s second roll is the payer\'s own: never held, and their rents stay open for the owner', () => {
+    let s = table(['a', 'b', 'c'])
+    own(s, 'b', [5, 8])
     put(s, 'a', 1)
     dice(2, 2)
-    s = act(s, 'a', { type: 'roll' }) // 5: b's station
+    s = act(s, 'a', { type: 'roll' }) // 5: b's station, 25
     expect(s.step).toBe('roll')
-    expect(s.rent).not.toBeNull()
+    expect(s.rents).toHaveLength(1)
+    const early = s.busyUntil + 1
+    expect(early).toBeLessThan(s.rents[0]?.holdUntil ?? 0)
+    expect(viewOf(s, 'a', early).can.rollHeldUntil).toBe(0)
     dice(1, 2)
-    s = act(s, 'a', { type: 'roll' })
-    expect(s.rent).toBeNull()
+    s = act(s, 'a', { type: 'roll' }, early) // 8: b's street, 6
+    expect(s.rents.map((r) => r.tile)).toEqual([5, 8])
+    expect(ringOf(s, 'b')).toBe('اطلب الإيجار من علي!')
+    const before = s
+    s = act(s, 'b', { type: 'askRent' })
+    expect(kinds(before, s)).toEqual(['rentAsked', 'cash', 'rentAsked', 'cash'])
+    expect(s.rents).toEqual([])
+    expect(cashOf(s, 'a')).toBe(1500 - 25 - 6)
+  })
+
+  test('the next player\'s roll closes every rent left open, waiting for the owners it is not', () => {
+    let s = table(['a', 'b', 'c'])
+    own(s, 'b', [5])
+    own(s, 'c', [8])
+    put(s, 'a', 1)
+    dice(2, 2)
+    s = act(s, 'a', { type: 'roll' }) // 5: b's
+    dice(1, 2)
+    s = act(s, 'a', { type: 'roll' }) // 8: c's
+    s = act(s, 'a', { type: 'end' })
+    expect(s.turn).toBe('b')
+    // b's own rent never holds b; c's does, until its hold ends.
+    const cHold = s.rents.find((r) => r.owner === 'c')?.holdUntil ?? 0
+    expect(viewOf(s, 'b', cHold - 1).can.rollHeldUntil).toBe(cHold)
+    expect(refusal(s, 'b', { type: 'roll' }, cHold - 1)).toContain('صاحب الملك')
+    const before = s
+    dice(3, 4)
+    s = act(s, 'b', { type: 'roll' }, cHold)
+    expect(s.rents).toEqual([])
+    expect(since(before, s).flatMap((e) => (e.k === 'rentMissed' ? [e.owner] : []))).toEqual(['b', 'c'])
     expect(cashOf(s, 'a')).toBe(1500)
   })
 
@@ -245,7 +312,7 @@ describe('the owner must ask', () => {
     expect(s.botAt).toBeGreaterThanOrEqual(s.busyUntil + 700)
     expect(s.botAt).toBeLessThanOrEqual(s.busyUntil + 1500)
     s = tick(s, s.botAt)
-    expect(s.rent).toBeNull()
+    expect(s.rents).toEqual([])
     expect(cashOf(s, 'a')).toBe(1496)
   })
 
@@ -256,7 +323,7 @@ describe('the owner must ask', () => {
     s = act(s, 'a', { type: 'roll' }, s.busyUntil + 1, ['a'])
     expect(s.away.b).toBeDefined()
     s = tick(s, s.botAt, ['a'])
-    expect(s.rent).toBeNull()
+    expect(s.rents).toEqual([])
     expect(cashOf(s, 'b')).toBe(1504)
   })
 })
@@ -267,8 +334,27 @@ describe('the auto rule', () => {
     own(s, 'b', [3])
     dice(1, 2)
     const t = act(s, 'a', { type: 'roll' })
-    expect(t.rent).toBeNull()
+    expect(t.rents).toEqual([])
     expect(cashOf(t, 'a')).toBe(1496)
     expect(since(s, t).find((e) => e.k === 'rentDue')).toMatchObject({ ask: false })
   })
 })
+
+describe('a game saved before the rents were a list', () => {
+  test('comes back with its one open rent, and plays on', () => {
+    let s = table(['a', 'b', 'c'])
+    own(s, 'b', [3])
+    dice(1, 2)
+    s = act(s, 'a', { type: 'roll' })
+    const old = structuredClone(s) as Omit<State, 'rents'> & { rents?: unknown; rent?: unknown }
+    old.rent = old.rents && Array.isArray(old.rents) ? old.rents[0] : null
+    delete old.rents
+    const back = monopoly.revive?.(JSON.parse(JSON.stringify(old)))
+    expect(back?.rents).toEqual(s.rents)
+    expect(back && 'rent' in back).toBe(false)
+    if (!back) return
+    const t = act(back, 'b', { type: 'askRent' })
+    expect(cashOf(t, 'a')).toBe(1496)
+  })
+})
+

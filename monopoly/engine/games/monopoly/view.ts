@@ -1,10 +1,10 @@
 import { BAIL, DEEDS, deedAt } from '../../../shared/data/board'
 import type { Can, MonopolyView, PlayerStats, PlayerView } from '../../../shared/protocol'
 import { nameOf, type Ctx } from '../../engine'
-import { isTradable, ownedBy, raisable, worth } from './assets'
+import { isTradable, owedBy, ownedBy, raisable, worth } from './assets'
 import { debtOf } from './money'
 import { buildError, mortgageError, sellError, unmortgageError } from './moves-build'
-import { P, VIEW_LOG, isBot, isOut, type State } from './rules'
+import { P, VIEW_LOG, isBot, isOut, rollHeldUntil, type State } from './rules'
 
 // One phone's view: the table, its own keys, its own trades.
 
@@ -29,14 +29,14 @@ function canOf(s: State, me: string, now: number): Can {
   return {
     ...NO_KEYS,
     roll: rolling,
-    rollHeldUntil: rolling && s.rent && now < s.rent.holdUntil ? s.rent.holdUntil : 0,
+    rollHeldUntil: rolling ? rollHeldUntil({ ...s, now }, me) : 0,
     bailPay: rolling && p.jail !== null && p.cash >= BAIL,
     bailCard: rolling && p.jail !== null && p.cards.length > 0,
     buy: myTurn && s.step === 'decide' && offerDeed !== null && p.cash >= offerDeed.price,
     decline: myTurn && s.step === 'decide',
     end: myTurn && s.step === 'after',
-    bid: a !== null && a.bidders.includes(me) && !a.passed.includes(me) && a.high?.who !== me && p.cash >= (a.high ? a.high.amount + 1 : a.min),
-    askRent: s.rent?.owner === me,
+    bid: a !== null && a.bidders.includes(me) && !a.passed.includes(me) && a.high?.who !== me && p.cash - owedBy(s, me) >= (a.high ? a.high.amount + 1 : a.min),
+    askRent: s.rents.some((r) => r.owner === me),
     bankrupt: debt !== null && raisable(s, me) < debt.amount,
     offer: !s.trades.some((t) => t.from === me),
     build: mine.filter((t) => buildError(s, me, t) === null),
@@ -106,7 +106,7 @@ export function viewOf(s: State, ctx: Ctx, me: string): MonopolyView {
     pot: s.pot,
     offer: s.offer,
     auction: s.auction,
-    rent: s.rent,
+    rents: s.rents,
     debts: s.debts.map((d) => ({ who: d.who, to: d.to, amount: d.amount, until: d.until, raisable: raisable(s, d.who) })),
     trades: s.trades.filter((t) => t.from === me || t.to === me),
     orderRolls: s.phase === 'play' || s.phase === 'over' ? {} : s.orderRolls,
@@ -124,7 +124,8 @@ export function promptOf(s: State, ctx: Ctx, me: string): string | null {
   if (s.phase !== 'play' || !s.p[me] || isOut(s, me)) return null
   const debt = debtOf(s, me)
   if (debt) return `عليك دين ${String(debt.amount)}: دبّر فلوسك!`
-  if (s.rent?.owner === me) return `اطلب الإيجار من ${nameFor(s, ctx, s.rent.payer)}!`
+  const owed = s.rents.find((r) => r.owner === me)
+  if (owed) return `اطلب الإيجار من ${nameFor(s, ctx, owed.payer)}!`
   const t = s.trades.find((x) => x.to === me)
   if (t) return `${nameFor(s, ctx, t.from)} عنده عرض إلك`
   if (s.turn !== me || s.debts.length > 0 || s.pendingMove) return null

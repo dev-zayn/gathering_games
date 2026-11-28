@@ -20,7 +20,7 @@ function lastOf(view: MonopolyView, kinds: readonly MonoEvent['k'][]): MonoEvent
 
 /** Who goes first: everyone's chip and dice over the board's lower part, the roll key on your phone, ties told. */
 export function OrderRoll({ view, me, now }: { view: MonopolyView; me: string; now: number }) {
-  const busy = useBusy()
+  const busy = useBusy(view)
   if (view.phase !== 'order') return null
   const last = lastOf(view, ['orderRoll', 'orderTie'])
   const rollingWho = busy && last?.k === 'orderRoll' ? last.who : null

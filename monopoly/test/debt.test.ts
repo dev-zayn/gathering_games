@@ -38,6 +38,31 @@ describe('a debt', () => {
     expect(viewOf(s, 'a').can.end).toBe(true)
   })
 
+  test('owed money is not theirs to spend: no lifting or building with it', () => {
+    // a owes b 60 with 55 in hand: enough to lift a mortgage of 33 or raise a house of 50, but it is b's.
+    const s = inDebt(55)
+    expect(s.debts[0]).toMatchObject({ who: 'a', to: 'b', amount: 60 })
+    own(s, 'a', [6, 8, 9])
+    own(s, 'a', [39], 0, true)
+    own(s, 'a', [1], 0, true)
+    expect(refusal(s, 'a', { type: 'unmortgage', tile: 1 })).toBe('ما عندك فلوس كافية')
+    expect(refusal(s, 'a', { type: 'build', tile: 6 })).toBe('ما عندك فلوس كافية')
+    expect(viewOf(s, 'a').can.unmortgage).toEqual([])
+    expect(viewOf(s, 'a').can.build).toEqual([])
+    // Mortgaging and selling, which raise it, are still there.
+    expect(viewOf(s, 'a').can.mortgage).toEqual([6, 8, 9])
+  })
+
+  test('a debtor cannot bid what they owe', () => {
+    const s = inDebt(55)
+    s.auction = { lot: { kind: 'deed', tile: 37 }, min: 10, high: null, until: s.now + 60_000, passed: [], bidders: ['a', 'b', 'c'] }
+    s.step = 'auction'
+    s.back = 'after'
+    expect(refusal(s, 'a', { type: 'bid', amount: 10 })).toBe('ما عندك فلوس كافية')
+    expect(viewOf(s, 'a').can.bid).toBe(false)
+    expect(viewOf(s, 'c').can.bid).toBe(true)
+  })
+
   test('a fresh clock for the turn when it clears', () => {
     let s = inDebt(10)
     own(s, 'a', [37])
@@ -99,7 +124,7 @@ describe('bankruptcy to a player', () => {
     put(s, 'a', 36)
     dice(1, 2)
     s = act(s, 'a', { type: 'roll' }) // onto b's 39: 2000
-    expect(s.rent).toMatchObject({ amount: 2000 })
+    expect(s.rents).toMatchObject([{ amount: 2000 }])
     s = act(s, 'b', { type: 'askRent' })
     expect(viewOf(s, 'a').can.bankrupt).toBe(true)
     expect(viewOf(s, 'a').debts[0]?.raisable).toBe(10 + 50 + 50 + 60 + 0)
@@ -321,7 +346,7 @@ describe('resigning', () => {
     const before = s
     s = act(s, 'a', { type: 'resign' })
     expect(s.trades).toHaveLength(0)
-    expect(s.rent).toBeNull()
+    expect(s.rents).toEqual([])
     expect(kinds(before, s)).toContain('tradeNo')
     expect(kinds(before, s)).toContain('rentMissed')
   })
@@ -332,7 +357,7 @@ describe('resigning', () => {
     dice(1, 2)
     s = act(s, 'a', { type: 'roll' })
     s = act(s, 'b', { type: 'resign' })
-    expect(s.rent).toBeNull()
+    expect(s.rents).toEqual([])
     expect(cashOf(s, 'a')).toBe(1500)
     expect(s.auction?.lot).toEqual({ kind: 'deed', tile: 3 })
   })

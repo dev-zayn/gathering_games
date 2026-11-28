@@ -63,7 +63,8 @@ export class Table {
     this.ready.add(o.hostId)
     if (o.restore) {
       this.stage = o.restore.stage
-      this.state = o.restore.state
+      const saved = o.restore.state
+      this.state = saved !== null && this.engine.revive ? this.engine.revive(saved) : saved
       this.names = { ...o.restore.names }
     }
     this.learnNames()

@@ -6,7 +6,6 @@ import { Table, type TableSnapshot } from '@/lib/gathering/table'
 import { readWire, type Wire } from '@/lib/gathering/wire'
 import { toast } from '@/lib/toast-store'
 import { ask, celebrateResults, haptic, sound, splashDown, splashSays, wearGameColour } from '@/lib/miniapp'
-import { alertTurn } from '@/lib/turn-alert'
 import { StorageKeys } from '@/constants/storage'
 
 // This phone's place in the round, over گعدة's room (lib/gathering). The
@@ -97,10 +96,8 @@ function show(room: RoomView, clockOffset: number) {
     haptic('short')
   }
   const turn = room.yourTurn
-  if (turn && turn !== snapshot.room?.yourTurn) {
-    alertTurn(turn)
-    set({ turn: { text: turn, id: (snapshot.turn?.id ?? 0) + 1 } })
-  }
+  // The bell and the buzz wait for the screen (`TurnAlert`): the theatre may still be throwing the dice that led here.
+  if (turn && turn !== snapshot.room?.yourTurn) set({ turn: { text: turn, id: (snapshot.turn?.id ?? 0) + 1 } })
   // The move is made: the takeover goes with it (it covers the seats, and a catch).
   if (!turn && snapshot.turn) set({ turn: null })
   set({ room, clockOffset, phase: snapshot.phase === 'ended' ? 'ended' : 'live' })

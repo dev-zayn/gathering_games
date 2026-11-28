@@ -5,11 +5,18 @@ import { colorOf, playerOf } from '../lib/players'
 import { Fuse } from './Fuse'
 import { TokenRing } from './TokenRing'
 
-/** On the owner's phone, over any sheet: an urgent key in their colour. If they don't ask before the next roll, the rent is gone. */
+/**
+ * On the owner's phone, over any sheet: an urgent key in their colour. If they don't ask before the next roll, the rent is gone.
+ * It stands on this phone's own decision (`--dock-lift`): the owner is often the next to roll, and must see both keys.
+ */
 export function AskRentKey({ view, now }: { view: MonopolyView; now: number }) {
   const still = useReducedMotion()
-  const rent = view.rent
+  const mine = view.rents.filter((r) => r.owner === view.players.find((p) => p.you)?.id)
+  const rent = mine[0]
   if (!rent) return null
+  // One ask collects them all: a double can land the same payer on two of their deeds.
+  const amount = mine.reduce((sum, r) => sum + r.amount, 0)
+  const holdUntil = Math.max(...mine.map((r) => r.holdUntil))
   const owner = playerOf(view, rent.owner)
   const payer = playerOf(view, rent.payer)
   return (
@@ -17,12 +24,12 @@ export function AskRentKey({ view, now }: { view: MonopolyView; now: number }) {
       initial={still ? false : { scale: 0.3, y: 40 }}
       animate={{ scale: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 520, damping: 24 }}
-      className="fixed inset-x-3 bottom-34 z-55 mx-auto max-w-sm pb-safe-0"
+      className="fixed inset-x-3 bottom-[calc(--spacing(34)+var(--dock-lift,0px))] z-55 mx-auto max-w-sm pb-safe-0"
     >
       <m.button
         type="button"
         data-own-feedback
-        aria-label={`اطلب الإيجار من ${payer?.name ?? ''}: ${String(rent.amount)}`}
+        aria-label={`اطلب الإيجار من ${payer?.name ?? ''}: ${String(amount)}`}
         onClick={() => {
           realtime.act({ type: 'askRent' })
         }}
@@ -36,10 +43,10 @@ export function AskRentKey({ view, now }: { view: MonopolyView; now: number }) {
           <TokenRing token={payer?.token ?? null} live className="size-12" />
           <span className="min-w-0 flex-1 text-start font-decree text-24 leading-none text-paper-lit text-outline">اطلب الإيجار!</span>
           <span dir="ltr" className="font-decree text-32 leading-none text-paper-lit text-outline">
-            {rent.amount}
+            {amount}
           </span>
         </span>
-        <Fuse until={rent.holdUntil} now={now} />
+        <Fuse until={holdUntil} now={now} />
       </m.button>
     </m.div>
   )

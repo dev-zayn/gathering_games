@@ -105,7 +105,8 @@ export interface State {
   /** Deeds of a bankrupt, waiting for the hammer one after another. */
   queue: number[]
   back: Back
-  rent: RentView | null
+  /** Rents not asked for yet, oldest first: a roll by anyone but the payer closes theirs. */
+  rents: RentView[]
   debts: DebtState[]
   /** A move waiting on a payment: the third failed jail try. */
   pendingMove: { who: string; steps: number } | null
@@ -175,7 +176,7 @@ export function blank(options: MonopolyOptions, humans: readonly string[], now: 
     auction: null,
     queue: [],
     back: 'after',
-    rent: null,
+    rents: [],
     debts: [],
     pendingMove: null,
     trades: [],
@@ -217,3 +218,15 @@ export function say(s: State, e: MonoEvent): void {
 }
 
 export const busy = (s: State): number => Math.max(s.now, s.busyUntil)
+
+/** The rents this player's roll would close: everyone's but their own as payer ("before the next player rolls"). */
+export const closedBy = (s: Pick<State, 'rents'>, roller: string): RentView[] => s.rents.filter((r) => r.payer !== roller)
+
+/**
+ * Until when this player's roll waits for owners who may still ask: only for rents
+ * the roll would close, and not their own as owner (their roll, their loss). 0: it doesn't.
+ */
+export function rollHeldUntil(s: Pick<State, 'rents' | 'now'>, roller: string): number {
+  const until = Math.max(0, ...closedBy(s, roller).filter((r) => r.owner !== roller).map((r) => r.holdUntil))
+  return until > s.now ? until : 0
+}

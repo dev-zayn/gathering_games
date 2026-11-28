@@ -6,7 +6,7 @@ import { collect } from './money'
 import { closeAuction, declineDeed } from './moves-auction'
 import { perform } from './moves'
 import { doRoll, forceOrder, forcePick } from './moves-turn'
-import { AFTER_MS, AUCTION_BID_MS, AWAY_MS, DECIDE_MS, DEBT_MS, GRACE_MS, ORDER_MS, P, PICK_MS, RENT_HOLD_MS, ROLL_MS, active, busy, isBot, say, type State } from './rules'
+import { AFTER_MS, AUCTION_BID_MS, AWAY_MS, DECIDE_MS, DEBT_MS, GRACE_MS, ORDER_MS, P, PICK_MS, RENT_HOLD_MS, ROLL_MS, active, busy, closedBy, isBot, say, type State } from './rules'
 import { BANK, POT, type MonopolyAction } from '../../../shared/protocol'
 import { mortgage, sell } from './moves-build'
 
@@ -29,9 +29,9 @@ export function startTurn(s: State, who: string, round: number): void {
 
 /** The last one with money, or the richest when the time is up. */
 export function finish(s: State, winner: string): void {
-  if (s.rent) say(s, { k: 'rentMissed', tile: s.rent.tile, owner: s.rent.owner, payer: s.rent.payer, amount: s.rent.amount })
+  for (const r of s.rents) say(s, { k: 'rentMissed', tile: r.tile, owner: r.owner, payer: r.payer, amount: r.amount })
   for (const t of s.trades) say(s, { k: 'tradeNo', id: t.id, from: t.from, to: t.to, how: 'cancelled' })
-  s.rent = null
+  s.rents = []
   s.trades = []
   s.auction = null
   s.queue = []
@@ -96,7 +96,7 @@ function clockFor(s: State): number {
 function armClocks(s: State): void {
   const b = busy(s)
   for (const d of s.debts) d.until = d.until === 0 ? b + DEBT_MS : Math.max(d.until, b + GRACE_MS)
-  if (s.rent?.holdUntil === 0) s.rent.holdUntil = b + RENT_HOLD_MS
+  for (const r of s.rents) if (r.holdUntil === 0) r.holdUntil = b + RENT_HOLD_MS
   if (s.auction) s.auction.until = Math.max(s.auction.until, b + GRACE_MS)
   const key = keyOf(s)
   if (key !== s.clockKey) {
@@ -135,7 +135,7 @@ function nextAuto(s: State): AutoMove | null {
     if (!isBot(id) && away === undefined) continue
     let at = Math.max(s.busyUntil + thinkMs(s, id), s.fumbleUntil)
     if (away !== undefined) at = Math.max(at, away + AWAY_MS)
-    if (s.turn === id && s.rent && s.step === 'roll') at = Math.max(at, s.rent.holdUntil)
+    if (s.turn === id && s.step === 'roll') at = Math.max(at, ...closedBy(s, id).filter((r) => r.owner !== id).map((r) => r.holdUntil))
     if (best && at >= best.at) continue
     const action = botMove(s, id, at)
     if (!action) continue

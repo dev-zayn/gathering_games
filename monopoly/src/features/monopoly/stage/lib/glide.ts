@@ -2,7 +2,8 @@ import { POSE_KEYS, type Pose } from './pose'
 
 // A minimum-jerk curve per number: leaves at a given speed, arrives on time, at
 // rest, with no acceleration left over. Replanning from wherever the camera is
-// keeps its speed, so a glide that replaces another never kicks.
+// keeps its speed, so a glide that replaces another never kicks, but never more
+// of it than lands on the mark: a camera never flies past where it is going.
 
 export type Keyed = Record<(typeof POSE_KEYS)[number], number>
 
@@ -17,9 +18,19 @@ export interface Glide {
   ms: number
 }
 
+/** What a replanned glide may carry past its mark, per key, in the key's own units: a hair. */
+const SLACK: Keyed = { x: 6, y: 6, turn: 1.5, tilt: 1, log: 0.03, sy: 6 }
+
 export function planGlide(from: Pose, to: Pose, velocity: Keyed, start: number, ms: number): Glide {
   const push = { ...STILL }
-  for (const k of POSE_KEYS) push[k] = velocity[k] * ms
+  for (const k of POSE_KEYS) {
+    // This curve leaving at push P toward a distance h runs past it once P passes 2h.
+    // A short glide cut off at full speed (the camera diving onto a space just before
+    // the walk replans it) carried several times that, and the zoom shot to four times
+    // its mark and back: the speed it keeps is only what lands without passing.
+    const most = 2 * Math.abs(to[k] - from[k]) + SLACK[k]
+    push[k] = Math.min(most, Math.max(-most, velocity[k] * ms))
+  }
   return { from: { ...from }, to, push, start, ms }
 }
 

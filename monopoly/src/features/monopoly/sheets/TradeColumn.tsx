@@ -9,6 +9,8 @@ import { DeedChip } from './DeedChip'
 interface Props {
   title: string
   player: PlayerView
+  /** The most cash this side may hand over. */
+  maxCash: number
   /** Deeds that could change hands from this side. */
   deeds: readonly OwnedTile[]
   side: TradeSide
@@ -16,7 +18,7 @@ interface Props {
 }
 
 /** One leaf of the open folder: a side of the deal, with the deeds to tick, the cash and the jail cards. */
-export function TradeColumn({ title, player, deeds, side, onChange }: Props) {
+export function TradeColumn({ title, player, maxCash, deeds, side, onChange }: Props) {
   const toggle = (tile: number) => {
     onChange({ ...side, tiles: side.tiles.includes(tile) ? side.tiles.filter((t) => t !== tile) : [...side.tiles, tile] })
   }
@@ -29,7 +31,7 @@ export function TradeColumn({ title, player, deeds, side, onChange }: Props) {
       <CashStepper
         label="فلوس"
         value={side.cash}
-        max={player.cash}
+        max={maxCash}
         onChange={(cash) => {
           onChange({ ...side, cash })
         }}

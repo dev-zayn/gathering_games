@@ -16,11 +16,9 @@ import { P, active, say, type Back, type State } from './rules'
 function clearClaims(s: State, who: string): void {
   s.debts = s.debts.filter((d) => d.who !== who && d.to !== who)
   if (s.pendingMove?.who === who) s.pendingMove = null
-  const r = s.rent
-  if (r && (r.owner === who || r.payer === who)) {
-    s.rent = null
-    say(s, { k: 'rentMissed', tile: r.tile, owner: r.owner, payer: r.payer, amount: r.amount })
-  }
+  const gone = s.rents.filter((r) => r.owner === who || r.payer === who)
+  s.rents = s.rents.filter((r) => !gone.includes(r))
+  for (const r of gone) say(s, { k: 'rentMissed', tile: r.tile, owner: r.owner, payer: r.payer, amount: r.amount })
   for (const t of s.trades) {
     if (t.from === who || t.to === who) say(s, { k: 'tradeNo', id: t.id, from: t.from, to: t.to, how: 'cancelled' })
   }

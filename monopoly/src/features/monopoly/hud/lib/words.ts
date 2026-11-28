@@ -40,6 +40,7 @@ export function lineWords(e: MonoEvent, me: string, view: MonopolyView): string 
     case 'roll': {
       const shout = !e.doubles ? '' : e.streak >= 3 ? ' ثلاث دبلات!' : e.streak === 2 ? ' دبل مرة ثانية!' : ' دبل!'
       const pair = `${String(e.dice[0])} و${String(e.dice[1])}`
+      if (e.rent) return say(e.who, `رميت للإيجار ${pair}`, `رمى للإيجار ${pair}`)
       return say(e.who, `رميت ${pair}.${shout}`, `رمى ${pair}.${shout}`)
     }
     case 'move': {

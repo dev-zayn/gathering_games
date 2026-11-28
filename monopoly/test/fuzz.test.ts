@@ -49,7 +49,7 @@ function keysOf(v: MonopolyView, me: string): MonopolyAction[] {
   if (c.offer && self && v.phase === 'play') {
     const others = v.players.filter((p) => !p.out && p.id !== me)
     const other = others.length > 0 ? any(others) : null
-    const free = (id: string, cash: number) => cash - (a?.high?.who === id ? a.high.amount : 0)
+    const free = (id: string, cash: number) => cash - (a?.high?.who === id ? a.high.amount : 0) - v.debts.reduce((sum, d) => sum + (d.who === id ? d.amount : 0), 0)
     if (other && (free(me, self.cash) >= 1 || free(other.id, other.cash) >= 1)) {
       const mine = v.tiles.filter((t) => t.owner === me && c.tradable.includes(t.tile)).map((t) => t.tile)
       const theirs = v.tiles.filter((t) => t.owner === other.id && c.tradable.includes(t.tile)).map((t) => t.tile)

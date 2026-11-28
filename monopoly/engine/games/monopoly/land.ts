@@ -43,7 +43,7 @@ export function sendToJail(s: State, who: string, why: 'tile' | 'card' | 'double
 function rentOwed(s: State, tile: number, owner: string, payer: string, amount: number, times?: number): void {
   const ask = s.options.rent === 'ask'
   say(s, times === undefined ? { k: 'rentDue', tile, owner, payer, amount, ask } : { k: 'rentDue', tile, owner, payer, amount, ask, times })
-  if (ask) s.rent = { tile, owner, payer, amount, holdUntil: 0 }
+  if (ask) s.rents.push({ tile, owner, payer, amount, holdUntil: 0 })
   else charge(s, payer, owner, amount, 'rent', tile)
 }
 
@@ -70,7 +70,7 @@ function arriveDeed(s: State, who: string, tile: number, via: 'station' | 'utili
       // A fresh roll, shown, that the turn's doubles know nothing of.
       const dice = rollDice()
       s.dice = dice
-      say(s, { k: 'roll', who, dice, doubles: false, streak: 0 })
+      say(s, { k: 'roll', who, dice, doubles: false, streak: 0, rent: true })
       rentOwed(s, tile, t.owner, who, sumOf(dice) * 10, 10)
     } else {
       const times = utilityTimes(s, t.owner)

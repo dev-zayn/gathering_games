@@ -6,7 +6,7 @@ import { endTurn, startTurn } from './flow'
 import { fineTo, landed, rollDice, sendToJail, sumOf, walkAndLand } from './land'
 import { charge, transfer } from './money'
 import { announceSets } from './moves-build'
-import { P, active, say, type State } from './rules'
+import { P, active, closedBy, rollHeldUntil, say, type State } from './rules'
 import { BANK, type Dice } from '../../../shared/protocol'
 
 // A turn's moves: the tokens, the roll for first, the dice, jail, buying and
@@ -109,12 +109,12 @@ export function forceOrder(s: State): void {
   maybeEndOrder(s)
 }
 
-/** The next roll closes a rent nobody asked for. */
-function closeRent(s: State): void {
-  const r = s.rent
-  if (!r) return
-  s.rent = null
-  say(s, { k: 'rentMissed', tile: r.tile, owner: r.owner, payer: r.payer, amount: r.amount })
+/** A roll closes every rent nobody asked for, but its own roller's as payer: theirs stays open through a double's second go. */
+function closeRents(s: State, roller: string): void {
+  const gone = closedBy(s, roller)
+  if (gone.length === 0) return
+  s.rents = s.rents.filter((r) => !gone.includes(r))
+  for (const r of gone) say(s, { k: 'rentMissed', tile: r.tile, owner: r.owner, payer: r.payer, amount: r.amount })
 }
 
 function jailTry(s: State, me: string, dice: Dice): void {
@@ -145,7 +145,7 @@ function jailTry(s: State, me: string, dice: Dice): void {
 
 /** The dice, thrown by the player or for them when the clock runs out. */
 export function doRoll(s: State, me: string): void {
-  closeRent(s)
+  closeRents(s, me)
   s.rolls += 1
   const dice = rollDice()
   s.dice = dice
@@ -180,7 +180,7 @@ export function roll(s: State, me: string): string | null {
   if (bad) return bad
   if (s.step === 'decide') return 'قرّر على الطابو أول'
   if (s.step !== 'roll') return 'رميت خلاص، خلّص دورك'
-  if (s.rent && s.now < s.rent.holdUntil) return 'لحظة، خل صاحب الملك يلحگ يطلب إيجاره'
+  if (rollHeldUntil(s, me) > 0) return 'لحظة، خل صاحب الملك يلحگ يطلب إيجاره'
   doRoll(s, me)
   return null
 }
@@ -236,12 +236,15 @@ export function end(s: State, me: string): string | null {
 
 export function askRent(s: State, me: string): string | null {
   if (s.phase !== 'play') return 'مو هسه'
-  const r = s.rent
-  if (!r) return 'ماكو إيجار تطلبه'
-  if (r.owner !== me) return 'هذا مو ملكك'
-  s.rent = null
-  say(s, { k: 'rentAsked', tile: r.tile, owner: r.owner, payer: r.payer, amount: r.amount })
-  charge(s, r.payer, r.owner, r.amount, 'rent', r.tile)
+  if (s.rents.length === 0) return 'ماكو إيجار تطلبه'
+  const mine = s.rents.filter((r) => r.owner === me)
+  if (mine.length === 0) return 'هذا مو ملكك'
+  // One ask collects every rent owed to them, in the order they fell due.
+  s.rents = s.rents.filter((r) => r.owner !== me)
+  for (const r of mine) {
+    say(s, { k: 'rentAsked', tile: r.tile, owner: r.owner, payer: r.payer, amount: r.amount })
+    charge(s, r.payer, r.owner, r.amount, 'rent', r.tile)
+  }
   return null
 }
 

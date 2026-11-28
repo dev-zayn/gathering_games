@@ -82,9 +82,13 @@ export function worth(s: State, who: string): number {
 }
 
 /** Cash not promised to the bid they are leading. */
+/** What this player owes and has not paid yet. */
+export const owedBy = (s: State, who: string): number => s.debts.reduce((sum, d) => sum + (d.who === who ? d.amount : 0), 0)
+
+/** Cash free to spend: not promised to an auction they lead, not owed. A debtor builds, lifts and bids nothing till it is paid. */
 export function spendable(s: State, who: string): number {
   const held = s.auction?.high?.who === who ? s.auction.high.amount : 0
-  return P(s, who).cash - held
+  return P(s, who).cash - held - owedBy(s, who)
 }
 
 export const isStreet = (tile: number): boolean => BOARD[tile]?.kind === 'street'

@@ -1,25 +1,36 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { BellRing } from 'lucide-react'
+import { useBusy } from '@/features/monopoly/fx/busy-store'
+import { viewOf } from '@/features/room/hooks/use-room'
 import { realtime, useRealtime } from '@/lib/realtime/connection'
+import { alertTurn } from '@/lib/turn-alert'
 
 /**
  * «دورك»: a small decree dropped at the top of the screen when the court
- * starts waiting on this phone, gone after a moment or a tap.
+ * starts waiting on this phone, gone after a moment or a tap. It waits for the
+ * theatre to catch up: the words name where the dice landed («تشتري …؟»), so
+ * they must not come down while the dice are still in the air.
  */
 export function TurnAlert() {
-  const { turn } = useRealtime()
+  const { turn, room } = useRealtime()
+  const busy = useBusy(viewOf(room, 'monopoly'))
+  /** The alert that has come down: once up, a new event playing does not take it away. */
+  const [lit, setLit] = useState<number | null>(null)
+  if (turn && !busy && lit !== turn.id) setLit(turn.id)
+  const up = turn !== null && lit === turn.id
 
   useEffect(() => {
-    if (!turn) return
+    if (!up) return
+    alertTurn(turn.text)
     const t = window.setTimeout(() => {
       realtime.dismissTurn()
     }, 1800)
     return () => {
       window.clearTimeout(t)
     }
-  }, [turn])
+  }, [up, turn])
 
-  if (!turn) return null
+  if (!up) return null
   return (
     <button
       key={turn.id}

@@ -6,12 +6,12 @@ import { lotName } from './words'
 // The dock's one line: what the table is waiting on, worded for this phone. Drawn
 // from the view, so it only speaks when the theatre has caught up.
 
-/** The latest roll of this turn, if it was a double and the same player still rolls. */
+/** The latest roll of this turn (a utility card's throw for its rent is not one), to tell a double's second go. */
 export function lastRoll(view: MonopolyView): Extract<MonoEvent, { k: 'roll' }> | null {
   for (let i = view.log.length - 1; i >= 0; i--) {
     const e = view.log[i]?.e
     if (e?.k === 'turn') return null
-    if (e?.k === 'roll') return e
+    if (e?.k === 'roll' && !e.rent) return e
   }
   return null
 }
@@ -26,8 +26,9 @@ export function statusLine(view: MonopolyView, me: string): string {
     return `${nameOf(view, debtor.who)} مديون ويدبّر فلوس…`
   }
   if (view.auction) return `مزاد على ${lotName(view.auction.lot)}`
-  if (view.rent) {
-    const { owner, payer, tile, amount } = view.rent
+  const rent = view.rents.find((r) => r.owner === me) ?? view.rents.find((r) => r.payer === me) ?? view.rents[0]
+  if (rent) {
+    const { owner, payer, tile, amount } = rent
     if (owner === me) return `${nameOf(view, payer)} وگف بملكك، لا تفوّتها!`
     if (payer === me) return `وگفت على ${BOARD[tile]?.name ?? ''}. إذا ما طلب ${String(amount)} تفلت`
     return `${nameOf(view, payer)} بملك ${nameOf(view, owner)}: يطلب لو ينسى؟`

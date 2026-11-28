@@ -46,7 +46,8 @@ export type MonoEvent =
   | { k: 'orderSet'; order: string[] }
   | { k: 'turn'; who: string; round: number }
   /** `streak`: doubles in a row so far this turn. */
-  | { k: 'roll'; who: string; dice: Dice; doubles: boolean; streak: number }
+  /** `rent`: the utility card's throw for its rent, outside the turn's own rolls and doubles. */
+  | { k: 'roll'; who: string; dice: Dice; doubles: boolean; streak: number; rent?: true }
   /** `steps` signed: forward along the board, negative is backwards. `why` tells a card's walk from the dice's. */
   | { k: 'move'; who: string; from: number; to: number; steps: number; why: 'dice' | 'card' }
   /** Came to rest on a space that does nothing by itself (camera, a word). */
@@ -201,7 +202,7 @@ export interface RentView {
   owner: string
   payer: string
   amount: number
-  /** Host epoch ms until the next roll may not close it. */
+  /** Host epoch ms until another player's roll may close it. */
   holdUntil: number
 }
 
@@ -251,7 +252,8 @@ export interface MonopolyView {
   /** The deed the turn's player is deciding on. */
   offer: number | null
   auction: AuctionView | null
-  rent: RentView | null
+  /** Rents found owing and not asked for yet, oldest first: each is lost when a player other than its payer rolls. */
+  rents: RentView[]
   debts: DebtView[]
   /** Offers this phone sent or was sent: nobody else sees them. */
   trades: TradeView[]

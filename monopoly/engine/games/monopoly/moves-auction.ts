@@ -1,6 +1,7 @@
 import { BID_START, GROUP_TILES, HOTEL_LEVEL, streetAt, type GroupId } from '../../../shared/data/board'
 import { BANK, type Lot } from '../../../shared/protocol'
 import { endTurn } from './flow'
+import { owedBy } from './assets'
 import { charge } from './money'
 import { announceSets, raiseLevel, risesTo } from './moves-build'
 import { AUCTION_BID_MS, AUCTION_OPEN_MS, P, active, say, type Back, type State } from './rules'
@@ -100,7 +101,7 @@ export function bid(s: State, me: string, amount: unknown): string | null {
   if (a.high?.who === me) return 'انت أعلى واحد هسه'
   if (typeof amount !== 'number' || !Number.isInteger(amount)) return 'المبلغ مو صحيح'
   if (amount < (a.high ? a.high.amount + 1 : a.min)) return 'لازم تزيد على أعلى مزايدة'
-  if (amount > P(s, me).cash) return 'ما عندك فلوس كافية'
+  if (amount > P(s, me).cash - owedBy(s, me)) return 'ما عندك فلوس كافية'
   a.high = { who: me, amount }
   say(s, { k: 'bid', who: me, amount })
   a.until = Math.max(a.until, s.busyUntil + AUCTION_BID_MS)

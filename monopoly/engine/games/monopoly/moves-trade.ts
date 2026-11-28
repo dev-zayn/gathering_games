@@ -26,7 +26,8 @@ function sideOf(raw: unknown): TradeSide | null {
 
 /** Does this player hold it all, in a state it may change hands? */
 function sideError(s: State, who: string, side: TradeSide, mine: boolean): string | null {
-  if (spendable(s, who) < side.cash) return mine ? 'ما عندك فلوس كافية' : 'ما عنده هالمبلغ'
+  // A debtor may still trade (selling a deed is how a debt is raised), only not hand over what is owed.
+  if (side.cash > 0 && spendable(s, who) < side.cash) return mine ? 'ما عندك فلوس كافية' : 'ما عنده هالمبلغ'
   if (P(s, who).cards.length < side.cards) return mine ? 'ما عندك هالواسطة' : 'ما عنده هالواسطة'
   for (const t of side.tiles) {
     if (s.tiles[t]?.owner !== who) return mine ? 'هذا الطابو مو ملكك' : 'هذا الطابو مو ملكه'

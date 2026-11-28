@@ -22,7 +22,7 @@ interface Props {
 /** The game decided: the skyline lit behind a podium, the story of the money, the funny titles, and the way on. */
 export function GameEnd({ view, me, isHost }: Props) {
   const { solo } = useRealtime()
-  const busy = useBusy()
+  const busy = useBusy(view)
   if (view.phase !== 'over' || busy) return null
   const winner = playerOf(view, view.winner)
   const ranked = standings(view)

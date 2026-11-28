@@ -15,7 +15,12 @@ arcade (`lib/gathering/`, `lib/realtime/`, the room's screens' logic, the engine
 contract) is a copy cut to what this game uses, from انقلاب's. A kit fix lands in each
 game that has it. This copy's differences: the Table counts `options.bots` toward the
 seats; `connection.ts` adds the game on this phone alone (`playSolo`, `resumeSolo`,
-`leaveSolo`, `hasSoloSave`, `Snapshot.solo`): the same Table over nobody.
+`leaveSolo`, `hasSoloSave`, `Snapshot.solo`): the same Table over nobody. And `connection.ts`
+does not ring the turn alert on arrival: `TurnAlert` rings it once the theatre has played the
+lines it came with (`useBusy(view)`), because its words name where the dice landed.
+
+Anything that waits for the theatre asks `useBusy(view)`, never the director's flag alone: a
+view reaches the screen one render before the director is handed its lines.
 
 ## Checks
 

@@ -24,7 +24,7 @@ interface Props {
 /** The hammer, over the lower half of every phone: the lot, the high bid huge, the fuse that grows back with each bid, and the bidder's keys. */
 export function AuctionPanel({ view, me, now }: Props) {
   const still = useReducedMotion()
-  const busy = useBusy()
+  const busy = useBusy(view)
   const auction = view.auction
   // Waits for the opening's theatre once, then stays through every bid.
   const [opened, setOpened] = useState(false)

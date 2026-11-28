@@ -30,13 +30,19 @@ let current: RunControl | null = null
 /** The run a snap threw out: the truth is up, so its event must not land too. */
 let abandoned: RunControl | null = null
 
+/** The newest line this page has taken on (played, playing, queued or snapped past). */
+function mark(n: number | null) {
+  seen = n
+  busyStore.saw(n ?? 0)
+}
+
 const speedFor = (waiting: number) => (waiting >= FASTER ? 4 : waiting >= FAST ? 2 : 1)
 
 const newest = (lines: readonly Line[]) => lines.reduce((top, l) => Math.max(top, l.n), 0)
 
 function snap(view: MonopolyView) {
   queue = []
-  seen = Math.max(seen ?? 0, newest(view.log))
+  mark(Math.max(seen ?? 0, newest(view.log)))
   current?.cut()
   momentStore.clear()
   shownStore.snap(shownOf(view))
@@ -49,12 +55,12 @@ function open(view: MonopolyView, lines: readonly Line[]) {
   const last = newest(lines)
   if (!document.hidden && lines[0]?.n === 1 && last <= FIRST_LINES) {
     shownStore.snap(freshShown(view))
-    seen = last
+    mark(last)
     queue = [...lines]
     void pump()
     return
   }
-  seen = last
+  mark(last)
   shownStore.snap(shownOf(view))
 }
 
@@ -138,7 +144,7 @@ export const director = {
     // A new game in the same round starts its count again.
     if (seen === null || top < seen) {
       if (seen !== null) abandon(view)
-      seen = null
+      mark(null)
       open(view, lines)
       return
     }
@@ -152,7 +158,7 @@ export const director = {
       abandon(view)
       return
     }
-    seen = top
+    mark(top)
     queue.push(...fresh)
     if (queue.length >= SNAP) {
       abandon(view)
@@ -171,7 +177,7 @@ export const director = {
       abandoned = current
       current?.cut()
       queue = []
-      seen = null
+      mark(null)
       latest = null
       momentStore.clear()
       busyStore.set(false)

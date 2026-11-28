@@ -5,6 +5,7 @@ import { useShown } from '../stage/shown-store'
 import { AskRentKey } from './AskRentKey'
 import { ChromeRow } from './ChromeRow'
 import { DockDecision } from './DockDecision'
+import { trackDockLift } from './lib/dock-lift'
 import { statusLine } from './lib/status-line'
 import { PaperEdge } from './PaperEdge'
 import { TokenRing } from './TokenRing'
@@ -22,7 +23,7 @@ interface Props {
  * above it this phone's decision, once the theatre has caught up.
  */
 export function ActionDock({ view, me, now }: Props) {
-  const busy = useBusy()
+  const busy = useBusy(view)
   const shown = useShown()
   const who = shown.turn ?? view.turn
   const token = playerOf(view, who)?.token ?? null
@@ -31,7 +32,7 @@ export function ActionDock({ view, me, now }: Props) {
     <>
       <footer aria-label="شتسوّي" className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex max-w-md flex-col items-stretch">
         {!busy && (
-          <div className="flex flex-col items-center px-3 pb-2">
+          <div ref={trackDockLift} className="flex flex-col items-center px-3 pb-2">
             <DockDecision view={view} me={me} now={now} />
           </div>
         )}

@@ -13,7 +13,7 @@ every part can move.
 Followed as written: $1500 each, a token each, highest roll goes first, doubles roll
 again and the third goes to jail, 200 passing GO (none on the way to jail), buy or a
 mandatory auction from 10 with any bid above the last, the owner **must ask** for rent
-before the next roll, stations 25/50/100/200, utilities 4× or 10× the dice, even
+before the next player rolls (the payer's own second roll after a double closes nothing), stations 25/50/100/200, utilities 4× or 10× the dice, even
 building, four houses then a hotel, 32 houses and 12 hotels and an auction when several
 want the last ones, buildings sold back at half, mortgage only with the whole group
 cleared, trading at any time without loans or rent-free deals or buildings, jail by
@@ -32,9 +32,11 @@ Where the page gives no number or says nothing:
 | A shortage | a build opens an auction when ≤ 3 houses or ≤ 1 hotel are left and another player could build too |
 | A bankrupt to a player | buildings sold at half, cash, deeds and cards pass; mortgaged stay mortgaged, no fee |
 | A bankrupt to the bank | deeds auctioned one after another, unmortgaged |
-| A roll while the owner may still ask | held 6 s from when the landing has played, so a slow thumb gets its chance |
+| A roll that would close an unasked rent | held 6 s from when the landing has played, so a slow thumb gets its chance; never the payer's own roll, never the owner's |
+| Several rents open at once (a double landing twice) | each stays open; one «اطلب الإيجار» collects every one owed to that owner |
 | The rent's amount | frozen on landing |
-| A bid | never above the bidder's cash |
+| A bid | never above the bidder's cash, less what they owe |
+| Money owed | not theirs to spend: a debtor builds, lifts a mortgage, bids or hands over cash in a trade only from what is left over |
 
 The game's end: the platform ends a round at two hours (`ROOM_MAX_PLAY`), so without a
 time limit the richest wins at 110 minutes, while there is still time to write the

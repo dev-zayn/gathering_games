@@ -34,7 +34,7 @@ export function expectReplays(before: State, after: State, now: number): void {
 }
 
 /** The clock for a test move: past the theatre and past any rent's hold. */
-const later = (s: State): number => Math.max(s.now, s.busyUntil, s.rent?.holdUntil ?? 0) + 1
+const later = (s: State): number => Math.max(s.now, s.busyUntil, ...s.rents.map((r) => r.holdUntil)) + 1
 
 /** A move that must be taken, then the table settles. */
 export function act(s: State, me: string, action: Record<string, unknown>, now = later(s), connected?: readonly string[]): State {

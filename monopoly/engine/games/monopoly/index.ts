@@ -1,4 +1,4 @@
-import { DEFAULT_OPTIONS, type MonopolyOptions } from '../../../shared/protocol'
+import { DEFAULT_OPTIONS, type MonopolyOptions, type RentView } from '../../../shared/protocol'
 import { actionOf, refuse, type Ctx, type Engine, type Result, type Score } from '../../engine'
 import { worth } from './assets'
 import { nextWake, tidy, wakeUp } from './flow'
@@ -101,4 +101,14 @@ export const monopoly: Engine<State, MonopolyOptions> = {
   },
 
   view: (s, ctx, me) => ({ view: viewOf(s, ctx, me), yourTurn: promptOf(s, ctx, me) }),
+
+  revive(saved) {
+    // Before 2026-11-27 one rent could be open at a time, and the payer's own second roll closed it.
+    const s = saved as State & { rent?: RentView | null }
+    if (!Array.isArray(s.rents)) {
+      s.rents = s.rent ? [s.rent] : []
+      delete s.rent
+    }
+    return s
+  },
 }

@@ -459,7 +459,8 @@ describe('the wire', () => {
       s.debts = ids.slice(0, 4).map((who) => ({ who, to: ids[7] ?? '', amount: 2000, until: 1e13, why: 'rent' as const }))
       s.trades = ids.slice(1, 4).map((from, i) => ({ id: i, from, to: ids[0] ?? '', give: { cash: 1000, tiles: [1, 3, 5], cards: 1 }, get: { cash: 500, tiles: [6, 8, 9, 11], cards: 1 }, until: 1e13 }))
       s.auction = { lot: { kind: 'deed', tile: 39 }, min: 10, high: { who: ids[1] ?? '', amount: 1000 }, until: 1e13, passed: ids.slice(2, 7), bidders: ids }
-      s.rent = { tile: 39, owner: ids[0] ?? '', payer: ids[1] ?? '', amount: 2000, holdUntil: 1e13 }
+      // A double's three landings, each on a deed of someone who has not asked yet.
+      s.rents = [37, 39, 34].map((tile, i) => ({ tile, owner: ids[i] ?? '', payer: ids[7] ?? '', amount: 2000, holdUntil: 1e13 }))
       expect(frame(s)).toBeLessThan(15 * 1024)
     })
 
@@ -479,6 +480,6 @@ describe('the wire', () => {
     s = act(s, 'a', { type: 'roll' })
     expect(ringOf(s, 'c')).toBeNull()
     expect(ringOf(s, 'a')).toBeNull()
-    expect(viewOf(s, 'c').rent?.owner).toBe('b')
+    expect(viewOf(s, 'c').rents[0]?.owner).toBe('b')
   })
 })

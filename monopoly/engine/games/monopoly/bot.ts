@@ -5,7 +5,7 @@ import { groupBuilt, groupsHeld, hasSet, inSet, ownedBy, raisable, spendable, st
 import { debtOf } from './money'
 import { buildError, sellError, mortgageError, unmortgageError } from './moves-build'
 import { offerGood } from './moves-trade'
-import { P, active, isBot, isOut, type State } from './rules'
+import { P, active, isBot, isOut, rollHeldUntil, type State } from './rules'
 
 // The computer's brain, also used for a human whose phone has gone: one action
 // at a time, pure over the state. It buys with a reserve, bids to a value,
@@ -244,7 +244,7 @@ export function botMove(s: State, me: string, now: number): MonopolyAction | nul
   if (s.phase === 'order') return s.orderAmong.includes(me) && !s.orderRolls[me] ? { type: 'orderRoll' } : null
   const debt = debtOf(s, me)
   if (debt) return raiseCash(s, me, debt.amount)
-  if (s.rent?.owner === me) return { type: 'askRent' }
+  if (s.rents.some((r) => r.owner === me)) return { type: 'askRent' }
   // A trade waits on its own clock for an absent human: the brain does not give away their deeds.
   if (isBot(me)) {
     const t = s.trades.find((x) => x.to === me)
@@ -262,7 +262,7 @@ export function botMove(s: State, me: string, now: number): MonopolyAction | nul
         const out = jailMove(s, me)
         if (out) return out
       }
-      if (s.rent && now < s.rent.holdUntil) return null
+      if (rollHeldUntil({ ...s, now }, me) > 0) return null
       return { type: 'roll' }
     }
     case 'after':

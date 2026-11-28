@@ -1,5 +1,5 @@
 import { deedAt, mortgageOf } from '@shared/data/board'
-import type { OwnedTile, TradeSide } from '@shared/protocol'
+import type { MonopolyView, OwnedTile, TradeSide } from '@shared/protocol'
 import { ownedAt } from './holdings'
 
 // What a side of an offer is worth, for the composer's hint. A hint only: a
@@ -9,6 +9,14 @@ import { ownedAt } from './holdings'
 const CARD_VALUE = 50
 
 export const EMPTY_SIDE: TradeSide = { cash: 0, tiles: [], cards: 0 }
+
+/** Cash a player may hand over: not what they bid as the auction's high, not what they owe (the engine's `spendable`). */
+export function freeCash(view: MonopolyView, id: string): number {
+  const cash = view.players.find((p) => p.id === id)?.cash ?? 0
+  const held = view.auction?.high?.who === id ? view.auction.high.amount : 0
+  const owed = view.debts.reduce((sum, d) => sum + (d.who === id ? d.amount : 0), 0)
+  return Math.max(0, cash - held - owed)
+}
 
 export function sideValue(side: TradeSide, tiles: readonly OwnedTile[]): number {
   const deeds = side.tiles.reduce((sum, t) => {

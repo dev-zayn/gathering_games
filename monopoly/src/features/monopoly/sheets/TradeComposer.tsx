@@ -5,7 +5,7 @@ import { realtime } from '@/lib/realtime/connection'
 import { cn } from '@/lib/utils'
 import { ownedBy } from '../lib/holdings'
 import { playerOf, selfFirst } from '../lib/players'
-import { balanceHint, sideEmpty } from '../lib/trade'
+import { balanceHint, freeCash, sideEmpty } from '../lib/trade'
 import { PlayerSegments } from './PlayerSegments'
 import { sheets, type TradeDraft } from './sheets-store'
 import { SlabSheet } from './SlabSheet'
@@ -54,8 +54,8 @@ export function TradeComposer({ view, me, draft }: { view: MonopolyView; me: str
       }
     >
       <div className="flex min-h-full items-stretch divide-x divide-x-reverse divide-paper-soft/40">
-        <TradeColumn title="أنطي" player={self} deeds={tradable(me)} side={give} onChange={setGive} />
-        <TradeColumn title="آخذ" player={partner} deeds={tradable(to)} side={get} onChange={setGet} />
+        <TradeColumn title="أنطي" player={self} maxCash={freeCash(view, me)} deeds={tradable(me)} side={give} onChange={setGive} />
+        <TradeColumn title="آخذ" player={partner} maxCash={freeCash(view, to)} deeds={tradable(to)} side={get} onChange={setGet} />
       </div>
     </SlabSheet>
   )
