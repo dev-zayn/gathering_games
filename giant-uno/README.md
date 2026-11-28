@@ -2,7 +2,8 @@
 
 The colour-and-number card game for گعدة (`arcade.giant-uno`), 2–10 players,
 every one on **their own phone** in one of گعدة's rooms, each hand hidden from
-the others. Arabic-first (RTL), mobile-only. The rules are the Giant edition's
+the others; or alone on one phone against one to five computer players
+(«ضد الكمبيوتر», in a plain browser too). Arabic-first (RTL), mobile-only. The rules are the Giant edition's
 (https://officialgamerules.org/game-rules/giant-uno/), cards and all; on a
 phone every card is giant anyway. Built on the same kit as the other arcade
 games in `gathering_games/` (from لگطها!'s copy), as a project of its own.
@@ -65,6 +66,64 @@ then it is made for the player: one card drawn and kept, the colour most of
 their hand is in, the four drawn. A player whose phone has gone gets 5 s.
 Between hands the next deal comes in 15 s, or when the host taps «وزّع هسه».
 
+## Against the computer
+
+«ضد الكمبيوتر» on the front door (inside گعدة outside a room, and in a plain
+browser) opens a short setup: how many computer players (1–5, 3 at first),
+one hand or to 200, and the blank cards' rule (the room's pickers,
+`TileChoice` and `HousePicker`); the count is always the box's (whoever goes
+out scores what the others hold). «يلا نلعب» deals at once on this phone: no
+room and no relay. The engine runs in the page (`lib/solo/solo-table.ts`),
+the player's screen is the room's own hand UI drawn from the engine's view
+of their seat, and every line reads as it does in a room. The engine's
+clock still runs (30 s a move, the next hand in 15 s or «وزّع هسه»); put
+away (the page hidden), the table stops and its clock with it. The game's
+end shows the room's hand-over screens, then «مرة ثانية» (the same setup,
+a fresh table) or «رجوع لباب اللعبة». The leave key asks first in the
+middle of a hand. A reload goes back to the front door: a game against the
+computer is not saved.
+
+The computer players have Iraqi names (`data/bot-names.ts`: men's names,
+since the table's lines word everyone one way) and move after a person's
+pause, never at once. Their brain is `engine/games/giant-uno/bot.ts`, pure
+over the view of its own seat (it never sees another hand):
+
+- **A card**: the one that keeps it in the colour it holds most (and sheds
+  high numbers); its skips, reverses and draw twos are saved for the player
+  next to it when that player is down to two cards or one, a Draw Four only
+  when it holds none of the colour (a bluff, sometimes, against a player
+  about to go out), a wild's colour the one it holds most. The blank card
+  by the rule: a swap only with a smaller hand (the fewest cards at the
+  table), a dump for most of its colour, a hunt like a draw card. Nothing
+  fits: it draws, then plays the card drawn or passes. With the pile empty
+  it plays whatever fits rather than pass for ever.
+- **«وحدة!»**: said before going down to one, forgotten one time in five
+  (then remembered late, sometimes). The others catch a player who forgot
+  (each, a bit under half the time, 1.5–2.6 s in), and the next move waits
+  a little longer so the player can catch them too.
+- **A Draw Four on it**: challenged only when the odds the player held the
+  colour (their count against the colour's share of the cards it cannot
+  see) are 70% or more.
+- **The first colour** on a wild turned up: the colour it holds most.
+- **Pace**: 0.8–1.4 s a move, 1.2–1.9 s to think over a colour or a Draw
+  Four, 2.4–3 s while someone could still be caught. Each choice is rolled
+  once per situation (`seeded`), so it never changes its mind on a redraw.
+
+### The `points` board
+
+A hand the player wins against the computer is a score: its points, what
+the computer players were left holding (`lib/solo/board.ts`). The phone
+keeps its own best (`lib/solo/solo-score.ts`, shown on the door and under
+the hand won, «رقم قياسي جديد!» when beaten). In an app with boards
+(`gathering.scores`, `../../gathering/docs/SCORES.md`) the hand is also sent
+to the `points` board and the friends' board shown under it (rank, name,
+best, «إنت» on the player's row). A lost hand sends nothing; an app without
+boards, a browser, or a refusal (`invalid_fields`, `too_many_requests`, …)
+says nothing and never holds the screen. The manifest declares the board,
+`order: high`, from 0 to 1220: the whole deck's points, the most a hand can
+be won for (every card but the last one played left in the others' hands),
+whatever the number of computers.
+
 ## How a round runs
 
 ```
@@ -78,7 +137,8 @@ host's phone                         گعدة relay                 other phones
 
 - Opened from the store, outside a room, the game greets the signed-in player
   and offers «العب ويا ربعك» (`room.create()`) and «انضم لغرفة»
-  (`room.join()`); the room's lobby then takes the game's place.
+  (`room.join()`); the room's lobby then takes the game's place. «ضد
+  الكمبيوتر» under them plays on this phone alone (above).
 - گعدة opens the game on every phone when the host starts a round. The
   host's page deals and sends each phone its own `RoomView`: its own hand,
   everyone else's count. A hand never travels anywhere else.
@@ -95,10 +155,10 @@ host's phone                         گعدة relay                 other phones
 | Command | What it does |
 | --- | --- |
 | `bun install` | the dependencies (never `npm`) |
-| `bun run dev` | Vite; open `http://localhost:5173/?dev&name=P1` in several tabs to play one room across them |
+| `bun run dev` | Vite; open `http://localhost:5173/?dev&name=P1` in several tabs to play one room across them, or `?dev&door&name=P1` for the front door as the app shows it outside a room («ضد الكمبيوتر» with a stand-in friends' board) |
 | `bun run build` | `tsc -b`, then the page into `dist/` (the manifest included) |
 | `bun run lint` | ESLint (strict, type-checked) |
-| `bun run test` | the deck, every rule in a scripted hand, 500 games played out by bots, the host's table over a fake relay |
+| `bun run test` | the deck, every rule in a scripted hand, 500 games played out by bots, the host's table over a fake relay; the computer's every decision, 400 games against it, 150 more on the solo table's clock, the board's score and bounds |
 | `bun run fonts` | re-download the self-hosted fonts into `src/fonts/` |
 
 ## Project structure
@@ -106,16 +166,17 @@ host's phone                         گعدة relay                 other phones
 ```
 engine/                 the rules, run on the host's phone
 ├── engine.ts           the engine contract + helpers
-└── games/giant-uno/    rules (state, deal, draw, scoring), moves (one function a move), words (each phone's lines), index (the engine)
+└── games/giant-uno/    rules (state, deal, draw, scoring), moves (one function a move), words (each phone's lines), index (the engine), bot (the computer player)
 shared/                 the view and options, the 108 cards
 src/
-├── lib/gathering/      bridge, table (the host's room), mailer, wire, dev-bridge
+├── lib/gathering/      bridge, table (the host's room), mailer, wire, dev-bridge (+ dev-scores)
+├── lib/solo/           against the computer: solo-table (the engine on this phone), board (the score), solo-score (the bests, the board)
 ├── lib/realtime/       the store the screens read (useRealtime / realtime.*)
 ├── features/room/      the round's screen: front door, setup, play, round over
-├── features/giant-uno/ the setup, the table, the cards, the hand, the panels
+├── features/giant-uno/ the setup, the table, the cards, the hand, the panels; SoloDoor, SoloSetup, SoloScore + FriendsBoard
 └── features/arcade/    the loading screen (the cards sprite stands in for a poster), the cabinet
 public/.well-known/     the manifest, copied into dist/
-test/                   giant-uno.test.ts, table.test.ts
+test/                   giant-uno.test.ts, table.test.ts, bot.test.ts, solo.test.ts (helpers.ts: shared)
 art/icon.png            the store tile (art/icon.svg its source; the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.giant-uno/icon)
 ```
 

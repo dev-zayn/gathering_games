@@ -3,10 +3,13 @@
 // of one browser and each tab is a player at one table, the first one the
 // host. The tabs talk over a BroadcastChannel with the relay's rules: a
 // message to the room comes back to its sender, one with `to` reaches that
-// tab alone. Never used inside the app (bridge.ts asks for it only when the
-// app's channel is missing).
+// tab alone. `?dev&door` opens the game outside a room instead, as the app
+// does from its store: the front door, «ضد الكمبيوتر» and its friends'
+// board (`scores`, dev-scores.ts). Never used inside the app (bridge.ts asks
+// for it only when the app's channel is missing).
 
 import type { Gathering, Member, Result, RoomEvents } from './bridge'
+import { devScores } from './dev-scores'
 
 interface Presence {
   id: string
@@ -38,7 +41,9 @@ export function devBridge(): Gathering {
   const channel = new BroadcastChannel(`arcade-dev:${location.pathname}`)
   const id = sessionValue('arcade.dev.id', () => `dev_${Math.random().toString(36).slice(2, 8)}`)
   const joinedAt = Number(sessionValue('arcade.dev.joined', () => String(Date.now())))
-  const name = new URLSearchParams(location.search).get('name') || `لاعب ${id.slice(-3)}`
+  const params = new URLSearchParams(location.search)
+  const name = params.get('name') || `لاعب ${id.slice(-3)}`
+  const door = params.has('door')
   const peers = new Map<string, Presence>()
   const handlers = new Map<string, Set<(detail: never) => void>>()
   let lastMembers = ''
@@ -99,9 +104,13 @@ export function devBridge(): Gathering {
 
   return {
     room: {
-      // A beat for the other tabs to answer the first presence.
+      // A beat for the other tabs to answer the first presence; `door`: no room at all.
       current: () =>
         new Promise((resolve) => {
+          if (door) {
+            resolve(null)
+            return
+          }
           window.setTimeout(() => {
             const seat = members().findIndex((m) => m.id === id)
             resolve({
@@ -135,6 +144,7 @@ export function devBridge(): Gathering {
       },
     },
     player: { me: () => Promise.resolve({ id, nickname: name }) },
+    scores: devScores({ id, name }),
     haptic: () => undefined,
     playSound: () => undefined,
     showSplash: () => undefined,

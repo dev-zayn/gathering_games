@@ -6,6 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import type { GameInfo } from '@/features/arcade/data/games'
+import { SoloDoor } from '@/features/giant-uno/components/SoloDoor'
+import { SoloSetup } from '@/features/giant-uno/components/SoloSetup'
 import { realtime, useRealtime } from '@/lib/realtime/connection'
 import { cn } from '@/lib/utils'
 import { roomWords } from '../data/room-words'
@@ -22,14 +24,16 @@ interface Props {
  * signed-in player), and the way into a room for this game — «العب ويا
  * ربعك» makes one with this phone as host, «انضم لغرفة» opens گعدة's Join
  * sheet for this game. Once in, the room's lobby takes this page's place.
- * Below, a league of this game (`TournamentDoor`), when the app has
- * tournaments.
+ * «ضد الكمبيوتر» (`SoloDoor`, in a plain browser too) opens the setup of a
+ * game against the computer on this phone, in the keys' place. Below, a
+ * league of this game (`TournamentDoor`), when the app has tournaments.
  */
 export function FrontDoor({ game, children }: Props) {
   const { me, inApp, tournaments } = useRealtime()
   const [busy, setBusy] = useState(false)
   const [friendsOnly, setFriendsOnly] = useState(false)
   const [line, setLine] = useState<{ text: string; refused: boolean } | null>(null)
+  const [solo, setSolo] = useState(false)
 
   const enter = async (kind: 'create' | 'join') => {
     setBusy(true)
@@ -55,7 +59,13 @@ export function FrontDoor({ game, children }: Props) {
         <p className="font-display text-14 font-bold text-neon">{game.players}</p>
       </GameScreen>
 
-      {inApp ? (
+      {solo ? (
+        <SoloSetup
+          onBack={() => {
+            setSolo(false)
+          }}
+        />
+      ) : inApp ? (
         <section className="flex flex-col gap-3 rounded-card border-2 border-hairline bg-card p-4 shadow-pixel">
           <Button size="xl" disabled={busy} onClick={() => void enter('create')}>
             <Users />
@@ -84,7 +94,18 @@ export function FrontDoor({ game, children }: Props) {
             </p>
           )}
         </section>
-      ) : (
+      ) : null}
+
+      {!solo && (
+        <SoloDoor
+          main={!inApp}
+          onOpen={() => {
+            setSolo(true)
+          }}
+        />
+      )}
+
+      {!solo && !inApp && (
         <GameScreen tone="plasma" className="min-h-0">
           <p className="text-15 text-ink-soft">الغرف تشتغل بس داخل تطبيق گعدة.</p>
           <Button variant="outline" onClick={() => { realtime.close() }}>
@@ -94,9 +115,9 @@ export function FrontDoor({ game, children }: Props) {
         </GameScreen>
       )}
 
-      {inApp && tournaments && <TournamentDoor />}
+      {!solo && inApp && tournaments && <TournamentDoor />}
 
-      {children}
+      {!solo && children}
     </div>
   )
 }

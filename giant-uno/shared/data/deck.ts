@@ -68,6 +68,13 @@ export function pointsOf(card: UnoCard): number {
 export const handPoints = (ids: readonly number[]): number => ids.reduce((sum, id) => sum + pointsOf(cardOf(id)), 0)
 
 /**
+ * The whole deck's points, 1220: the most a hand can be won for (every
+ * card but the last one played, a 0 at best, left in the others' hands),
+ * however many sit at the table. The `points` board's ceiling.
+ */
+export const DECK_POINTS = handPoints(ALL_CARDS)
+
+/**
  * A signed number inside Arabic text, isolated left to right: «+2» alone
  * in a right-to-left line otherwise shows as «2+» (the sign is neutral and
  * takes the line's direction).

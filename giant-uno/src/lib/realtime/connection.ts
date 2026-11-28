@@ -4,8 +4,10 @@ import type { RoomView } from '@shared/protocol'
 import { bridge, codeOf, type Gathering, type Member, type Player, type Result, type RoomMatch } from '@/lib/gathering/bridge'
 import { Table, type TableSnapshot } from '@/lib/gathering/table'
 import { readWire, type Wire } from '@/lib/gathering/wire'
+import { clearHandScore, recordHand } from '@/lib/solo/solo-score'
+import { SoloTable, type SoloSetup } from '@/lib/solo/solo-table'
 import { toast } from '@/lib/toast-store'
-import { ask, celebrateResults, haptic, sound, splashDown, splashSays, wearGameColour } from '@/lib/miniapp'
+import { ask, celebrate, celebrateResults, haptic, sound, splashDown, splashSays, wearGameColour } from '@/lib/miniapp'
 import { alertTurn } from '@/lib/turn-alert'
 
 // This phone's place in the round, over گعدة's room (lib/gathering). The
@@ -45,6 +47,8 @@ export interface Snapshot {
   tournaments: boolean
   /** The tournament match this room plays, its tally as the app last counted it. */
   match: RoomMatch | null
+  /** A game against the computer on this phone alone, no room around it. */
+  solo: boolean
 }
 
 let snapshot: Snapshot = {
@@ -59,6 +63,7 @@ let snapshot: Snapshot = {
   inApp: false,
   tournaments: false,
   match: null,
+  solo: false,
 }
 const listeners = new Set<() => void>()
 
@@ -274,13 +279,85 @@ function readMatch() {
   )
 }
 
+// ── Against the computer, on this phone alone ─────────────────────────────────
+// No room and no relay: the engine runs here (lib/solo/solo-table.ts), the
+// computer players move from its views, and the player's screen reads the
+// same snapshot a room's round does. Put away, the phone stops the table.
+
+let solo: SoloTable | null = null
+let soloSetup: SoloSetup | null = null
+let soloGame = 0
+
+function onVisibility() {
+  if (document.hidden) solo?.pause()
+  else solo?.resume()
+}
+
+function openSolo(setup: SoloSetup) {
+  solo?.dispose()
+  soloSetup = setup
+  soloGame += 1
+  const game = soloGame
+  clearHandScore()
+  solo = new SoloTable({
+    setup,
+    me: { id: snapshot.me?.id || 'you', name: snapshot.me?.nickname || 'إنت' },
+    show: (room) => {
+      show(room, 0)
+    },
+    refused: (message) => {
+      toast.error(message)
+    },
+    handOver: (view) => {
+      recordHand(game, view)
+      if (view.phase !== 'over') return
+      const you = view.seats.find((s) => s.you)
+      celebrate({ kind: you && view.winners.includes(you.name) ? 'win' : 'lose' })
+    },
+  })
+  document.removeEventListener('visibilitychange', onVisibility)
+  document.addEventListener('visibilitychange', onVisibility)
+  set({ solo: true, phase: 'live', status: 'open', room: null, turn: null, results: null })
+  solo.open()
+}
+
+function leaveSolo() {
+  solo?.dispose()
+  solo = null
+  document.removeEventListener('visibilitychange', onVisibility)
+  set({ solo: false, phase: 'no-room', status: 'idle', room: null, turn: null, results: null })
+}
+
+/** بقت وحدة! against the computer, from the front door. */
+export const soloPlay = {
+  /** A game with this setup: the deal comes at once. */
+  start: openSolo,
+  /** The same setup again, a fresh table. */
+  again() {
+    if (soloSetup) openSolo(soloSetup)
+  },
+  /** Back to the front door. */
+  leave: leaveSolo,
+  /** Out in the middle of a hand, behind a question. */
+  async askToLeave(): Promise<void> {
+    const out = await ask({
+      title: 'تطلع من اللعبة؟',
+      body: 'اللعبة ضد الكمبيوتر تخلص هنا، وترجع لباب اللعبة.',
+      confirmText: 'أطلع',
+      cancelText: 'أكمل',
+    })
+    if (out) leaveSolo()
+  },
+}
+
 export const realtime = {
   /** The host's start, with the game's options. */
   start: (options: unknown) => {
     table?.receive(me, { k: 'start', options })
   },
   act: (action: unknown) => {
-    if (table) table.receive(me, { k: 'act', action })
+    if (solo) solo.act(action)
+    else if (table) table.receive(me, { k: 'act', action })
     else post({ k: 'act', action }, hostId)
   },
   /** The host ends the round: گعدة ranks the scores and shows them in the room. */
@@ -344,9 +421,10 @@ export const realtime = {
   dismissTurn() {
     set({ turn: null })
   },
-  /** Back to گعدة: the frame closes, the room stays. */
+  /** Back to گعدة: the frame closes, the room stays. A game against the computer goes back to the front door. */
   close() {
-    g?.close()
+    if (solo) leaveSolo()
+    else g?.close()
   },
 }
 

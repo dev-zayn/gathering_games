@@ -18,6 +18,8 @@ interface Props {
   room: RoomView
   isHost: boolean
   clockOffset: number
+  /** Against the computer, on this phone alone. */
+  solo?: boolean
 }
 
 const act = (action: Record<string, unknown>) => {
@@ -29,14 +31,14 @@ const act = (action: Record<string, unknown>) => {
  * happened, then whatever this phone has to decide (a wild's colour, a Draw
  * Four, a draw or a pass) over its hand.
  */
-export function UnoRoom({ room, isHost, clockOffset }: Props) {
+export function UnoRoom({ room, isHost, clockOffset, solo = false }: Props) {
   const view = viewOf(room, 'giant-uno')
   const now = useHostNow(clockOffset)
   const [picked, setPicked] = useState<number | null>(null)
   if (!view) return null
 
   const secs = Math.max(0, Math.ceil((view.until - now) / 1000))
-  if (view.phase === 'between' || view.phase === 'over') return <HandOver view={view} isHost={isHost} secs={secs} />
+  if (view.phase === 'between' || view.phase === 'over') return <HandOver view={view} isHost={isHost} secs={secs} solo={solo} />
 
   const yours = view.dealt && view.turn === room.you
   const playing = yours && view.phase === 'play'

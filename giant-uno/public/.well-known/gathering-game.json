@@ -25,5 +25,15 @@
     "state": "none",
     "rejoin": true,
     "spectators": false
+  },
+  "scores": {
+    "boards": [
+      {
+        "id": "points",
+        "order": "high",
+        "min": 0,
+        "max": 1220
+      }
+    ]
   }
 }

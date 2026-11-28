@@ -5,9 +5,10 @@
 the colour-and-number game by the Giant edition's rules (108 cards with two
 blank house-rule wilds, Draw Four challenges, «وحدة!» on the last card,
 one hand or hands to 200/500). Built on the arcade kit (from لگطها!'s copy);
-the room is گعدة's and the host's phone runs the game. React 19 + Vite 8 +
-Tailwind v4 + shadcn (radix-nova, RTL). Arabic, RTL, mobile-only,
-retro-arcade look. See README.md.
+the room is گعدة's and the host's phone runs the game. Or alone on one phone
+against one to five computer players («ضد الكمبيوتر»), no room at all.
+React 19 + Vite 8 + Tailwind v4 + shadcn (radix-nova, RTL). Arabic, RTL,
+mobile-only, retro-arcade look. See README.md.
 
 It is a project of its own: nothing here imports from another game, the
 platform (`../../gathering`) or the app (`../../gathering_app`). The kit it
@@ -22,8 +23,11 @@ has no host clock (`host-clock.ts`, `ping`/`pong`): turns need the view's
 `bun run build` (`tsc -b`, then `vite build` into `dist/`), `bun run lint` and
 `bun run test` (the deck, each rule in a scripted hand, 500 games of every
 size and setup played out by bots with every card accounted for, the host's
-table over a fake relay) must all be clean. Never `npm` — the lockfile is
-`bun.lock`.
+table over a fake relay; `bot.test.ts`: each of the computer's decisions in
+a scripted hand and 400 games against it, never refused, never stalled;
+`solo.test.ts`: 150 games on the solo table's fake clock, the pause, the
+board's score and bounds, the `?dev` scores) must all be clean. Never
+`npm` — the lockfile is `bun.lock`.
 
 ## Serving
 
@@ -45,15 +49,21 @@ state, `fits`, drawing with the reshuffle, the deal and the first card, the
 hand's end and scoring), `moves.ts` (play, draw, pass, the first colour,
 «وحدة!», the catch, the challenge, the clock's moves), `words.ts` (each
 event worded for one phone: «لعبت» or «علي لعب»), `index.ts` (the engine:
-options, settle, wake, the view, `scores`) → `test/` →
+options, settle, wake, the view, `scores`), `bot.ts` (the computer player:
+`botStep(view, rand)`, pure over its own seat's view) → `test/` →
 `src/features/giant-uno/`: `UnoRules` (front door, guests' lobby),
 `OptionsPicker` + `uno-store.ts` (the host's setup), `UnoRoom` (the hand),
 `SeatGrid`, `TableCenter`, `EventLog`, `HandGrid`, `MoveBar`, `ColorPicker`,
 `ChallengePanel`, `ShownHand`, `HandOver` + `ResultRows`, `UnoCardFace` +
-`CardBack` → `features/room/components/GameDoor|GameLobby|GamePlay` (where
-the room's screens hand over to the game) → the cabinet in
+`CardBack`; against the computer `SoloDoor` + `SoloSetup` (with the setup's
+pickers `TileChoice` and `HousePicker`, `data/setup-choices.ts`,
+`solo-store.ts`), `SoloScore` + `FriendsBoard` → `lib/solo/` (`solo-table.ts`
+the engine on this phone, `board.ts` the score, `solo-score.ts` the bests
+and the board) → `features/room/components/GameDoor|GameLobby|GamePlay`
+(where the room's screens hand over to the game) → the cabinet in
 `features/arcade/data/games.ts` (no poster: the cards sprite stands in) →
-the manifest in `public/.well-known/` (`pace: turn`).
+the manifest in `public/.well-known/` (`pace: turn`; `scores.boards`: the
+`points` board, `high`, 0–1220).
 
 ## Components
 
@@ -136,4 +146,38 @@ landing on the pile or drawn into the hand, `animate-rise-in` for a panel,
   لبطولة» → `tournament.join()`. In a match room `MatchBanner` sits over the
   round; the store reads the match again 1.5 s after `ended`.
 - In a plain browser, `?dev&name=…` in several tabs plays one room across
-  them (`lib/gathering/dev-bridge.ts`): `bun run dev`.
+  them (`lib/gathering/dev-bridge.ts`): `bun run dev`. `?dev&door` opens the
+  front door instead, as the app does outside a room, with a stand-in
+  `scores` (`dev-scores.ts`: bests in memory, three made-up friends).
+
+## Against the computer
+
+- «ضد الكمبيوتر» (`SoloDoor`, on the front door in the app and in a plain
+  browser) → `SoloSetup` (1–5 computer players, one hand or to 200, the
+  house rule; the count is always `winner`) → `soloPlay.start()` in
+  `lib/realtime/connection.ts`: `snapshot.solo`, phase `live`, and a
+  `SoloTable` (`lib/solo/solo-table.ts`) instead of a room's `Table`. It
+  runs `giantUno` in the page over seats `[player, cpu1…]`, shows the
+  player's `RoomView` (code `SOLO`, the player as host) through the same
+  `show()` a room's view takes, so the turn alert, sounds and every line are
+  the room's. `realtime.act` goes to it; `realtime.close()` and the leave
+  key (`soloPlay.askToLeave`) go back to the front door. Nothing is saved:
+  a reload is the front door.
+- The computer: `botStep(view, rand)` in `engine/games/giant-uno/bot.ts`,
+  fed each computer seat's own `view` (never the state: no peeking) and a
+  `seeded` rand per situation (the table's salt, the seat, `state.n`), so a
+  choice is rolled once. The table schedules the soonest step of all the
+  computer seats (each says how long it waits: never under 0.8 s) beside the
+  engine's own clock, and redoes both after every change. A step the
+  engine refuses (never expected) is passed over until the game moves on;
+  the clock covers it. Hidden page (`visibilitychange`): `pause()` stops
+  both timers, `resume()` moves `until` on by the time away.
+- A hand ends → `handOver(view)` once a hand → `recordHand` (the phone's
+  best in `arcade.giant-uno.best.v1`; then, only when `scoresOf(bridge)` is
+  there, `scores.submit({ board: 'points', score })` and `scores.board`);
+  every refusal is silent. A lost hand sends nothing. The game over →
+  `celebrate()`, and «مرة ثانية» / «رجوع لباب اللعبة» in `HandOver`.
+- `gathering.scores` is optional on the typed bridge (an app from before
+  scores has none): reach it through `scoresOf(g)`, never `g.scores`
+  directly. Keep `BOARD_MAX` (`DECK_POINTS`) and the manifest's `max` in
+  step; the test reads the manifest.

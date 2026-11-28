@@ -94,6 +94,42 @@ export interface TournamentApi {
   join: (opts?: { code?: string }) => Promise<{ id: string; code: string }>
 }
 
+/** A score sent to one of the game's boards (gathering/docs/SCORES.md, "The bridge"). */
+export interface ScoreSent {
+  board: string
+  score: number
+  /** The player's best on the board after this score. */
+  best: number
+  newBest: boolean
+  plays: number
+}
+
+/** A row of a friends' board: the player or one of their friends, ranked by best. */
+export interface BoardEntry {
+  id: string
+  nickname: string
+  avatarUrl?: string | null
+  /** Equal bests share a rank (1, 1, 3). */
+  rank: number
+  best: number
+  plays: number
+  you: boolean
+}
+
+export interface ScoreBoard {
+  board: string
+  order: 'high' | 'low'
+  entries: BoardEntry[]
+}
+
+/** The game's boards, a score from a game played alone (an app from 2026-11 on). */
+export interface ScoresApi {
+  /** Rejects with a bare code: `invalid_fields`, `not_found`, `too_many_requests`, `failed`. */
+  submit: (opts: { board: string; score: number }) => Promise<ScoreSent>
+  /** The player and their friends, ranked. Rejects `not_found`, `failed`. */
+  board: (board: string) => Promise<ScoreBoard>
+}
+
 /** The app's own sounds (GAME_BRIDGE.md `playSound`): silent while the player has muted the app. */
 export type SoundId = 'tap' | 'tick' | 'join' | 'leave' | 'win' | 'lose' | 'countdown'
 
@@ -102,6 +138,8 @@ export interface Gathering {
   /** Absent in an app from before tournaments. */
   tournament?: TournamentApi
   player: { me: () => Promise<Player | null> }
+  /** Absent in an app from before scores, as `gathering` is in a plain browser: check with `scoresOf`. */
+  scores?: ScoresApi
   haptic: (type?: 'light' | 'medium' | 'heavy' | 'selection' | 'vibrate') => void
   playSound: (id: SoundId) => void
   showSplash: (message?: string) => void
@@ -168,3 +206,18 @@ export function codeOf(e: unknown): string {
 
 /** The bridge if it has arrived, for fire-and-forget calls. */
 export const bridgeNow = (): Gathering | null => (window.gathering?.__installed ? window.gathering : null)
+
+/**
+ * The app's boards, if this app has them: undefined in an app from before
+ * scores and without a bridge at all. Never throws.
+ */
+export function scoresOf(g: Gathering | null | undefined): ScoresApi | undefined {
+  try {
+    const s: unknown = g?.scores
+    if (typeof s !== 'object' || s === null) return undefined
+    const api = s as Partial<Record<keyof ScoresApi, unknown>>
+    return typeof api.submit === 'function' && typeof api.board === 'function' ? (s as ScoresApi) : undefined
+  } catch {
+    return undefined
+  }
+}
