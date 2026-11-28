@@ -1083,6 +1083,18 @@
         }),
       ]),
 
+      { section: 'النتائج', note: 'لوحات اللعب لحالك، تعلنها اللعبة بالـ manifest (scores.boards). هاللعبة ما عندها لوحة، فترجع invalid_fields و not_found.' },
+      row('scores.submit({board, score})', 'نتيجة لعبة لحالك على لوحة من لوحات اللعبة.', [
+        key('ابعث', "scores.submit({board: 'x', score: 1})", function () {
+          return g.scores ? g.scores.submit({ board: 'x', score: 1 }) : Promise.reject('not_supported: تطبيق قبل النتائج');
+        }),
+      ]),
+      row("scores.board(board)", 'اللوحة بينك وبين ربعك.', [
+        key('اقرأ', "scores.board('x')", function () {
+          return g.scores ? g.scores.board('x') : Promise.reject('not_supported: تطبيق قبل النتائج');
+        }),
+      ]),
+
       { section: 'التشخيص', note: 'السجل والنداءين الأساسيين.' },
       row('log(...args)', 'سطر بسجل التطبيق.', [
         key('اكتب', "log('…')", function () { g.log('إكس أو:', 'سطر من المزيد', new Date().toISOString()); }, {
