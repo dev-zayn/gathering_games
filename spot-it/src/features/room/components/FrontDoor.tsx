@@ -7,7 +7,7 @@ import { ModeTile } from '@/features/door/ModeTile'
 import { RulesSheet } from '@/features/door/RulesSheet'
 import { ShopSign } from '@/features/door/ShopSign'
 import { Showcase } from '@/features/door/Showcase'
-import { Thing } from '@/features/door/Thing'
+import { Emoji } from '@/features/door/Emoji'
 import { TournamentSheet } from '@/features/door/TournamentSheet'
 import { RISE, SLAP, STAGGER } from '@/features/door/door-motion'
 import { useIntroOpen } from '@/features/intro/intro-store'
@@ -57,18 +57,18 @@ export function FrontDoor({ onSolo }: { onSolo: () => void }) {
         <nav aria-label="شلون تلعب" className="flex flex-col">
           {inApp ? (
             <>
-              <MenuKey title="العب ويّا ربعك" note="من 2 لـ 8، كل واحد بموبايله" art={<Thing slug="Dallah" className="size-full" />} onClick={show('friends')} />
+              <MenuKey title="العب ويّا ربعك" note="من 2 لـ 8، كل واحد بموبايله" art={<Emoji glyph="☕" className="text-72" />} onClick={show('friends')} />
               <div className="grid grid-cols-2 gap-3">
-                <ModeTile title="ضد الساعة" note={soloNote} art={<Thing slug="Clock" className="size-full" />} onClick={onSolo} />
+                <ModeTile title="ضد الساعة" note={soloNote} art={<Emoji glyph="⏰" className="text-56 short:text-48" />} onClick={onSolo} />
                 {tournaments ? (
-                  <ModeTile title="بطولة الربع" note="دوري أو خروج المغلوب" art={<Thing slug="Star" className="size-full" />} onClick={show('tournament')} />
+                  <ModeTile title="بطولة الربع" note="دوري أو خروج المغلوب" art={<Emoji glyph="👑" className="text-56 short:text-48" />} onClick={show('tournament')} />
                 ) : (
-                  <ModeTile title="شلون نلعب" note="تتعلمها بدقيقة" art={<Thing slug="Book" className="size-full" />} onClick={show('rules')} />
+                  <ModeTile title="شلون نلعب" note="تتعلمها بدقيقة" art={<Emoji glyph="📖" className="text-56 short:text-48" />} onClick={show('rules')} />
                 )}
               </div>
             </>
           ) : (
-            <MenuKey title="ضد الساعة" note={soloNote} art={<Thing slug="Clock" className="size-full" />} onClick={onSolo} />
+            <MenuKey title="ضد الساعة" note={soloNote} art={<Emoji glyph="⏰" className="text-56 short:text-48" />} onClick={onSolo} />
           )}
         </nav>
         {!inApp && (

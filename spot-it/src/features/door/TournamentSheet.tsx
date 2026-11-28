@@ -5,7 +5,7 @@ import { tournamentWords } from '@/features/room/data/tournament-words'
 import { useEntry } from '@/features/room/hooks/use-entry'
 import { realtime } from '@/lib/realtime/connection'
 import { SouqSheet } from './SouqSheet'
-import { Thing } from './Thing'
+import { Emoji } from './Emoji'
 
 const WORDS = { done: (code: string) => `البطولة ${code} جاهزة.`, refused: tournamentWords }
 
@@ -20,7 +20,7 @@ export function TournamentSheet({ onClose }: { onClose: () => void }) {
   return (
     <SouqSheet title="بطولة الربع" description="سوّي بطولة أو انضم لبطولة" onClose={onClose}>
       <div className="flex flex-col items-center gap-3 pb-2">
-        <Thing slug="Star" className="size-20" />
+        <Emoji glyph="👑" className="text-64" />
         <p className="text-center text-15 leading-relaxed text-ink-soft">
           خروج المغلوب بمواجهات ثنائية، أو دوري على صينية وحدة. اللي يفوز ياخذ اللقب.
         </p>

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 import { m, useReducedMotion } from 'framer-motion'
-import { symbolName } from '@/art/symbols'
 import { Finger } from '@/art/Finger'
 import { FINGER_TIP } from '@/art/finger-tip'
 import { SymbolCoin } from '@/components/souq/SymbolCoin'
 import { SpotDisc } from '@/features/spot-it/components/SpotDisc'
 import { haptic } from '@/lib/miniapp'
+import { symbolName } from '@/lib/symbols'
 import { RISE } from './door-motion'
 import { showPair } from './showcase-pairs'
 

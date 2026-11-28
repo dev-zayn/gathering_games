@@ -13,8 +13,7 @@ their own phone with no room. Built on the same kit as the other arcade games in
 - **The deck** is the projective plane of order 7
   (`engine/games/spot-it/deck.ts`): 57 cards of 8 symbols, any two cards
   sharing exactly one symbol, every symbol on 8 cards. The box prints 55 of
-  them. The symbols are 57 things of an Iraqi market, each drawn for the game
-  (`shared/data/spot-symbols.ts`, `src/art/symbols/`), each card a brass tray
+  them. The symbols are 57 emoji (`shared/data/spot-symbols.ts`), each card a brass tray
   laid out with its own sizes and turns (`src/features/spot-it/lib/layout.ts`).
 - **A catch** is a tap on the shared symbol. Everyone plays at once. A wrong
   tap freezes you for 2 s (`FREEZE_MS`), so you can't just tap everything.
@@ -133,7 +132,7 @@ shared/                 the view, the options, the 57 symbols
 src/
 ├── lib/gathering/      bridge, table (the host's room), mailer, wire, host-clock, dev-bridge, dev-scores
 ├── lib/realtime/       the store the screens read (useRealtime / realtime.*)
-├── art/                the market's drawings: the palette, the 57 symbols, the tray, its cloth, the ice, the finger
+├── art/                the stall's drawings: the palette, the tray, its cloth, the ice, the finger
 ├── components/souq/    the awning, the tin sign, the tag, the board, a symbol on its coin
 ├── features/intro/     the title screen over the front door
 ├── features/door/      the front door's parts and its sheets
@@ -141,9 +140,9 @@ src/
 ├── features/spot-it/   the mini-game picker, the trays, the boards
 └── features/sprint/    ضد الساعة: the run, the end, the friends' board, the phone's best
 public/.well-known/     the manifest (with the `sprint` board), copied into dist/
-scripts/                render-symbols.tsx (the symbols' contact sheet), render-icon.tsx (favicon and store tile), selfhost-fonts.mjs
+scripts/                selfhost-fonts.mjs
 test/                   spot-it.test.ts, table.test.ts, sprint.test.ts
-art/icon.png            the store tile, drawn by scripts/render-icon.tsx (the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.spot-it/icon)
+art/icon.png            the store tile (the awning over a tray) (the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.spot-it/icon)
 ```
 
 ## The look
@@ -154,5 +153,5 @@ things on it (a cloth over it until it is turned up), painted tin signs in the
 sign painter's hand (Lalezar), paper price tags for counts. Teal is the hand's
 reach, turmeric is yours, sumac the other stalls' and what hurts, pistachio a
 catch, and a wrong tap lands you under a block from the ice seller. The 57
-things are drawn stickers, the same on every phone. `DESIGN.md` has the
+symbols on the trays are emoji. `DESIGN.md` has the
 palette, the art's rules and the screens.

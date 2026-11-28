@@ -8,7 +8,7 @@ time attack for one on their own phone with no room. Built on the
 arcade kit (from منو أكثر واحد؟); the room is گعدة's and the host's phone runs
 the game. React 19 + Vite 8 + Tailwind v4 + shadcn (radix-nova, RTL).
 Arabic, RTL, mobile-only. A look of its own since 2026-11-28: سوگ الشورجة at
-noon, the cards brass trays of 57 drawn Iraqi things. See README.md, and
+noon, the cards brass trays of the deck's 57 emoji. See README.md, and
 **`DESIGN.md` for the look, the art and the rules of the code**.
 
 It is a project of its own: nothing here imports from another game, the
@@ -37,9 +37,9 @@ app. The registry lists it as `arcade.spot-it`.
 
 `shared/games.ts` (the id and the player limits, in step with the manifest's
 `room.players`) → `shared/protocol.ts` (the `RoomView`, `SpotView`,
-`SpotOptions`) → `shared/data/spot-symbols.ts` (57 things of the market, one
-per point of the plane: a symbol's index is the number a card carries, so
-never reorder; each a slug for its drawing and an Arabic name, never just
+`SpotOptions`) → `shared/data/spot-symbols.ts` (57 emoji, one per point of
+the plane: a symbol's index is the number a card carries, so never reorder;
+each a glyph and an Arabic name (`src/lib/symbols.ts` reads them), never just
 «صينية», the screens' word for a card) →
 `engine/games/spot-it/`: `deck.ts` (the projective plane of order 7),
 `rules.ts` (the five mini-games: dealing, `involved` (the cards a claim
@@ -48,10 +48,9 @@ the timings), `index.ts` (the engine: claims, the window, the view, `scores`
 — the mini-game's own count, negated where the fewest win), `sprint.ts`
 (ضد الساعة, pure: the deal, `tapSprint`, the time, `recordRun`,
 `SPRINT_BOARD` in step with the manifest's `scores.boards`) → `test/` →
-`src/art/` (the market's drawings: `ink.ts` the palette, `symbols/` the 57
-things, one file each, found by slug through `symbols/index.ts`
-(`drawSymbol`, `drawThing`); `Tray` a card face up, `TrayCloth` one not
-turned up, `IceBlock`, `Finger`; loops in `art.css`, only under `live`) →
+`src/art/` (the stall's drawings: `ink.ts` the palette, `Tray` a card face
+up, `TrayCloth` one not turned up, `IceBlock`, `Finger`; loops in `art.css`,
+only under `live`) →
 `src/components/souq/` (`Awning`, `TinSign`, `Tag`, `Board`, `SymbolCoin`) →
 `src/features/spot-it/`: `SpotRules` (the rules sheet, guests' lobby),
 `ModePicker` + `ModeIcon` + `spot-store.ts` (the host's pick), `SpotRoom`
@@ -61,7 +60,7 @@ pictures when only looked at), `PairBoard` (tower, well), `FaceOffBoard` +
 `CountdownCover` (any face-down deal; `DealNote` over it between potato
 deals), `FreezeCover`, `SpotOver` → `src/features/door/` (the front door's
 parts: `DoorBar`, `ShopSign`, `Showcase` + `showcase-pairs.ts` (two real
-cards and the thing they share), `MenuKey`, `ModeTile`, `Thing`, the sheets
+cards and the thing they share), `MenuKey`, `ModeTile`, `Emoji`, the sheets
 `SouqSheet`, `FriendsSheet`, `TournamentSheet`, `RulesSheet`, `door-motion`)
 → `src/features/intro/` (`TitleScreen`, `IntroGate`, `intro-store`: the door
 plays its entrance as the title lifts) → `src/features/sprint/` (ضد الساعة:
@@ -71,10 +70,8 @@ over the hand's), `SprintClock`, `SprintOver`, `FriendsBoard`,
 board)) → `features/room/components/FrontDoor|GameLobby|GamePlay|RoomScreen`
 (where the room's screens hand over to the game) → the manifest in
 `public/.well-known/` (`pace: realtime`; `scores.boards`: `sprint`, `low`,
-8000–900000 ms, in step with `SPRINT_BOARD`). `bun scripts/render-symbols.tsx
-[slug …]` draws the symbols onto a contact sheet (`scripts/out/`), `bun
-scripts/render-icon.tsx` writes `public/favicon.svg` and `art/icon.png` from
-the art.
+8000–900000 ms, in step with `SPRINT_BOARD`). `public/favicon.svg` and
+`art/icon.png` (the store tile) are the stall's awning over a tray.
 
 ## Components
 

@@ -8,7 +8,7 @@ import { roomWords } from '@/features/room/data/room-words'
 import { useEntry } from '@/features/room/hooks/use-entry'
 import { realtime } from '@/lib/realtime/connection'
 import { SouqSheet } from './SouqSheet'
-import { Thing } from './Thing'
+import { Emoji } from './Emoji'
 
 /**
  * A room with friends: «سوّي غرفة» makes one with this phone as host, «انضم لغرفة
@@ -29,9 +29,9 @@ export function FriendsSheet({ onClose }: { onClose: () => void }) {
     <SouqSheet title="ويّا ربعك" description="سوّي غرفة أو انضم لغرفة بكود" onClose={onClose}>
       <div className="flex flex-col items-center gap-3 pb-2">
         <span className="flex items-end gap-1">
-          <Thing slug="Istikan" className="size-14 -rotate-12" />
-          <Thing slug="Dallah" className="size-18" />
-          <Thing slug="Istikan" className="size-14 rotate-12" />
+          <Emoji glyph="☕" className="-rotate-12 text-48" />
+          <Emoji glyph="🎲" className="text-56" />
+          <Emoji glyph="☕" className="rotate-12 text-48" />
         </span>
         <p className="text-center text-15 leading-relaxed text-ink-soft">من 2 لـ 8، كل واحد بموبايله. صاحب الغرفة يختار شنو نلعب.</p>
         <Button size="xl" disabled={busy} className="w-full" onClick={() => { enter('create') }}>

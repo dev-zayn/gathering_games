@@ -10,7 +10,8 @@ the five mini-games, the fair race).
 **سوگ الشورجة at noon: Baghdad's busiest market under its striped awnings.** The
 ground is jute sacking (a coarse weave); over the top of a screen hangs the
 stall's awning, stripes of sumac and cream with a scalloped edge. Every card is a
-round **brass tray** seen from above, piled with eight of the market's things; a
+round **brass tray** seen from above, piled with eight things (the deck's 57
+emoji, so a symbol looks like itself on each phone's own emoji set); a
 card not turned up yet is a tray **under a cloth**. Signs are the shop's painted
 tin: cream boards with a teal frame and red hand-lettering (the logo, a mini-game's
 name, the big moments). Prices and counts hang on little paper **tags** on a
@@ -49,15 +50,13 @@ istikan's waist, the dallah's beak, the agal's two black rings), never fine
 lines that vanish small. Each art file is one component, named export, with
 `className` and `style` props, rendering
 `<svg viewBox="0 0 100 100" className={cn('art', className)} style={style} aria-hidden>`;
-it imports only `../ink` (and `../../lib/utils` for `cn` in `src/art/symbols`).
-`src/art/symbols/Istikan.tsx` is the model.
+it imports only `./ink` and `@/lib/utils`. The art is the stall's, not the
+symbols': the tray, its cloth, the ice block, the finger.
 
-**The 57 symbols** (`src/art/symbols/<slug>.tsx`, the order of
-`shared/data/spot-symbols.ts`) sit on a tray at any turn and at sizes from 20 to 60
-px, so each must be told from every other by its silhouette and its main colour
-at a glance: one object, front or three-quarter view, no scene, no ground line.
-`bun scripts/render-symbols.tsx [slug …]` draws them onto
-`scripts/out/sheet.svg.png` at 96, 32 and 20 px.
+**The 57 symbols are emoji** (`shared/data/spot-symbols.ts`: a glyph and its
+Arabic name, `src/lib/symbols.ts` to read them). A tray draws each at its
+layout's size and turn; the door's keys
+and sheets use emoji pictures too (`features/door/Emoji.tsx`).
 
 Animated parts are CSS classes in `src/art/art.css`, prefixed by the art's name.
 A picture's loops run only under class `live` (on it or an ancestor); anywhere

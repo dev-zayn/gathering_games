@@ -8,8 +8,7 @@ import reactDom from 'eslint-plugin-react-dom'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  // The symbols' contact sheet and the icon are tools run by hand with bun, outside every tsconfig.
-  globalIgnores(['dist', 'public', 'scripts/render-symbols.tsx', 'scripts/render-icon.tsx']),
+  globalIgnores(['dist', 'public']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

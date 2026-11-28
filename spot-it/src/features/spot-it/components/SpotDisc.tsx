@@ -1,7 +1,7 @@
 import type { SpotCard } from '@shared/protocol'
-import { drawSymbol, symbolName } from '@/art/symbols'
 import { Tray, type TrayTone } from '@/art/Tray'
 import { TrayCloth } from '@/art/TrayCloth'
+import { symbolGlyph, symbolName } from '@/lib/symbols'
 import { cn } from '@/lib/utils'
 import { layoutOf } from '../lib/layout'
 
@@ -24,12 +24,8 @@ interface Props {
   className?: string
 }
 
-/** How much of the tray's width a thing takes, for the layout's size. */
-const SCALE = 1.28
-
 /**
- * One card: a brass tray seen from above with eight of the market's things on
- * it, one in the middle and seven round it, each its own size and turn. Under a
+ * One card: a brass tray seen from above with eight things on it (emoji), one in the middle and seven round it, each its own size and turn. Under a
  * cloth until it is turned up. The things are keys that fire on touch-down, not
  * on release: a race is won in the first few milliseconds.
  */
@@ -59,18 +55,16 @@ export function SpotDisc({ card, seed, faceUp, tone = 'pile', onSpot, shake = 0,
         <>
           <Tray tone={tone} className="absolute inset-0 size-full" />
           {layoutOf(card, seed).map((p) => {
-            const side = p.size * SCALE * (dense ? 1.15 : 1)
+            const side = p.size * (dense ? 1.2 : 1)
             const place = {
               left: `${String(p.x - p.hit / 2)}%`,
               top: `${String(p.y - p.hit / 2)}%`,
               width: `${String(p.hit)}%`,
               height: `${String(p.hit)}%`,
             }
-            const picture = drawSymbol(p.symbol, {
-              style: { width: `${String(side)}cqw`, height: `${String(side)}cqw`, transform: `rotate(${String(p.turn)}deg)` },
-            }) ?? (
-              <span aria-hidden className="font-sign text-ink" style={{ fontSize: `${String(side / 2)}cqw` }}>
-                {symbolName(p.symbol)}
+            const picture = (
+              <span aria-hidden className="leading-none" style={{ fontSize: `${String(side)}cqw`, transform: `rotate(${String(p.turn)}deg)` }}>
+                {symbolGlyph(p.symbol)}
               </span>
             )
             // A tray only looked at holds pictures, not keys (it may sit inside a key itself).
