@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { m, useReducedMotion } from 'framer-motion'
 import { cn } from '@/lib/utils'
+import { randomFace } from '../fx/lib/chance'
 import { DiceFace } from './DiceFace'
 import { Seconds } from './Seconds'
 import { useHoldRoll } from './use-hold-roll'
@@ -18,6 +20,17 @@ export function RollKey({ onRoll, heldUntil = 0, now, label = 'ارمي', classN
   const still = useReducedMotion()
   const locked = heldUntil > now
   const { held, ...hand } = useHoldRoll(onRoll, !locked)
+  // A fresh pair each time the key comes up, rattling through faces while held: never a fixed 5 and 3 to read as a result.
+  const [faces, setFaces] = useState<readonly [number, number]>(() => [randomFace(), randomFace()])
+  useEffect(() => {
+    if (!held || still) return
+    const t = window.setInterval(() => {
+      setFaces([randomFace(), randomFace()])
+    }, 110)
+    return () => {
+      window.clearInterval(t)
+    }
+  }, [held, still])
   return (
     <m.div
       initial={still ? false : { scale: 0.4, y: 26, opacity: 0 }}
@@ -49,8 +62,8 @@ export function RollKey({ onRoll, heldUntil = 0, now, label = 'ارمي', classN
               animate={held && !still ? { rotate: [-9, 9, -6, 8, -9], x: [-2, 2, -1, 2, -2], y: [1, -2, 2, -1, 1] } : { rotate: 0, x: 0, y: 0 }}
               transition={held ? { repeat: Infinity, duration: 0.28, ease: 'linear' } : { duration: 0.15 }}
             >
-              <DiceFace value={5} className="size-7 -rotate-8" />
-              <DiceFace value={3} className="size-7 rotate-6" />
+              <DiceFace value={faces[0]} className="size-7 -rotate-8" />
+              <DiceFace value={faces[1]} className="size-7 rotate-6" />
             </m.span>
             <span className="font-decree text-18 leading-none text-gold-ink">{held ? 'هز هز!' : label}</span>
           </span>

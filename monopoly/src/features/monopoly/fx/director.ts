@@ -12,14 +12,20 @@ import { scriptFor } from './scripts'
 
 // The table's director. The truth arrives at once; this plays it, one event's
 // script at a time, moving `shownStore` as it goes. It never replays what a page
-// opened on, never falls behind for long (a long queue speeds up, a longer one
-// snaps), and never hangs: a script is cut at three times its budget.
+// opened on, never falls behind for long (a page behind the table's clock plays
+// faster until it has caught up, one far behind snaps), and never hangs: a script
+// is cut at three times its budget.
 
 /** A page opened on a game this young still plays its first lines. */
 const FIRST_LINES = 8
-const FAST = 5
-const FASTER = 12
 const SNAP = 30
+/** How far behind the table a page may run before it hurries, ms: a script's own slack, a computer's quick build. */
+const SLACK = 1500
+/** Never faster than this to catch up: past it nothing can be followed. */
+const MOST = 3
+
+/** Host epoch ms minus this phone's: the table's clock (`busyUntil`) on this phone. */
+let clockOffset = 0
 
 let seen: number | null = null
 let queue: Line[] = []
@@ -36,7 +42,31 @@ function mark(n: number | null) {
   busyStore.saw(n ?? 0)
 }
 
-const speedFor = (waiting: number) => (waiting >= FASTER ? 4 : waiting >= FAST ? 2 : 1)
+const isBot = (id: string | null) => latest?.players.some((p) => p.id === id && p.bot) ?? false
+
+/** What is still queued, at the table's own pace (a computer's turn at its), ms. */
+function queuedMs(): number {
+  let turn = shownStore.get().turn
+  let ms = 0
+  for (const { e } of queue) {
+    if (e.k === 'turn') turn = e.who
+    ms += eventMs(e) / paceOf(e, isBot(turn))
+  }
+  return ms
+}
+
+/**
+ * The table's pace while this page keeps up: the host's `busyUntil` is when every phone, playing
+ * at it, is done. Behind that by more than the slack (the page was busy, a frame came late), it
+ * plays just fast enough to be done by then, never more than three times over.
+ */
+function speedFor(): number {
+  if (!latest) return 1
+  const need = queuedMs()
+  const left = Math.max(0, latest.busyUntil - (Date.now() + clockOffset))
+  if (need - left <= SLACK) return 1
+  return Math.min(MOST, need / (left + SLACK))
+}
 
 const newest = (lines: readonly Line[]) => lines.reduce((top, l) => Math.max(top, l.n), 0)
 
@@ -105,11 +135,10 @@ async function pump() {
       if (latest) abandon(latest)
       break
     }
+    const hurry = speedFor()
     const line = queue.shift()
     if (!line) break
-    const turn = shownStore.get().turn
-    const botTurn = latest?.players.some((p) => p.id === turn && p.bot) ?? false
-    await play(line.e, speedFor(queue.length + 1) * paceOf(line.e, botTurn))
+    await play(line.e, hurry * paceOf(line.e, isBot(shownStore.get().turn)))
   }
   pumping = false
   busyStore.set(false)
@@ -135,6 +164,10 @@ function onHidden() {
 }
 
 export const director = {
+  /** The host's clock against this phone's, for `busyUntil`. */
+  clock(offset: number): void {
+    clockOffset = offset
+  },
   /** A view from the host. The same one twice is nothing. */
   feed(view: MonopolyView, who: string): void {
     latest = view

@@ -58,8 +58,8 @@ export function eventMs(e: MonoEvent): number {
   return THEATRE[e.k]
 }
 
-/** Moments worth their full length whoever's turn it is: read, or laughed at. */
-const NEVER_HURRIED: ReadonlySet<MonoEvent['k']> = new Set<MonoEvent['k']>(['card', 'monopoly', 'bankrupt', 'auctionWon', 'tradeDone', 'timeUp', 'over', 'rentDue', 'rentAsked', 'rentMissed', 'jailed'])
+/** Moments worth their full length whoever's turn it is: read, or laughed at. The dice are always thrown at their own speed. */
+const NEVER_HURRIED: ReadonlySet<MonoEvent['k']> = new Set<MonoEvent['k']>(['roll', 'jailTry', 'card', 'monopoly', 'bankrupt', 'auctionWon', 'tradeDone', 'timeUp', 'over', 'rentDue', 'rentAsked', 'rentMissed', 'jailed'])
 
 /** How much faster the table runs through a computer's turn: seven of them shouldn't keep a player waiting a minute. */
 export const BOT_TURN_SPEED = 1.5

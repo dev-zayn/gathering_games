@@ -82,6 +82,9 @@ function set(patch: Partial<Snapshot>) {
 /** Where the game stands, in a view that says. */
 const phaseOf = (room: RoomView) => (room.view as { phase?: unknown } | null | undefined)?.phase
 
+/** Each alert's own number, never used twice: the alert waits for the screen once per number (`TurnAlert`). */
+let alerts = 0
+
 /** A view arrived (from the host's page, or this page's own table). */
 function show(room: RoomView, clockOffset: number) {
   window.clearInterval(syncTimer)
@@ -96,11 +99,13 @@ function show(room: RoomView, clockOffset: number) {
     haptic('short')
   }
   const turn = room.yourTurn
+  const next: Partial<Snapshot> = { room, clockOffset, phase: snapshot.phase === 'ended' ? 'ended' : 'live' }
   // The bell and the buzz wait for the screen (`TurnAlert`): the theatre may still be throwing the dice that led here.
-  if (turn && turn !== snapshot.room?.yourTurn) set({ turn: { text: turn, id: (snapshot.turn?.id ?? 0) + 1 } })
+  // The words and their view arrive in one change: words seen beside the old view, already played, would ring at once.
+  if (turn && turn !== snapshot.room?.yourTurn) next.turn = { text: turn, id: ++alerts }
   // The move is made: the takeover goes with it (it covers the seats, and a catch).
-  if (!turn && snapshot.turn) set({ turn: null })
-  set({ room, clockOffset, phase: snapshot.phase === 'ended' ? 'ended' : 'live' })
+  if (!turn && snapshot.turn) next.turn = null
+  set(next)
 }
 
 function post(data: Wire, to?: string) {

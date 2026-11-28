@@ -33,7 +33,7 @@ export function MonopolyRoom({ room, isHost, clockOffset }: Props) {
   const now = useHostNow(clockOffset)
   const me = room.you
   const { solo } = useRealtime()
-  useDirector(view, me)
+  useDirector(view, me, clockOffset)
   // A round in a room celebrates when the host ends it; a game on this phone alone does here.
   const winner = solo && view?.phase === 'over' ? view.winner : null
   useEffect(() => {

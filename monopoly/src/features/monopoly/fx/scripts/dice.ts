@@ -9,6 +9,7 @@ import { CONTACTS } from '../lib/dice-path'
 import { screenSize, type Point } from '../lib/places'
 import { landing } from '../lib/dice-landing'
 import { Dice3D } from '../moments/Dice3D'
+import { DiceTotal } from '../moments/DiceTotal'
 import { JailDice } from '../moments/JailDice'
 import { OrderTag } from '../moments/OrderTag'
 import { Poster } from '../moments/Poster'
@@ -21,7 +22,10 @@ type OrderRoll = Extract<MonoEvent, { k: 'orderRoll' }>
 type JailTry = Extract<MonoEvent, { k: 'jailTry' }>
 
 const THROW = 1080
-const LINGER = 720
+/** The dice lie there this long after they stop, their sum under them, while the token sets off. */
+const LINGER = 1100
+/** The sum's plate, this far under where the dice land. */
+const TOTAL_BELOW = 78
 
 /** The throw's knocks on the table, each softer. */
 function knocks(run: Run, ms: number) {
@@ -37,7 +41,7 @@ function knocks(run: Run, ms: number) {
   })
 }
 
-function throwDice(run: Run, dice: Dice, cracked: boolean): Point {
+function throwDice(run: Run, dice: Dice, cracked: boolean, total?: { doubles: boolean }): Point {
   const { w, h } = screenSize()
   const held = diceFist.take()
   const under = { x: w / 2 + 40, y: h + 70 }
@@ -45,17 +49,21 @@ function throwDice(run: Run, dice: Dice, cracked: boolean): Point {
   const at = { x: w / 2, y: h * 0.52 }
   diceRattle()
   run.show('world', Dice3D, { dice, from: start, to: landing(at, 46), ms: run.t(THROW), lingerMs: run.t(LINGER), cracked }, THROW + LINGER)
+  if (total) {
+    const props = { dice, x: at.x, y: at.y + TOTAL_BELOW, ms: run.t(THROW + LINGER), showAt: run.t(CONTACTS[2] * THROW), doubles: total.doubles }
+    run.show('world', DiceTotal, props, THROW + LINGER)
+  }
   knocks(run, THROW)
   return at
 }
 
 export async function rollScript(run: Run, e: Roll): Promise<void> {
   const third = e.doubles && e.streak >= 3
-  const at = throwDice(run, e.dice, third)
+  const at = throwDice(run, e.dice, third, { doubles: e.doubles })
   await run.wait(CONTACTS[2] * THROW)
   if (e.doubles) {
-    const { h } = screenSize()
-    const wordAt = { x: at.x, y: h * 0.68 }
+    // Over the dice: the sum's plate is under them.
+    const wordAt = { x: at.x, y: at.y - 104 }
     run.show('big', Ring, { x: at.x, y: at.y, size: 120, color: third ? 'var(--color-crimson-lit)' : 'var(--color-gold-lit)', ms: run.t(460), to: 2.4 }, 480)
     if (third) {
       run.show('big', Poster, { ...wordAt, ms: run.t(1050), plate: 'crimson', size: 'text-48', children: WORDS.thirdDouble }, 1060)
@@ -88,8 +96,10 @@ export async function jailTryScript(run: Run, e: JailTry): Promise<void> {
   const linger = 700
   diceRattle()
   run.show('big', JailDice, { dice: e.dice, ms: run.t(ms), lingerMs: run.t(linger) }, ms + linger)
-  knocks(run, ms)
   const { w, h } = screenSize()
+  // Under the cell's window (JailDice: h-40 round the middle).
+  run.show('big', DiceTotal, { dice: e.dice, x: w / 2, y: h * 0.5 + 110, ms: run.t(ms + linger), showAt: run.t(CONTACTS[2] * ms), doubles: e.ok }, ms + linger)
+  knocks(run, ms)
   await run.wait(ms)
   run.land()
   if (e.ok) {

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { randomFace } from '../lib/chance'
 import { fxBox, screenSize } from '../lib/places'
 import { diceFist, useFist } from '../dice-store'
 import { Act } from './Act'
@@ -21,10 +22,23 @@ const RATTLE_B: Keyframe[] = [
   { transform: 'translate(3px, -4px) rotateX(-320deg) rotateY(380deg) rotateZ(-330deg)' },
 ]
 
-/** Above the roll key while it is held: two dice shaking in an unseen fist. Let go, they hang, then drop if no roll comes. */
+/**
+ * Above the roll key while it is held: two dice shaking in an unseen fist, their faces turning
+ * over at random (never a fixed pair that reads like a result). Let go, they hang, then drop if no roll comes.
+ */
 export function DiceShaker() {
   const fist = useFist()
   const root = useRef<HTMLDivElement>(null)
+  const [faces, setFaces] = useState<readonly [number, number]>(() => [randomFace(), randomFace()])
+  useEffect(() => {
+    if (fist !== 'shaking') return
+    const t = window.setInterval(() => {
+      setFaces([randomFace(), randomFace()])
+    }, 150)
+    return () => {
+      window.clearInterval(t)
+    }
+  }, [fist])
   const key = fxBox('roll')
   const { w, h } = screenSize()
   const x = key?.x ?? w / 2
@@ -49,7 +63,7 @@ export function DiceShaker() {
       {[RATTLE_A, RATTLE_B].map((frames, i) => (
         <div key={`d${String(i)}`} className="absolute" style={{ width: SIZE, height: SIZE, left: i === 0 ? -SIZE - 2 : 2, top: -SIZE / 2, perspective: '500px' }}>
           <Act kf={moving ? frames : [frames[0] ?? {}, frames[0] ?? {}]} ms={moving ? 300 : 1} loop={moving} className="preserve-3d size-full">
-            <DieCube value={i === 0 ? 5 : 3} size={SIZE} yaw={0} />
+            <DieCube value={faces[i] ?? 1} size={SIZE} yaw={0} />
           </Act>
         </div>
       ))}

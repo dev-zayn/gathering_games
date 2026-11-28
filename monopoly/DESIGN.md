@@ -75,9 +75,10 @@ queues fresh lines, plays each one's script, and moves `shownStore` event by eve
 from the view, so a token never lands before its dice are thrown. Enter and exit
 animations on those layers are reactive: a level going from 2 to 3 mounts a house
 that drops in. Decisions (`view.can`, the keys) come from the view but only show
-when the director is idle (`useBusy()` false). Lines already said when a page
-opens are not replayed: it snaps to the truth. A long queue speeds up (×2, ×4) and
-a hidden page skips the theatre. `shared/timing.ts` is the time each event takes
+when the director is idle (`useBusy(view)` false). Lines already said when a page
+opens are not replayed: it snaps to the truth. The director plays at the table's
+pace and hurries only when this page is behind the host's `busyUntil` by more than
+1.5 s (just enough to be done by then, at most ×3); a hidden page skips the theatre. `shared/timing.ts` is the time each event takes
 and the engine waits for it (`busyUntil`).
 
 ## Rules of the code

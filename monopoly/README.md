@@ -61,8 +61,9 @@ its own view through the relay, offers only to the two involved. Every change of
 table is an event in `view.log`; **the screen plays them one by one** (dice, hops, coins,
 stamps) and moves what it shows only as each lands, so a token never lands before its
 dice are thrown. The engine adds up each event's time (`shared/timing.ts`) and waits, so
-no clock runs out while phones are still watching. A long queue speeds up, a hidden page
-skips the show. A host's reload resumes from localStorage; a host who leaves ends a
+no clock runs out while phones are still watching. A page that falls behind that clock
+plays faster until it has caught up (never more than three times), a hidden page skips
+the show. The dice are never hurried, and the sum shows under them once they stop. A host's reload resumes from localStorage; a host who leaves ends a
 round under way (the kit's rule). A game against the computer is saved as it goes
 («كمّل لعبتك»).
 
