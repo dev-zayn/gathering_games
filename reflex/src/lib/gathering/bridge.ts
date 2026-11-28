@@ -94,6 +94,44 @@ export interface TournamentApi {
   join: (opts?: { code?: string }) => Promise<{ id: string; code: string }>
 }
 
+/** A score sent to a board: the player's best after it, and whether this one became it. */
+export interface ScoreSent {
+  board: string
+  score: number
+  best: number
+  newBest: boolean
+  plays: number
+}
+
+/** One line of a board: the player or one of their friends, ranked by their best. */
+export interface BoardEntry {
+  id: string
+  nickname: string
+  avatarUrl?: string | null
+  rank: number
+  best: number
+  plays: number
+  you: boolean
+}
+
+export interface ScoreBoard {
+  board: string
+  order: 'high' | 'low'
+  entries: BoardEntry[]
+}
+
+/**
+ * گعدة's boards for a game played alone (gathering/docs/SCORES.md, "The
+ * bridge"): each keeps every player's best, a board the manifest's
+ * `scores.boards` names. Both reject with a bare code (`invalid_fields`,
+ * `not_found`, `too_many_requests`, `failed`).
+ */
+export interface ScoresApi {
+  submit: (opts: { board: string; score: number }) => Promise<ScoreSent>
+  /** The player and their friends who have a score on it, ranked. */
+  board: (board: string) => Promise<ScoreBoard>
+}
+
 /** The app's own sounds (GAME_BRIDGE.md `playSound`): silent while the player has muted the app. */
 export type SoundId = 'tap' | 'tick' | 'join' | 'leave' | 'win' | 'lose' | 'countdown'
 
@@ -101,6 +139,8 @@ export interface Gathering {
   room: RoomApi
   /** Absent in an app from before tournaments. */
   tournament?: TournamentApi
+  /** Absent in an app from before scores. */
+  scores?: ScoresApi
   player: { me: () => Promise<Player | null> }
   haptic: (type?: 'light' | 'medium' | 'heavy' | 'selection' | 'vibrate') => void
   playSound: (id: SoundId) => void
@@ -168,3 +208,16 @@ export function codeOf(e: unknown): string {
 
 /** The bridge if it has arrived, for fire-and-forget calls. */
 export const bridgeNow = (): Gathering | null => (window.gathering?.__installed ? window.gathering : null)
+
+/**
+ * گعدة's boards once the bridge is in, or undefined: a plain browser has no
+ * bridge, and an app from before scores no `scores`. Never rejects.
+ */
+export async function scoresApi(): Promise<ScoresApi | undefined> {
+  try {
+    const s: Partial<ScoresApi> | undefined = (await bridge())?.scores
+    return typeof s?.submit === 'function' && typeof s.board === 'function' ? (s as ScoresApi) : undefined
+  } catch {
+    return undefined
+  }
+}

@@ -1,6 +1,5 @@
 import type { ReflexTap, ReflexView } from '@shared/protocol'
-import { PixelTag } from '@/components/game/PixelTag'
-import { cn } from '@/lib/utils'
+import { SignalPad } from './SignalPad'
 
 interface Props {
   view: ReflexView
@@ -30,40 +29,20 @@ function look(view: ReflexView, lit: boolean, yours: ReflexTap | null, record: b
   return { line: 'استنى…', tag: 'WAIT', sub: 'لا تدوس قبل ما يضوي', lit: '' }
 }
 
-/**
- * This phone's pad: the whole of it is the key. It fires on pointer-DOWN
- * and hands over the event's own timestamp: waiting for the release, or for
- * the handler, would add lag that is not the player's.
- */
+/** This phone's pad in the room's draw: the whole of it is the key (`SignalPad`). */
 export function DrawPad({ view, lit, yours, record, onTap }: Props) {
   const l = look(view, lit, yours, record)
-  const go = l.lit.includes('bg-coin')
   return (
-    <button
-      data-own-feedback
-      type="button"
-      aria-label={`${l.line} ${l.sub}`}
+    <SignalPad
+      head={`DRAW ${String(view.draw)}`}
+      line={l.line}
+      tag={l.tag}
+      sub={l.sub}
+      tint={l.lit}
+      go={l.lit.includes('bg-coin')}
+      beat={`${String(view.draw)}-${l.line}`}
       disabled={!view.dealt}
-      onPointerDown={(e) => {
-        e.preventDefault()
-        onTap(e.timeStamp)
-      }}
-      className={cn(
-        'relative flex min-h-80 flex-1 touch-none flex-col items-center justify-center gap-3 overflow-hidden rounded-section bg-screen text-neon glow-box select-none disabled:cursor-default',
-        l.lit,
-      )}
-    >
-      <span aria-hidden className="pointer-events-none absolute inset-0 scanlines" />
-      <PixelTag className={cn('relative', go ? 'text-screen' : 'text-coin')}>{`DRAW ${String(view.draw)}`}</PixelTag>
-      <span
-        key={`${String(view.draw)}-${l.line}`}
-        // The signal shows at once: a pop-in would hold it back from the eye.
-        className={cn('relative font-display text-56 font-extrabold', go ? 'text-screen' : 'animate-pixel-pop text-ink glow-text')}
-      >
-        {l.line}
-      </span>
-      <PixelTag className={cn('relative text-12', go ? 'text-screen' : 'text-neon')}>{l.tag}</PixelTag>
-      {l.sub && <span className="relative font-display text-15 font-bold text-ink-soft">{l.sub}</span>}
-    </button>
+      onTap={onTap}
+    />
   )
 }

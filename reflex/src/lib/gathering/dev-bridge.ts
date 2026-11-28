@@ -4,9 +4,12 @@
 // host. The tabs talk over a BroadcastChannel with the relay's rules: a
 // message to the room comes back to its sender, one with `to` reaches that
 // tab alone. Never used inside the app (bridge.ts asks for it only when the
-// app's channel is missing).
+// app's channel is missing). With `&door` too, the tab is outside a room:
+// the front door, as in the app, with the boards of dev-scores.ts behind
+// the game played alone.
 
 import type { Gathering, Member, Result, RoomEvents } from './bridge'
+import { devScores } from './dev-scores'
 
 interface Presence {
   id: string
@@ -35,10 +38,13 @@ function sessionValue(key: string, make: () => string): string {
 }
 
 export function devBridge(): Gathering {
-  const channel = new BroadcastChannel(`arcade-dev:${location.pathname}`)
   const id = sessionValue('arcade.dev.id', () => `dev_${Math.random().toString(36).slice(2, 8)}`)
   const joinedAt = Number(sessionValue('arcade.dev.joined', () => String(Date.now())))
-  const name = new URLSearchParams(location.search).get('name') || `لاعب ${id.slice(-3)}`
+  const params = new URLSearchParams(location.search)
+  const name = params.get('name') || `لاعب ${id.slice(-3)}`
+  const outside = params.has('door')
+  // A tab at the front door is in no room: it never meets the table's tabs.
+  const channel = new BroadcastChannel(`arcade-dev:${location.pathname}${outside ? ':door' : ''}`)
   const peers = new Map<string, Presence>()
   const handlers = new Map<string, Set<(detail: never) => void>>()
   let lastMembers = ''
@@ -103,6 +109,10 @@ export function devBridge(): Gathering {
       current: () =>
         new Promise((resolve) => {
           window.setTimeout(() => {
+            if (outside) {
+              resolve(null)
+              return
+            }
             const seat = members().findIndex((m) => m.id === id)
             resolve({
               id: 'room_dev',
@@ -114,9 +124,10 @@ export function devBridge(): Gathering {
           }, 400)
         }),
       members: () => Promise.resolve(members()),
-      // The tabs are always at one table: there is no other room to make or join.
-      create: () => Promise.reject(new Error('in_room')),
-      join: () => Promise.reject(new Error('in_room')),
+      // The tabs are always at one table: there is no other room to make or
+      // join (and a tab at the front door has no room to go to).
+      create: () => Promise.reject(new Error(outside ? 'not_supported' : 'in_room')),
+      join: () => Promise.reject(new Error(outside ? 'not_supported' : 'in_room')),
       send(data, opts) {
         const packet: Packet = { t: 'msg', from: id, data, to: opts?.to }
         channel.postMessage(packet)
@@ -134,6 +145,7 @@ export function devBridge(): Gathering {
         handlers.set(event, set)
       },
     },
+    scores: devScores({ id, nickname: name }),
     player: { me: () => Promise.resolve({ id, nickname: name }) },
     haptic: () => undefined,
     playSound: () => undefined,

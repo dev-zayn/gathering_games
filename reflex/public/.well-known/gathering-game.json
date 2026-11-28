@@ -26,5 +26,15 @@
     "rejoin": true,
     "spectators": false,
     "chat": false
+  },
+  "scores": {
+    "boards": [
+      {
+        "id": "reaction",
+        "order": "low",
+        "min": 100,
+        "max": 3000
+      }
+    ]
   }
 }

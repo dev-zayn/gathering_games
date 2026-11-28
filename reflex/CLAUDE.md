@@ -3,10 +3,11 @@
 أسرع إصبع · QUICK DRAW (`arcade.reflex`): one party game, its own mini app
 in گعدة, 2–12 players, each on their own phone: every pad lights at one
 moment and the first finger down takes the point. Without a room, the front
-door also opens the original split-screen duel for two on **one phone**.
-The room is گعدة's and the host's phone runs the game. React 19 + Vite 8 +
-Tailwind v4 + shadcn (radix-nova, RTL). Arabic, RTL, mobile-only,
-retro-arcade look. See README.md.
+door also opens «وحدك», a reaction test for one player (five lights, the
+average, the friends' board), and the original split-screen duel for two on
+**one phone**. The room is گعدة's and the host's phone runs the game.
+React 19 + Vite 8 + Tailwind v4 + shadcn (radix-nova, RTL). Arabic, RTL,
+mobile-only, retro-arcade look. See README.md.
 
 It is a project of its own: nothing here imports from another game, the
 platform (`../../gathering`) or the app (`../../gathering_app`). The kit it
@@ -19,8 +20,8 @@ each game that has it.
 
 `bun run build` (`tsc -b`, then `vite build` into `dist/`), `bun run lint`
 and `bun run test` (the draws and a whole match against the engine, the
-host's table over a fake relay) must all be clean. Never `npm` — the
-lockfile is `bun.lock`.
+host's table over a fake relay, the run alone and its board) must all be
+clean. Never `npm` — the lockfile is `bun.lock`.
 
 ## Serving
 
@@ -41,15 +42,21 @@ fastest, first to the target; `scores` = points; registered in
 `engine/games/index.ts`) → `test/` → `src/features/reflex/`: the room game
 (`ReflexRules`, `TargetPicker` + `reflex-store.ts`, `ReflexLobby`,
 `ReflexRoom`, `DrawPad`, `DrawTable`, `ReflexStandings`, `ReflexOver`;
-`hooks/use-signal.ts` lights the pad at `goAt` and notes the frame it was
-painted in, `hooks/use-draw-tap.ts` times and sends the tap) and the
-one-phone duel (`Reflex`, `ReflexPad`, `hooks/use-reflex.ts`, opened by
-`duel-store.ts` from `GameDoor`; `App` picks between it and `RoomScreen`) →
-`features/room/components/GameDoor|GameLobby|GamePlay` (where the room's
-screens hand over to the game) → `lib/hi-scores.ts` (the «HI» readout, kept
-in localStorage; the keys in `constants/storage.ts`) → the cabinet in
-`features/arcade/data/games.ts` (no poster: the bolt sprite stands in) → the
-manifest in `public/.well-known/` (`pace: realtime`).
+`SignalPad` is the pad itself, which `DrawPad` and `SoloPad` tell what to
+say; `hooks/use-signal.ts` lights the pad at `goAt` and notes the frame it
+was painted in, `hooks/use-draw-tap.ts` times and sends the tap), the run
+alone (`Solo`, `SoloPad`, `SoloLights`, `SoloOver`, `FriendsBoard`;
+`hooks/use-solo-run.ts` over `lib/solo-run.ts`, the run's pure steps, and
+`lib/scores.ts`, which keeps its score) and the one-phone duel (`Reflex`,
+`ReflexPad`, `hooks/use-reflex.ts`). `door-store.ts` holds what `GameDoor`
+opened (`'solo' | 'duel'`, not kept), and `App` picks between those and
+`RoomScreen` → `features/room/components/GameDoor|GameLobby|GamePlay`
+(where the room's screens hand over to the game) → `lib/hi-scores.ts` (the
+«HI» readout, kept in localStorage under `constants/storage.ts`'s key:
+`reflex` the fastest tap of the duel and the room, `reflex.solo` the best
+average alone) → the cabinet in `features/arcade/data/games.ts` (no poster:
+the bolt sprite stands in) → the manifest in `public/.well-known/` (`pace:
+realtime`, and `scores.boards`: `reaction`).
 
 ## Components
 
@@ -119,10 +126,33 @@ physics → framer `m.*` (never `motion.*`) under `<LazyMotion>`.
   words (`features/room/data/room-words.ts`); a tournament
   (`TournamentDoor`: `tournament.create()` with no format — it seats two, so
   the app's sheet asks knockout or league — and `tournament.join()`); and
-  under them `GameDoor`: the rules and «مبارزة على موبايل واحد», the duel,
-  which never touches the network.
+  under them `GameDoor`: «وحدك» (the run alone) and «مبارزة على موبايل
+  واحد» (the duel, which never touches the network), then the rules. Both
+  work in a plain browser too.
+- **The run alone** («وحدك»): five lights, each a random 1.5–4.5 s
+  (`WAIT_MIN_MS`/`WAIT_MAX_MS`) after the start or after the last light's
+  time has shown (0.9 s), timed like the room's draw (`useSignal`, the lit
+  frame to the `pointerdown`'s `timeStamp`). A finger down before the light,
+  or under `MIN_MS` after it, is a false start: said on the pad, not counted,
+  and that light comes again. The score is the average of the five in whole
+  milliseconds, beside the fastest and the «HI» comparison (lower is better;
+  the first run is a record but not celebrated).
+- **The scores board** (`../../gathering/docs/SCORES.md`): at the fifth
+  light `lib/scores.ts` `keepScore` writes the local best
+  (`submitHiScore('reflex.solo', …, 'lower')`) and then, only when the app
+  has `gathering.scores` (`scoresApi()` in `bridge.ts`: undefined in a plain
+  browser or an app from before scores, never a throw), sends the average to
+  board `reaction` — only within the manifest's bounds, 100–3000
+  (`REACTION`; a test holds the two in step, and a score outside is kept on
+  the phone only) — and reads `scores.board('reaction')`. Every refusal is
+  silent and the screen never waits: `FriendsBoard` (rank, name, best, «أنت»)
+  shows when the board arrives, the top five and the player's own line; a
+  board with nobody but the player shows nothing.
 - In a match room `MatchBanner` sits over the round (`room.current().tournament`),
   read again 1.5 s after `ended`.
 - In a plain browser, `?dev&name=…` in several tabs plays one room across
-  them (`lib/gathering/dev-bridge.ts`): `bun run dev`. Without `?dev`, the
-  front door (and the duel).
+  them (`lib/gathering/dev-bridge.ts`): `bun run dev`. `?dev&door` is a tab
+  outside the room (its own channel): the front door as in the app, with the
+  stand-in boards of `lib/gathering/dev-scores.ts` (bests in memory, three
+  made-up friends, answered after 0.6 s) behind «وحدك». Without `?dev`, the
+  front door (the run alone with its «HI» only, and the duel).

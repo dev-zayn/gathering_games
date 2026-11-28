@@ -7,8 +7,40 @@ takes the point. A tap before the light is a false start. First to the
 target (3, 5 or 7, the host's pick) wins. One of the arcade games, each a
 project of its own in `gathering_games/`.
 
-Without a room, the front door still offers the original duel: two players
-on **one phone**, the screen split in two.
+Without a room (in گعدة outside one, or in a plain browser), the front door
+also offers «وحدك», a reaction test for one player, and the original duel:
+two players on **one phone**, the screen split in two.
+
+## Alone: «وحدك»
+
+Five lights on one pad. The pad says «جاهز؟ دوس على الشاشة وابدي»; a tap
+starts the run. Each light comes a random 1.5–4.5 s later («استنى…», then
+«دوس!» on the coin-yellow flood), timed the way the room times a draw: from
+the frame the lit pad was painted to the finger's `pointerdown`. Its time
+stays on the pad for 0.9 s («تجهّز للجاية») and fills its slot in the strip
+of five under the pad; then the next light arms.
+
+A finger down before the light (or under 100 ms after it) is a false start:
+«استعجلت! دست قبل الإشارة، ما تنحسب ونعيدها». It counts nothing and that
+light comes again; the strip counts the fouls.
+
+After the fifth: the **average of the five** in whole milliseconds (the
+score), «أسرع وحدة» (the fastest of the five), and the «HI» comparison with
+this phone's best average («كسرت رقمك! كان …ms», «أحسن معدّل إلك …ms، بعدك
+ما كسرته», or «هذا أول رقم إلك، حاول تكسره»). «مرة ثانية» starts the next run
+at once; «رجوع» goes back to the front door.
+
+### The friends' board
+
+The game declares one board in its manifest (`scores.boards`: `reaction`,
+`order: low`, `min: 100`, `max: 3000`; gathering/docs/SCORES.md). At the end
+of a run the average is always kept on the phone (the «HI»); then, only when
+the app has `gathering.scores`, it is sent to `reaction` (an average outside
+100–3000 is not) and `scores.board('reaction')` is read. The board shows
+when it arrives, «ترتيبك بين ربعك»: rank, name and best for the top five, and
+the player's own line («أنت»). No app, an app from before scores, a refusal,
+or a board with nobody but the player: nothing more on the screen, and it
+never waits for any of it.
 
 ## Fair over Wi-Fi
 
@@ -41,7 +73,8 @@ host's phone                         گعدة relay                 other phones
 
 - Opened from the store, outside a room: «العب ويا ربعك» (`room.create()`),
   «انضم لغرفة» (`room.join()`), a tournament (it seats two, so knockout or
-  league: `tournament.create()` with no format), or the duel on one phone.
+  league: `tournament.create()` with no format), «وحدك» alone, or the duel
+  on one phone.
 - In the room's lobby the host picks the target and starts. Each draw: the
   pad says «استنى…», lights «دوس!», then the draw's table (every time, foul
   and miss) stays up 3 s before the next draw arms.
@@ -56,10 +89,10 @@ host's phone                         گعدة relay                 other phones
 | Command | What it does |
 | --- | --- |
 | `bun install` | the dependencies (never `npm`) |
-| `bun run dev` | Vite; open `http://localhost:5173/?dev&name=P1` in several tabs to play one room across them (without `?dev`: the front door and the duel) |
+| `bun run dev` | Vite; open `http://localhost:5173/?dev&name=P1` in several tabs to play one room across them; `?dev&door` for the front door with a stand-in friends' board behind «وحدك» (without `?dev`: the front door, «وحدك» and the duel) |
 | `bun run build` | `tsc -b`, then the page into `dist/` (the manifest included) |
 | `bun run lint` | ESLint (strict, type-checked) |
-| `bun run test` | the draws and a whole match against the engine, the host's table over a fake relay |
+| `bun run test` | the draws and a whole match against the engine, the host's table over a fake relay, the run alone and its board |
 | `bun run fonts` | re-download the self-hosted fonts into `src/fonts/` |
 
 ## Project structure
@@ -70,15 +103,18 @@ engine/                 the rules, run on the host's phone
 └── games/reflex.ts     draws, false starts, points
 shared/                 the view, the options
 src/
-├── lib/gathering/      bridge, table (the host's room), mailer, wire, host-clock, dev-bridge
+├── lib/gathering/      bridge, table (the host's room), mailer, wire, host-clock, dev-bridge, dev-scores
 ├── lib/realtime/       the store the screens read (useRealtime / realtime.*)
 ├── lib/hi-scores.ts    the «HI» readout (this phone's best)
+├── lib/solo-run.ts     the run alone: lights, false starts, the average
+├── lib/scores.ts       a run's score kept: the «HI», then گعدة's board
 ├── features/room/      the round's screen: front door, lobby, play, round over
-├── features/reflex/    the room game (ReflexRoom, DrawPad, use-signal, use-draw-tap…)
+├── features/reflex/    the room game (ReflexRoom, DrawPad, SignalPad, use-signal, use-draw-tap…),
+│                       the run alone (Solo, SoloPad, SoloLights, SoloOver, FriendsBoard, use-solo-run)
 │                       and the one-phone duel (Reflex, ReflexPad, use-reflex)
 └── features/arcade/    the loading screen, the cabinet
 public/.well-known/     the manifest, copied into dist/
-test/                   reflex.test.ts, table.test.ts
+test/                   reflex.test.ts, table.test.ts, solo.test.ts
 ```
 
 ## The look

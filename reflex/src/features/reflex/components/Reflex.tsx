@@ -4,7 +4,7 @@ import { PixelTag } from '@/components/game/PixelTag'
 import { Button } from '@/components/ui/button'
 import { useHostBar } from '@/hooks/use-host-bar'
 import { useHiScores } from '@/lib/hi-scores'
-import { duel } from '../duel-store'
+import { door } from '../door-store'
 import { TARGET, useReflex } from '../hooks/use-reflex'
 import { ReflexPad } from './ReflexPad'
 
@@ -44,7 +44,7 @@ export function Reflex() {
               size="sm"
               variant="ghost"
               onClick={() => {
-                duel.set(false)
+                door.close()
               }}
             >
               <ArrowRight />

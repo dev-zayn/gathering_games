@@ -1,8 +1,12 @@
 import { RoomScreen } from '@/features/room/components/RoomScreen'
-import { useDuelOpen } from '../duel-store'
+import { useDoorGame } from '../door-store'
 import { Reflex } from './Reflex'
+import { Solo } from './Solo'
 
-/** The room's game, or the one-phone duel when the front door opened it. */
+/** The room's game, or what the front door opened: the one-phone duel, or the run alone. */
 export function App() {
-  return useDuelOpen() ? <Reflex /> : <RoomScreen game="reflex" />
+  const game = useDoorGame()
+  if (game === 'duel') return <Reflex />
+  if (game === 'solo') return <Solo />
+  return <RoomScreen game="reflex" />
 }
