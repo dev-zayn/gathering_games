@@ -8,7 +8,8 @@ one hand or hands to 200/500). Built on the arcade kit (from لگطها!'s copy)
 the room is گعدة's and the host's phone runs the game. Or alone on one phone
 against one to five computer players («ضد الكمبيوتر»), no room at all.
 React 19 + Vite 8 + Tailwind v4 + shadcn (radix-nova, RTL). Arabic, RTL,
-mobile-only, retro-arcade look. See README.md.
+mobile-only, game night at the card table (the arcade look until 2026-11-28).
+See README.md, and **`DESIGN.md` for the look, the screens and the rules of the code**.
 
 It is a project of its own: nothing here imports from another game, the
 platform (`../../gathering`) or the app (`../../gathering_app`). The kit it
@@ -51,17 +52,23 @@ hand's end and scoring), `moves.ts` (play, draw, pass, the first colour,
 event worded for one phone: «لعبت» or «علي لعب»), `index.ts` (the engine:
 options, settle, wake, the view, `scores`), `bot.ts` (the computer player:
 `botStep(view, rand)`, pure over its own seat's view) → `test/` →
-`src/features/giant-uno/`: `UnoRules` (front door, guests' lobby),
-`OptionsPicker` + `uno-store.ts` (the host's setup), `UnoRoom` (the hand),
-`SeatGrid`, `TableCenter`, `EventLog`, `HandGrid`, `MoveBar`, `ColorPicker`,
-`ChallengePanel`, `ShownHand`, `HandOver` + `ResultRows`, `UnoCardFace` +
-`CardBack`; against the computer `SoloDoor` + `SoloSetup` (with the setup's
-pickers `TileChoice` and `HousePicker`, `data/setup-choices.ts`,
-`solo-store.ts`), `SoloScore` + `FriendsBoard` → `lib/solo/` (`solo-table.ts`
-the engine on this phone, `board.ts` the score, `solo-score.ts` the bests
-and the board) → `features/room/components/GameDoor|GameLobby|GamePlay`
-(where the room's screens hand over to the game) → the cabinet in
-`features/arcade/data/games.ts` (no poster: the cards sprite stands in) →
+`src/features/giant-uno/`: `cards/` (`CardFace`, `CardMiddle`, `CardCorner`,
+`marks`, `CardBack`: the SVG cards), `table/` (`TableScreen` the round,
+`TableBar`, `SeatRow` + `SeatPod`, `TableMiddle` with `DrawDeck`,
+`DiscardPile` + `TopCard`, `DirectionRing`, `PileStamp`; `EventLine`, `Dock`,
+`HandFan` + `HandCard`, `TablePanel` with `ColorWheel`, `ChallengePanel`,
+`ShownHand`), `fx/` (`anchors`, `flights` + `FlightLayer`, `usePlayOrigin`,
+`useDrawFlights`), `end/` (`HandOver`, `ResultRows`, `SoloScore`,
+`FriendsBoard`), `lobby/` (`UnoLobby`, `OptionsPicker` + `uno-store.ts`,
+`TileChoice`, `HousePicker`, `data/setup-choices.ts`, `UnoRules`),
+`solo-store.ts` → `lib/solo/` (`solo-table.ts` the engine on this phone,
+`board.ts` the score, `solo-score.ts` the bests and the board) →
+`src/features/intro/` (`TitleScreen`, `IntroGate`, `intro-store`) →
+`src/features/door/` (the front door's parts: `DoorBar`, `Logo`, `Showcase` +
+`showcase-script.ts`, `CardFan`, `MenuKey`, `ModeTile`, `Emoji`, `GameSheet`
+and the sheets `FriendsSheet`, `SoloSheet`, `TournamentSheet`, `RulesSheet`,
+`door-motion`) → `features/room/components/FrontDoor|GameLobby|GamePlay`
+(where the room's screens hand over to the game) →
 the manifest in `public/.well-known/` (`pace: turn`; `scores.boards`: the
 `points` board, `high`, 0–1220).
 
@@ -75,21 +82,21 @@ the manifest in `public/.well-known/` (`pace: turn`; `scores.boards`: the
   `onClick`. A new look used twice = a new `cva` variant in `components/ui`.
 - Radix groups need the `DirectionProvider` in `main.tsx` — without it they
   render `dir="ltr"` and reverse inside the Arabic page.
-- Icons: lucide only (`PixelSprite` is product illustration, not UI icons).
+- Icons: lucide only (the cards are product illustration, not UI icons).
   Icon-only buttons get an Arabic `aria-label`; tap targets ≥ 44px. A card
   is `role="img"` with its Arabic name («أحمر 7»); in the hand it is a key
   («العب أحمر 7») only while it fits.
 - Copy: Arabic inline, light Iraqi dialect (شنو، منو، انطي، هسه). Western
   digits. A signed number inside an Arabic line goes through `signed()`
-  (an LTR isolate), or it shows as «2+». `PixelTag` / `font-pixel` is for
-  Latin only (DRAW, HAND 2, YOU WIN!) — it has no Arabic glyphs.
+  (an LTR isolate), or it shows as «2+». Inside a card's SVG the text is
+  `direction="ltr"` (SVG text does not take `dir`).
 
 ## Styling
 
-- Tokens only (`src/index.css` `@theme`): `text-13`, `bg-screen`, `text-coin`,
-  `text-neon`, `text-plasma`, `bg-suit-red`…`bg-suit-blue`, `text-suit-ink`,
-  `border-hairline`, `rounded-card`, `shadow-pixel`, `glow-text`, `glow-box`,
-  `scanlines`, `pixel-grid`… No arbitrary values (`text-[13px]`, `bg-[#…]`);
+- Tokens only (`src/index.css` `@theme`; DESIGN.md lists them): `text-13`,
+  `bg-cream`, `text-chalk`, `bg-gold`, `bg-suit-red`…`bg-suit-wild`,
+  `fill-suit-*`, `border-ink`, `rounded-card`, `shadow-hard`, `shadow-card`,
+  `ink-outline`, `table-ground`… No arbitrary values (`text-[13px]`, `bg-[#…]`);
   bracket syntax only for selectors (`data-[state=on]:`). Spacing-scale
   multiples (`h-13.5`, `w-51`) and fractions (`aspect-2/3`) are fine.
 - Semantic colours only; no raw palette (`stone-500`) or hex in components.
@@ -100,10 +107,12 @@ the manifest in `public/.well-known/` (`pace: turn`; `scores.boards`: the
 ## Motion
 
 Transform/opacity only. Loops and entrances → CSS keyframes in `@theme`
-(`animate-blink`, `animate-sprite-hop`, `animate-pixel-pop` for a card
-landing on the pile or drawn into the hand, `animate-rise-in` for a panel,
-`animate-celebrate`…); 8-bit loops use `steps()` easing. Interaction physics
-→ framer `m.*` (never `motion.*`) under `<LazyMotion>`.
+(`animate-pop`, `animate-slap`, `animate-breathe` for the key waiting on you,
+`animate-bob` for the seat on its move, `animate-turn`/`turn-back` for the
+ring, `animate-stamp`, `animate-shout`, `animate-flare`…). A card's flight
+(hand → pile, deck → hand, seat → pile, deck → seat) is framer's `animate()`
+from one measured place to another (`fx/`, DESIGN.md); framer is `m.*`
+(never `motion.*`) under `<LazyMotion features={domMax}>`.
 
 ## State & realtime
 
@@ -138,13 +147,14 @@ landing on the pile or drawn into the hand, `animate-rise-in` for a panel,
   (`features/room/components/FrontDoor.tsx`): the signed-in player from
   `player.me()`, «العب ويا ربعك» → `room.create({visibility})`, «انضم
   لغرفة» → `room.join()`, refusals in words
-  (`features/room/data/room-words.ts`; `cancelled` says nothing). Under the
-  keys the game shows its rules (`GameDoor` → `UnoRules`).
+  (`features/room/data/room-words.ts`; `cancelled` says nothing). It is a
+  title screen on one screen (DESIGN.md "Screen") under `TitleScreen` until
+  tapped; every way in opens a sheet.
 - Tournaments (`../../gathering/docs/TOURNAMENTS.md`): in an app that has
   them, the front door also offers «سوّي بطولة» → `tournament.create()` with
   no format (the game seats two: knockout duels or a league) and «انضم
   لبطولة» → `tournament.join()`. In a match room `MatchBanner` sits over the
-  round; the store reads the match again 1.5 s after `ended`.
+  lobby and `MatchKey` («البطولة») at the table's top; the store reads the match again 1.5 s after `ended`.
 - In a plain browser, `?dev&name=…` in several tabs plays one room across
   them (`lib/gathering/dev-bridge.ts`): `bun run dev`. `?dev&door` opens the
   front door instead, as the app does outside a room, with a stand-in
@@ -152,8 +162,8 @@ landing on the pile or drawn into the hand, `animate-rise-in` for a panel,
 
 ## Against the computer
 
-- «ضد الكمبيوتر» (`SoloDoor`, on the front door in the app and in a plain
-  browser) → `SoloSetup` (1–5 computer players, one hand or to 200, the
+- «ضد الكمبيوتر» (a tile on the front door in the app, its big key in a plain
+  browser) → `SoloSheet` (1–5 computer players, one hand or to 200, the
   house rule; the count is always `winner`) → `soloPlay.start()` in
   `lib/realtime/connection.ts`: `snapshot.solo`, phase `live`, and a
   `SoloTable` (`lib/solo/solo-table.ts`) instead of a room's `Table`. It

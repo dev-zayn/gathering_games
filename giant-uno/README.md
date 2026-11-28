@@ -172,19 +172,19 @@ src/
 ├── lib/gathering/      bridge, table (the host's room), mailer, wire, dev-bridge (+ dev-scores)
 ├── lib/solo/           against the computer: solo-table (the engine on this phone), board (the score), solo-score (the bests, the board)
 ├── lib/realtime/       the store the screens read (useRealtime / realtime.*)
-├── features/room/      the round's screen: front door, setup, play, round over
-├── features/giant-uno/ the setup, the table, the cards, the hand, the panels; SoloDoor, SoloSetup, SoloScore + FriendsBoard
-└── features/arcade/    the loading screen (the cards sprite stands in for a poster), the cabinet
+├── features/room/      the round's screen: front door, lobby, play, round over
+├── features/intro/     the title over the front door
+├── features/door/      the front door's parts: the logo, the showcase, the keys, the sheets (friends, computer, tournament, rules)
+└── features/giant-uno/ cards/ (the SVG cards), table/ (seats, deck, pile, dock, hand, panels), fx/ (the flights), end/ (a hand's end, the score, the friends' board), lobby/ (the setup, the rules)
 public/.well-known/     the manifest, copied into dist/
 test/                   giant-uno.test.ts, table.test.ts, bot.test.ts, solo.test.ts (helpers.ts: shared)
-art/icon.png            the store tile (art/icon.svg its source; the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.giant-uno/icon)
+art/icon.png            the store tile (art/icon.svg its source, both from `bun scripts/render-icon.ts`; the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.giant-uno/icon)
 ```
 
 ## The look
 
-The arcade's: a night floor with a pixel grid, cabinets on hard "pixel"
-shadows. A card is its colour round a CRT-black panel with the number or
-symbol glowing in the middle; a wild's panel holds the four colours. The
-table is a CRT that glows in the colour to follow. The four colours are
-the `suit-*` tokens in `src/index.css`. No poster yet: the loading screen
-shows the cards sprite.
+Game night at the card table: the feel of the classic colour-and-number card
+game in a drawing of its own. A red table with rays, white-bordered cards with a
+white disc and the number outlined in ink, cream panels and gold keys on hard
+ink shadows, Lalezar for the big words. Cards fly from hand to pile and from the
+deck to whoever draws. `DESIGN.md` has the tokens, the screens and the rules.

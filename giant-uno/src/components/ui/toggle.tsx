@@ -9,19 +9,15 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "rounded-control hover:bg-muted data-[state=on]:bg-muted",
-        /** Category chip: dim until on, then lit neon — like a cabinet's select light. */
-        chip: "rounded-full border-2 border-hairline bg-card text-ink-soft data-[state=on]:border-neon data-[state=on]:bg-neon-soft data-[state=on]:text-neon",
-        /** Bordered tile that turns coin when picked — round length, team count. */
-        tile: "rounded-control border-2 border-hairline bg-card data-[state=on]:border-primary data-[state=on]:bg-coin-soft data-[state=on]:text-coin-ink",
-        /** Segment on the sand track — the picked one lifts to the card. */
-        segment: "rounded-control data-[state=on]:bg-card",
+        /** A cream tile on an ink outline that turns gold when picked: how many, how long, the house rule. */
+        tile: "rounded-control border-2 border-ink bg-paper text-ink data-[state=on]:bg-gold data-[state=on]:shadow-hard",
       },
       size: {
         default: "h-9.5 px-3.5 text-13",
         sm: "h-9 px-3 text-13",
         lg: "h-10.5 px-3.5 text-13",
-        /** The two-line day tile. */
-        tall: "h-17.5 flex-col gap-0.5 px-1 text-12",
+        /** A two-line tile: a title over a note. */
+        tall: "h-16 flex-col gap-0.5 px-1 text-12",
       },
     },
     defaultVariants: {

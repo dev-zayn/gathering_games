@@ -1,32 +1,29 @@
 import { Crown } from 'lucide-react'
 import type { RoomView } from '@shared/protocol'
-import { PixelTag } from '@/components/game/PixelTag'
 import { cn } from '@/lib/utils'
 
-interface Props {
-  room: RoomView
-}
-
-/** Who's in the room — online dot, host crown, and «you». */
-export function PlayerList({ room }: Props) {
+/** Who's in the room, each in a chip with their initial: the host's crown, «إنت», faded while away. */
+export function PlayerList({ room }: { room: RoomView }) {
   return (
-    <section className="flex flex-col gap-2 rounded-card border-2 border-hairline bg-card p-4 shadow-pixel">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-16 font-bold">اللاعبين</h2>
-        <PixelTag className="text-neon">{`${String(room.players.length)} P`}</PixelTag>
-      </div>
-      <ul className="flex flex-col">
+    <section className="flex flex-col gap-3 rounded-card border-2 border-ink bg-cream p-4 text-ink shadow-hard-lg">
+      <h2 className="flex items-center justify-between font-display text-24 leading-tight">
+        اللاعبين
+        <span className="rounded-full border-2 border-ink bg-gold px-2.5 pt-0.5 text-17 leading-snug">{String(room.players.length)}</span>
+      </h2>
+      <ul className="flex flex-wrap gap-2">
         {room.players.map((p) => (
-          <li key={p.id} className="flex min-h-11 animate-rise-in items-center gap-2.5 border-b border-divider last:border-b-0">
-            <span
-              aria-label={p.connected ? 'متصل' : 'مو متصل'}
-              className={cn('size-2.5 rounded-control', p.connected ? 'bg-success' : 'bg-rule')}
-            />
-            <span className={cn('flex-1 truncate font-display text-15 font-semibold', !p.connected && 'text-ink-faint')}>
-              {p.name}
-              {p.id === room.you && <span className="ms-1.5 text-12 text-neon">(إنت)</span>}
-            </span>
-            {p.id === room.hostId && <Crown aria-label="صاحب الغرفة" className="size-4 text-coin" />}
+          <li
+            key={p.id}
+            aria-label={p.connected ? undefined : `${p.name}، مو متصل`}
+            className={cn(
+              'flex min-h-10 max-w-44 animate-pop items-center gap-1.5 rounded-full border-2 border-ink py-1 ps-1 pe-3 font-display text-17 leading-none',
+              p.id === room.you ? 'bg-gold' : 'bg-paper',
+              !p.connected && 'opacity-50',
+            )}
+          >
+            <span className="grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink bg-cream text-15">{p.name.slice(0, 1)}</span>
+            <span className="truncate pt-0.5">{p.id === room.you ? 'إنت' : p.name}</span>
+            {p.id === room.hostId && <Crown aria-label="صاحب الغرفة" className="size-4 shrink-0 text-gold-deep" />}
           </li>
         ))}
       </ul>

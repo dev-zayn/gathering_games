@@ -8,7 +8,7 @@ import reactDom from 'eslint-plugin-react-dom'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist', 'public']),
+  globalIgnores(['dist', 'public', 'scripts/render-icon.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

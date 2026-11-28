@@ -1,5 +1,5 @@
 import type { RoomView } from '@shared/protocol'
-import { UnoLobby } from '@/features/giant-uno/components/UnoLobby'
+import { UnoLobby } from '@/features/giant-uno/lobby/UnoLobby'
 
 interface Props {
   room: RoomView
