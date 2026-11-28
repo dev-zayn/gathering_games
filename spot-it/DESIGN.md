@@ -7,89 +7,63 @@ the five mini-games, the fair race).
 
 ## The look
 
-**سوگ الشورجة at noon: Baghdad's busiest market under its striped awnings.** The
-ground is jute sacking (a coarse weave); over the top of a screen hangs the
-stall's awning, stripes of sumac and cream with a scalloped edge. Every card is a
-round **brass tray** seen from above, piled with eight things (the deck's 57
-emoji, so a symbol looks like itself on each phone's own emoji set); a
-card not turned up yet is a tray **under a cloth**. Signs are the shop's painted
-tin: cream boards with a teal frame and red hand-lettering (the logo, a mini-game's
-name, the big moments). Prices and counts hang on little paper **tags** on a
-string. A wrong tap freezes you on a block from the ice seller.
+**The arcade at night**, the look the arcade games share: a night floor with a
+faint pixel grid, cabinet panels on hard "pixel" shadows, the CRT's black for
+screens and chips, and three neon tubes: **coin yellow** (the call to action,
+the middle card, scores), **cyan neon** (yours, links), **hot pink plasma** (the
+other players' cards, a foul). Every card is a round disc in its tube, eight
+emoji on it; face down it is the CRT with the blinking eye. 8-bit Latin in
+pixels for the marquee words (QUICK EYE, THE TOWER, TIME ATTACK, PLAYER 1);
+Arabic never in the pixel face, which has no Arabic glyphs. On 2026-11-28 the
+game wore a market look (سوگ الشورجة) for a few hours; the user switched back to
+the arcade and kept everything else that came with it.
 
-Colour has jobs. **Teal** is every key a hand reaches for (a shop's painted door).
-**Turmeric** is yours (your tray's cloth, your count, the clock). **Sumac** is the
-other stalls' and what hurts (a rival's tray, the poisoned gift, a wrong tap).
-**Pistachio** is a catch that stands. **Ice** is a freeze. Brass and copper are the
-trays and the fittings. Bright, warm, busy, funny: a market, not an arcade, never
-neon, pixels, glass or a purple gradient. It must not look like the arcade's old
-cabinet (nothing of it is kept), nor like طابو's lapis night or برا السالفة's rug.
+Tokens (Tailwind, `src/index.css`): `bg-background` (the night floor),
+`bg-card` (a cabinet), `bg-screen` (the CRT), `text-ink ink-soft ink-faint`,
+`border-hairline`, `border-rule`, `text-coin`, `text-neon`, `text-plasma`,
+`text-success`, the `-soft` and `-deep` of each. Utilities: `pixel-grid`,
+`shadow-pixel(-lg)`, `glow-text`, `glow-box`, `scanlines`. Font sizes are
+px-named (`text-9 … text-72`). Fonts: `font-display` (Alexandria: names, keys,
+big words), `font-sans` (IBM Plex Sans Arabic: sentences), `font-pixel` (Press
+Start 2P: Latin only). Sprites (`components/PixelSprite`, `data/sprites.ts`): the
+eye, the crown. Motion: CSS keyframes that tick (`steps()`): `animate-blink`,
+`animate-sprite-hop`, `animate-pixel-pop`, `animate-deal`, `animate-flare`,
+`animate-shake`, `animate-count-slam`, `animate-crt-on/off`.
 
-Tokens (Tailwind, `src/index.css`): grounds `bg-jute bg-jute-deep bg-jute-dark`,
-boards `bg-cream bg-cream-deep`, ink `text-ink ink-soft ink-faint`, `border-ink`
-(every sticker's outline), `teal teal-lit teal-deep teal-soft`, `turmeric
-turmeric-lit turmeric-deep turmeric-soft`, `sumac sumac-lit sumac-deep sumac-soft`,
-`pistachio pistachio-lit pistachio-deep pistachio-soft`, `brass brass-lit
-brass-deep`, `copper`, `indigo`, `ice ice-deep`. Utilities: `jute-ground`,
-`awning` (the striped edge), `sticker` (ink outline), `shadow-sticker(-sm|-lg)`,
-`shadow-sticker-pressed`, `tin` (a painted sign's board and frame). Font sizes are
-px-named: `text-9 … text-64`. Fonts: `font-sign` (Lalezar, one weight, never
-bold: the name, a sign, a big moment, a number) and `font-sans` (IBM Plex Sans
-Arabic: every sentence). Raw values for SVGs come from `P` in `src/art/ink.ts`.
-
-## Art style (every SVG)
-
-"Market stickers". `viewBox="0 0 100 100"`, transparent background, flat fills in
-2 to 3 tones of one main colour (light, base, shadow) with one white or lit
-highlight, a dark ink outline (`INK`: `#2a1a10`, stroke 3, round joins and caps),
-chunky rounded shapes that fill most of the box (about 12–88 on the long axis) and
-read at **20 px**. No gradients, no filters, no raster, no text. A hard ink shadow
-straight down (the same path filled `P.ink`, `translate(0 3)`, drawn first) only on
-the part that stands on something. Real Iraqi detail where it helps reading (the
-istikan's waist, the dallah's beak, the agal's two black rings), never fine
-lines that vanish small. Each art file is one component, named export, with
-`className` and `style` props, rendering
-`<svg viewBox="0 0 100 100" className={cn('art', className)} style={style} aria-hidden>`;
-it imports only `./ink` and `@/lib/utils`. The art is the stall's, not the
-symbols': the tray, its cloth, the ice block, the finger.
-
-**The 57 symbols are emoji** (`shared/data/spot-symbols.ts`: a glyph and its
-Arabic name, `src/lib/symbols.ts` to read them). A tray draws each at its
-layout's size and turn; the door's keys
-and sheets use emoji pictures too (`features/door/Emoji.tsx`).
-
-Animated parts are CSS classes in `src/art/art.css`, prefixed by the art's name.
-A picture's loops run only under class `live` (on it or an ancestor); anywhere
-else `art.css` takes its animations away entirely, because on Android even a
-paused animation inside an SVG makes its element a layer. Keep one or two things
-`live` on a screen, never a row of them; the symbols never move by themselves.
-Transform and opacity only; loops gentle and short (1 to 5 s), never strobing.
+**Kept from the market's pass, whatever the theme** (the pieces are named for
+what they do, so a theme is a repaint): `components/game/` holds `Marquee` (the
+screen's header bar), `Sign`, `Tag`, `Panel`, `SymbolBadge`; the symbols are emoji
+(`shared/data/spot-symbols.ts`, `src/lib/symbols.ts`); the front door is a title
+screen on one screen with sheets; the cards are sized by the phone's height.
 
 ## Screen
 
-Phone portrait, 360–430 wide, 640–932 high, RTL, `dir="rtl"` on the page; trays
-and the pictures are placed by numbers, so they are `dir="ltr"` inside. Western
-digits. Tap targets ≥ 44 px (a tray's things are smaller on the small trays, as on
-the printed cards). Respect `useReducedMotion`.
+Phone portrait, 360–430 wide, 640–932 high, RTL, `dir="rtl"` on the page; cards
+are placed by numbers, so they are `dir="ltr"` inside. Western digits. Tap
+targets ≥ 44 px (a card's symbols are smaller on the small cards, as on the
+printed cards). Respect `useReducedMotion`. Nothing may make the page wider than
+the phone (`html` and the frame clip sideways overflow): on iOS a wider page
+slides whatever is pinned to the screen.
 
 The front door (outside a room) is a game's title screen on one screen, no scroll
-at 360×640 (`short:` draws its pictures smaller under 720 px high): the awning, a
-hello and round keys for the rules and the sound, the shop sign («لگطها!») swinging
-on its wires, two trays that share one thing, a hand that taps it every few seconds
-and the trays dealt again (a tap deals the next), then the ways in where the thumb
-is: one teal key («العب ويّا ربعك» in گعدة, «ضد الساعة» outside it) and tiles
-(ضد الساعة, a league or the rules), each opening a sheet.
+at 360×640 (`short:` draws its pictures smaller under 720 px high): the marquee
+with PLAYER 1 and the rules' key; the logo (the eye, «لگطها!» in neon, QUICK
+EYE); two cards that share one symbol and a pointer tapping it every few seconds,
+the cards dealt again (a tap deals the next); then the ways in where the thumb is:
+one coin key («العب ويّا ربعك» in گعدة, «ضد الساعة» outside it) and tiles
+(ضد الساعة, a league or the rules), each opening a sheet. The attract screen (the
+CRT switching on, the eye, PRESS START) lies over it until tapped, and the door
+plays its entrance as the tube collapses.
 
-In a round, back to front: the jute ground; the awning with the mini-game's sign,
-the deal's tag and the round keys (the host's «إنهاء الجولة», the way out); the
-line of the latest catch; the trays; the players' tags (who has how many) at the
-bottom. The trays are as big as the phone lets them be (`tray-half` for two
-stacked, `tray-run` for ضد الساعة's, `tray-third` for the main tray over a table
-of rivals, in `src/index.css`: sized by the screen's height, so a round never
-scrolls); a tray's own tag hangs on its empty corner, not on a row of its own.
-Yours sits on a stitched band of turmeric cloth, a rival's on sumac, the pile's
-on its own hard shadow. Covers (the countdown's three tin numbers, the ice
-block) sit over the trays only, never over the whole screen.
+In a round, back to front: the night floor; the marquee with the mini-game (its
+pixel code and its name), the deal's tag and the round keys (the host's trophy,
+«إنهاء الجولة», and the way out); the line of the latest catch; the cards; the
+players' standings at the bottom. The cards are as big as the phone lets them be
+(`tray-half` for two stacked, `tray-run` for ضد الساعة's, `tray-third` for the
+main card over a table of rivals, in `src/index.css`: sized by the screen's
+height, so a round never scrolls); a card's own tag hangs on its empty corner,
+not on a row of its own. The pile's tube is coin, yours neon, a rival's plasma.
+Covers (the countdown's 3·2·1, the freeze) sit over the cards only.
 
 ## Rules of the code
 

@@ -9,8 +9,8 @@ interface Props {
   onClose: () => void
 }
 
-/** Every sheet of the front door: a cream board sliding up from the bottom, the market still in sight above it. */
-export function SouqSheet({ title, description, children, onClose }: Props) {
+/** Every sheet of the front door: a cabinet panel sliding up from the bottom, the game still in sight above it. */
+export function GameSheet({ title, description, children, onClose }: Props) {
   return (
     <Sheet
       open

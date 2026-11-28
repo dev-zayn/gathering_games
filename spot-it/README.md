@@ -13,7 +13,7 @@ their own phone with no room. Built on the same kit as the other arcade games in
 - **The deck** is the projective plane of order 7
   (`engine/games/spot-it/deck.ts`): 57 cards of 8 symbols, any two cards
   sharing exactly one symbol, every symbol on 8 cards. The box prints 55 of
-  them. The symbols are 57 emoji (`shared/data/spot-symbols.ts`), each card a brass tray
+  them. The symbols are 57 emoji (`shared/data/spot-symbols.ts`), each card
   laid out with its own sizes and turns (`src/features/spot-it/lib/layout.ts`).
 - **A catch** is a tap on the shared symbol. Everyone plays at once. A wrong
   tap freezes you for 2 s (`FREEZE_MS`), so you can't just tap everything.
@@ -132,26 +132,23 @@ shared/                 the view, the options, the 57 symbols
 src/
 ├── lib/gathering/      bridge, table (the host's room), mailer, wire, host-clock, dev-bridge, dev-scores
 ├── lib/realtime/       the store the screens read (useRealtime / realtime.*)
-├── art/                the stall's drawings: the palette, the tray, its cloth, the ice, the finger
-├── components/souq/    the awning, the tin sign, the tag, the board, a symbol on its coin
+├── components/game/    the marquee, the sign, the tag, the panel, a symbol's badge, the pixel tag, the CRT screen
 ├── features/intro/     the title screen over the front door
 ├── features/door/      the front door's parts and its sheets
 ├── features/room/      the round's screen: front door, setup, play, round over
-├── features/spot-it/   the mini-game picker, the trays, the boards
+├── features/spot-it/   the mini-game picker, the cards, the boards
 └── features/sprint/    ضد الساعة: the run, the end, the friends' board, the phone's best
 public/.well-known/     the manifest (with the `sprint` board), copied into dist/
-scripts/                render-icon.tsx (favicon and store tile), selfhost-fonts.mjs
+scripts/                render-icon.ts (favicon and store tile), selfhost-fonts.mjs
 test/                   spot-it.test.ts, table.test.ts, sprint.test.ts
-art/icon.png            the store tile (the awning over a tray of emoji) (the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.spot-it/icon)
+art/icon.png            the store tile (a card in its coin tube with four of the deck's emoji) (the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.spot-it/icon)
 ```
 
 ## The look
 
-سوگ الشورجة at noon: jute underfoot, the stall's sumac-and-cream awning across
-the top, every card a brass tray seen from above with eight of the market's
-things on it (a cloth over it until it is turned up), painted tin signs in the
-sign painter's hand (Lalezar), paper price tags for counts. Teal is the hand's
-reach, turmeric is yours, sumac the other stalls' and what hurts, pistachio a
-catch, and a wrong tap lands you under a block from the ice seller. The 57
-symbols on the trays are emoji. `DESIGN.md` has the
-palette, the art's rules and the screens.
+The arcade's: a night floor with a pixel grid, cabinets on hard "pixel"
+shadows, three neon tubes (coin yellow for the middle card, cyan for yours,
+hot pink for everyone else's). Cards are round, as in the box, with the deck's
+emoji on them, and as big as the phone lets them be. The front door is a title
+screen on one screen under the attract screen's PRESS START. `DESIGN.md` has the
+tokens, the screens and the rules.

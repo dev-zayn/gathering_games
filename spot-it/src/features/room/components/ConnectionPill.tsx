@@ -1,13 +1,17 @@
 import { WifiOff } from 'lucide-react'
+import { PixelTag } from '@/components/game/PixelTag'
 import type { Status } from '@/lib/realtime/connection'
 
-/** Said only when the line drops («دا نرجع نتصل…»), so a frozen stall is never a mystery. */
+/**
+ * RECONNECTING… when the line drops, so a frozen screen is never a mystery.
+ * Nothing while online: a pill there would crowd the marquee's keys.
+ */
 export function ConnectionPill({ status }: { status: Status }) {
   if (status === 'open') return null
   return (
-    <span role="status" className="flex animate-pop items-center gap-1.5 rounded-control border-2 border-ink bg-cream px-2.5 pt-1 font-sign text-15 leading-none text-sumac shadow-sticker-sm">
-      <WifiOff aria-hidden className="size-4" />
-      دا نرجع نتصل…
+    <span role="status" className="flex animate-blink items-center gap-1.5 rounded-full border-2 border-plasma/50 px-2.5 py-1 text-plasma">
+      <WifiOff aria-hidden className="size-3.5" />
+      <PixelTag className="text-9">RECONNECTING</PixelTag>
     </span>
   )
 }

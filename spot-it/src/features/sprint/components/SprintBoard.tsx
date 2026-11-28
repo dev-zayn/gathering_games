@@ -1,7 +1,7 @@
 import { symbolsOf } from '@engine/games/spot-it/deck'
 import { SPRINT_CARDS, heldOf, nextOf, type Sprint } from '@engine/games/spot-it/sprint'
 import type { SpotCard } from '@shared/protocol'
-import { Tag } from '@/components/souq/Tag'
+import { Tag } from '@/components/game/Tag'
 import { SpotDisc } from '@/features/spot-it/components/SpotDisc'
 
 interface Props {
@@ -17,8 +17,8 @@ interface Props {
 const face = (id: number | null, at: number): SpotCard | null => (id === null || id < 0 ? null : { id, symbols: [...symbolsOf(id)], at })
 
 /**
- * ضد الساعة's stall, as the tower's: the pile's tray over the one in your
- * hand. The thing they share, tapped on either, takes the pile's tray into
+ * ضد الساعة's table, as the tower's: the pile's card over the one in your
+ * hand. The symbol they share, tapped on either, takes the pile's card into
  * your hand and turns up the next.
  */
 export function SprintBoard({ run, faceUp, live, spot, shakeOf }: Props) {
@@ -33,7 +33,7 @@ export function SprintBoard({ run, faceUp, live, spot, shakeOf }: Props) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      {/* Each new tray off the pile is dealt in: the eye sees it came. */}
+      {/* Each new card off the pile is dealt in: the eye sees it came. */}
       <div key={next?.id ?? 'none'} className="tray-run relative animate-deal">
         <SpotDisc
           card={next}
@@ -41,20 +41,20 @@ export function SprintBoard({ run, faceUp, live, spot, shakeOf }: Props) {
           faceUp={faceUp}
           shake={shakeOf(next?.id ?? null)}
           onSpot={tap(next)}
-          label="صينية الكوم"
+          label="ورقة الكوم"
           empty="خلص الكوم"
         />
-        <Tag className="absolute top-0 start-0 text-15">
+        <Tag tone="coin" className="absolute top-0 start-0">
           باقي
-          <span dir="ltr" className="text-sumac">
+          <span dir="ltr" className="font-pixel text-9 text-ink">
             {String(SPRINT_CARDS - run.taken)}
           </span>
         </Tag>
       </div>
       <div className="tray-run relative">
-        <SpotDisc card={held} seed={run.seed} faceUp={faceUp} tone="mine" shake={shakeOf(held?.id ?? null)} onSpot={tap(held)} label="صينيتك" />
-        <Tag tone="turmeric" className="absolute bottom-0 start-0 text-15">
-          صينيتك
+        <SpotDisc card={held} seed={run.seed} faceUp={faceUp} tone="mine" shake={shakeOf(held?.id ?? null)} onSpot={tap(held)} label="ورقتك" />
+        <Tag tone="neon" className="absolute bottom-0 start-0">
+          ورقتك
         </Tag>
       </div>
     </div>

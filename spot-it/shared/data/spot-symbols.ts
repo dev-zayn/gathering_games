@@ -3,8 +3,8 @@
 // symbol is a picture on every phone without a sprite sheet; only ones every
 // phone of the last few years draws in colour (no variation selectors), each
 // a different shape or colour from its neighbours. The name is what a
-// screen reader says and what the catch line shows; never just «صينية», the
-// screens' word for a card (a tray).
+// screen reader says and what the catch line shows; never just «ورقة», the
+// screens' word for a card.
 
 export interface SpotSymbol {
   glyph: string

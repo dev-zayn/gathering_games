@@ -2,13 +2,13 @@ import { CARDS, common, symbolsOf } from '@engine/games/spot-it/deck'
 import type { SpotCard } from '@shared/protocol'
 import { layoutOf } from '@/features/spot-it/lib/layout'
 
-/** One picture of the door's showcase: two trays, the thing they share, and where it sits on each. */
+/** One picture of the door's showcase: two cards, the symbol they share, and where it sits on each. */
 export interface ShowPair {
   a: SpotCard
   b: SpotCard
   shared: number
   seed: number
-  /** Where the shared thing sits on each tray, in % of the tray. */
+  /** Where the shared symbol sits on each card, in % of the card. */
   onA: { x: number; y: number }
   onB: { x: number; y: number }
 }

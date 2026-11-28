@@ -7,8 +7,8 @@ the well, the hot potato, the poisoned gift, the triplet), and ضد الساعة
 time attack for one on their own phone with no room. Built on the
 arcade kit (from منو أكثر واحد؟); the room is گعدة's and the host's phone runs
 the game. React 19 + Vite 8 + Tailwind v4 + shadcn (radix-nova, RTL).
-Arabic, RTL, mobile-only. A look of its own since 2026-11-28: سوگ الشورجة at
-noon, the cards brass trays of the deck's 57 emoji. See README.md, and
+Arabic, RTL, mobile-only, the arcade's neon look (a market look tried on
+2026-11-28 was switched back the same day, its improvements kept). See README.md, and
 **`DESIGN.md` for the look, the art and the rules of the code**.
 
 It is a project of its own: nothing here imports from another game, the
@@ -40,7 +40,7 @@ app. The registry lists it as `arcade.spot-it`.
 `SpotOptions`) → `shared/data/spot-symbols.ts` (57 emoji, one per point of
 the plane: a symbol's index is the number a card carries, so never reorder;
 each a glyph and an Arabic name (`src/lib/symbols.ts` reads them), never just
-«صينية», the screens' word for a card) →
+«ورقة», the screens' word for a card) →
 `engine/games/spot-it/`: `deck.ts` (the projective plane of order 7),
 `rules.ts` (the five mini-games: dealing, `involved` (the cards a claim
 matches across, in the order the phone's `seen` must list them), `apply`,
@@ -48,20 +48,19 @@ the timings), `index.ts` (the engine: claims, the window, the view, `scores`
 — the mini-game's own count, negated where the fewest win), `sprint.ts`
 (ضد الساعة, pure: the deal, `tapSprint`, the time, `recordRun`,
 `SPRINT_BOARD` in step with the manifest's `scores.boards`) → `test/` →
-`src/art/` (the stall's drawings: `ink.ts` the palette, `Tray` a card face
-up, `TrayCloth` one not turned up, `IceBlock`, `Finger`; loops in `art.css`,
-only under `live`) →
-`src/components/souq/` (`Awning`, `TinSign`, `Tag`, `Board`, `SymbolCoin`) →
+`src/components/game/` (`Marquee` the screen's header bar, `Sign`, `Tag`,
+`Panel`, `SymbolBadge`, `PixelTag`, `GameScreen`; `components/PixelSprite` +
+`data/sprites.ts`, the eye and the crown) →
 `src/features/spot-it/`: `SpotRules` (the rules sheet, guests' lobby),
 `ModePicker` + `ModeIcon` + `spot-store.ts` (the host's pick), `SpotRoom`
-(the round, under its awning), `SpotDisc` (one card: a tray of keys, or of
+(the round, under its marquee), `SpotDisc` (one card in its neon tube: keys, or
 pictures when only looked at), `PairBoard` (tower, well), `FaceOffBoard` +
 `SeatCard` (hot potato, gift), `TripletBoard`, `CatchLine`, `SpotStandings`,
 `CountdownCover` (any face-down deal; `DealNote` over it between potato
 deals), `FreezeCover`, `SpotOver` → `src/features/door/` (the front door's
-parts: `DoorBar`, `ShopSign`, `Showcase` + `showcase-pairs.ts` (two real
-cards and the thing they share), `MenuKey`, `ModeTile`, `Emoji`, the sheets
-`SouqSheet`, `FriendsSheet`, `TournamentSheet`, `RulesSheet`, `door-motion`)
+parts: `DoorBar`, `Logo`, `Showcase` + `showcase-pairs.ts` (two real
+cards and the symbol they share), `MenuKey`, `ModeTile`, `Emoji`, the sheets
+`GameSheet`, `FriendsSheet`, `TournamentSheet`, `RulesSheet`, `door-motion`)
 → `src/features/intro/` (`TitleScreen`, `IntroGate`, `intro-store`: the door
 plays its entrance as the title lifts) → `src/features/sprint/` (ضد الساعة:
 `SprintScreen` + `use-sprint` (the run), `SprintBoard` (the pile's `SpotDisc`
@@ -71,8 +70,8 @@ board)) → `features/room/components/FrontDoor|GameLobby|GamePlay|RoomScreen`
 (where the room's screens hand over to the game) → the manifest in
 `public/.well-known/` (`pace: realtime`; `scores.boards`: `sprint`, `low`,
 8000–900000 ms, in step with `SPRINT_BOARD`). `public/favicon.svg` and
-`art/icon.png` (the store tile) are the stall's awning over a tray of four of
-the deck's emoji, drawn by `bun scripts/render-icon.tsx`.
+`art/icon.png` (the store tile) are one card in its coin tube on the night
+floor with four of the deck's emoji, drawn by `bun scripts/render-icon.ts`.
 
 ## Components
 
@@ -86,23 +85,23 @@ the deck's emoji, drawn by `bun scripts/render-icon.tsx`.
   render `dir="ltr"` and reverse inside the Arabic page.
 - Icons: lucide only (`MaterialGlyph` is product illustration, not UI icons).
   Icon-only buttons get an Arabic `aria-label`; tap targets ≥ 44px. The
-  trays' things are game content, not UI icons: each symbol key's
+  cards' emoji are game content, not UI icons: each symbol key's
   `aria-label` is its Arabic name, and on the small cards (the triplet's
   grid, other players') the keys are smaller than 44px, as on the printed
   cards.
 - Copy: Arabic inline, light Iraqi dialect (شنو، منو، انطي). A card is a
-  «صينية» (trays: «صواني») on every screen.
+  «ورقة» on every screen.
 
 ## Styling
 
 - Tokens only (`src/index.css` `@theme`; DESIGN.md lists them): `text-13`,
-  `bg-jute`, `bg-cream`, `text-teal`, `text-turmeric`, `text-sumac`,
-  `text-pistachio-deep`, `border-ink`, `rounded-card`, `shadow-sticker`,
-  `jute-ground`, `awning`, `tin`, `font-sign`… No arbitrary values
+  `bg-screen`, `text-coin`, `text-neon`, `text-plasma`, `border-hairline`,
+  `rounded-card`, `shadow-pixel`, `glow-text`, `scanlines`, `pixel-grid`,
+  `tray-half`… No arbitrary values
   (`text-[13px]`, `bg-[#…]`); bracket syntax only for selectors (`data-[state=on]:`).
   Spacing-scale multiples (`h-13.5`, `w-51`) are fine.
 - Semantic colours only; no raw palette (`stone-500`) or hex in components. SVG
-  art takes its raw values from `P` in `src/art/ink.ts`.
+  sprites take their colours from `data/sprites.ts`.
 - Logical properties (`ps-` `pe-` `ms-` `me-` `start-` `end-`), never `pl-`/`left-`.
 - `cn()` for conditional classes; `style={{}}` only for runtime values
   (animation delays by index, CSS-var handoffs).
@@ -110,9 +109,9 @@ the deck's emoji, drawn by `bun scripts/render-icon.tsx`.
 ## Motion
 
 Transform/opacity only. Loops and entrances → CSS keyframes in `@theme`
-(`animate-deal`, `animate-slap`, `animate-pop`, `animate-shake`,
-`animate-count-slam`, `animate-flare`, `animate-ice-drop`, `animate-sway`…);
-a loop inside an SVG only under `live` (`src/art/art.css`). Interaction
+(`animate-blink`, `animate-sprite-hop`, `animate-pixel-pop`, `animate-deal`,
+`animate-flare`, `animate-shake`, `animate-count-slam`, `animate-crt-on/off`…);
+8-bit loops use `steps()` easing. Interaction
 physics → framer `m.*` (never `motion.*`) under `<LazyMotion>`; the front
 door's entrance is `features/door/door-motion.ts`.
 
@@ -152,7 +151,7 @@ door's entrance is `features/door/door-motion.ts`.
   (`features/room/components/FrontDoor.tsx`, DESIGN.md "Screen"): a title
   screen on one screen with no scroll, under `TitleScreen` until tapped.
   The signed-in player from `player.me()` (گعدة's session: a game never signs
-  anyone in) on the awning; «العب ويّا ربعك» opens `FriendsSheet`
+  anyone in) on the marquee; «العب ويّا ربعك» opens `FriendsSheet`
   («سوّي غرفة» → `room.create({visibility})`, «انضم لغرفة بكود» →
   `room.join()`, the app's Join sheet for this game; refusals in words,
   `features/room/data/room-words.ts`, through `use-entry`; `cancelled` says

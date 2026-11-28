@@ -1,8 +1,7 @@
 import { X } from 'lucide-react'
-import { Awning } from '@/components/souq/Awning'
-import { SymbolCoin } from '@/components/souq/SymbolCoin'
-import { Tag } from '@/components/souq/Tag'
-import { TinSign } from '@/components/souq/TinSign'
+import { Marquee } from '@/components/game/Marquee'
+import { SymbolBadge } from '@/components/game/SymbolBadge'
+import { PixelTag } from '@/components/game/PixelTag'
 import { Button } from '@/components/ui/button'
 import { CountdownCover } from '@/features/spot-it/components/CountdownCover'
 import { FreezeCover } from '@/features/spot-it/components/FreezeCover'
@@ -19,9 +18,9 @@ interface Props {
 }
 
 /**
- * ضد الساعة in the front door's place: the sign and the clock on the awning,
- * the latest catch, the two trays under the countdown and a miss's ice; at the
- * twentieth tray, the end.
+ * ضد الساعة in the front door's place: the clock on the marquee, the latest
+ * catch, the two cards under the countdown and a miss's freeze; at the
+ * twentieth card, the end.
  */
 export function SprintScreen({ onExit }: Props) {
   const { run, end, friends, spot, again, shakeOf } = useSprint()
@@ -36,15 +35,16 @@ export function SprintScreen({ onExit }: Props) {
 
   return (
     <div className="flex flex-1 flex-col gap-3">
-      <Awning>
-        <TinSign className="-rotate-2 text-24">ضد الساعة</TinSign>
-        <Tag tone="turmeric" className="rotate-2 text-20">
-          <SprintClock go={run.go} doneAt={run.doneAt} />
-        </Tag>
-        <Button variant="cream" size="icon" aria-label="رجوع للباب" className="ms-auto rounded-full" onClick={exit}>
+      <Marquee>
+        <div className="flex min-w-0 flex-col">
+          <PixelTag className="text-coin">TIME ATTACK</PixelTag>
+          <span className="truncate font-display text-17 font-extrabold glow-text">ضد الساعة</span>
+        </div>
+        <SprintClock go={run.go} doneAt={run.doneAt} />
+        <Button variant="ghost" size="icon" aria-label="رجوع للباب" className="ms-auto" onClick={exit}>
           <X />
         </Button>
-      </Awning>
+      </Marquee>
 
       {end ? (
         <SprintOver
@@ -58,13 +58,13 @@ export function SprintScreen({ onExit }: Props) {
         />
       ) : (
         <>
-          <p key={run.taken} role="status" aria-live="polite" className="flex min-h-11 animate-pop items-center justify-center gap-2 font-sign leading-none">
+          <p key={run.taken} role="status" aria-live="polite" className="flex min-h-11 animate-pixel-pop items-center justify-center gap-2 font-display font-extrabold leading-none">
             {run.last === null ? (
-              <span className="text-20 text-ink-soft">لگط الشي المشترك!</span>
+              <span className="text-15 text-ink-faint">لگط الرمز المشترك!</span>
             ) : (
               <>
-                <span className="text-22 text-pistachio-deep">لگطتها!</span>
-                <SymbolCoin symbol={run.last} />
+                <span className="text-17 text-success">لگطتها!</span>
+                <SymbolBadge symbol={run.last} />
               </>
             )}
           </p>

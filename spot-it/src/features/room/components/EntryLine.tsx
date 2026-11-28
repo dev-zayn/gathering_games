@@ -5,7 +5,7 @@ import type { EntryLine as Line } from '../hooks/use-entry'
 export function EntryLine({ line }: { line: Line | null }) {
   if (!line) return null
   return (
-    <p role="status" aria-live="polite" className={cn('text-center text-14 font-semibold', line.refused ? 'text-sumac' : 'text-teal-deep')}>
+    <p role="status" aria-live="polite" className={cn('text-center text-14 font-semibold', line.refused ? 'text-plasma' : 'text-neon')}>
       {line.text}
     </p>
   )

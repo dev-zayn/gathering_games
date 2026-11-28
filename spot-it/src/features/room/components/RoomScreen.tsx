@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { Loader2, Trophy } from 'lucide-react'
 import type { OnlineGameId } from '@shared/games'
 import { AppShell } from '@/components/layout/AppShell'
-import { Awning } from '@/components/souq/Awning'
-import { Tag } from '@/components/souq/Tag'
+import { Marquee } from '@/components/game/Marquee'
+import { PixelTag } from '@/components/game/PixelTag'
 import { Button } from '@/components/ui/button'
 import { SprintScreen } from '@/features/sprint/components/SprintScreen'
 import { scrollToTop } from '@/features/sprint/lib/format'
@@ -22,7 +22,7 @@ import { TurnAlert } from './TurnAlert'
 
 /**
  * One round of لگطها in گعدة's room: the host's pick of a mini-game, the
- * stall, and the round's end. The room itself — the code, who joins, the
+ * table, and the round's end. The room itself — the code, who joins, the
  * start and the results — is the app's. Outside a room, the front door (a
  * title screen of its own), and from it ضد الساعة on this phone alone.
  */
@@ -55,7 +55,7 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
   return (
     <AppShell>
       <TurnAlert />
-      <div className="jute-ground flex flex-1 flex-col gap-4 px-4 pb-safe-6">
+      <div className="flex flex-1 flex-col gap-4 px-4 pb-safe-6 pixel-grid">
         {sprinting ? (
           <SprintScreen
             onExit={() => {
@@ -73,7 +73,7 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
                   <ConnectionPill status={status} />
                   {/* The host may end the round early; once the mini-game is decided its own key shows the results. */}
                   {isHost && room.view?.phase !== 'over' && (
-                    <Button variant="cream" size="icon" aria-label="إنهاء الجولة وعرض النتائج" className="rounded-full" onClick={() => void realtime.askToFinish()}>
+                    <Button variant="ghost" size="icon" aria-label="إنهاء الجولة وعرض النتائج" className="text-coin" onClick={() => void realtime.askToFinish()}>
                       <Trophy />
                     </Button>
                   )}
@@ -85,17 +85,17 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
           </>
         ) : (
           <>
-            <Awning>
-              {room && <Tag tone="turmeric">{`الغرفة ${room.code}`}</Tag>}
+            <Marquee>
+              {room && <PixelTag className="text-coin">{`ROOM ${room.code}`}</PixelTag>}
               <span className="ms-auto">
                 <ConnectionPill status={status} />
               </span>
-            </Awning>
+            </Marquee>
             {match && <MatchBanner match={match} room={room} />}
             {phase === 'booting' || phase === 'waiting' ? (
               <div className="flex flex-1 flex-col items-center justify-center gap-3">
-                <Loader2 aria-label="جاري الاتصال" className="size-10 animate-spin text-teal-deep" />
-                {phase === 'waiting' && <p className="font-sign text-20 text-ink-soft">ننتظر موبايل صاحب الغرفة…</p>}
+                <Loader2 aria-label="جاري الاتصال" className="size-8 animate-spin text-neon" />
+                {phase === 'waiting' && <p className="font-display text-15 font-bold text-ink-soft">ننتظر موبايل صاحب الغرفة…</p>}
               </div>
             ) : phase === 'ended' ? (
               <RoundOver room={room} results={results} />

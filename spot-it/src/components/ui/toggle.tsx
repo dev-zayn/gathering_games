@@ -9,8 +9,12 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "rounded-control hover:bg-muted data-[state=on]:bg-muted",
-        /** A painted board on the jute that turns teal when picked: a mini-game. */
-        tile: "rounded-card border-[2.5px] border-ink bg-cream shadow-sticker active:translate-y-[3px] active:shadow-sticker-pressed data-[state=on]:bg-teal data-[state=on]:text-cream",
+        /** Category chip: dim until on, then lit neon — like a cabinet's select light. */
+        chip: "rounded-full border-2 border-hairline bg-card text-ink-soft data-[state=on]:border-neon data-[state=on]:bg-neon-soft data-[state=on]:text-neon",
+        /** Bordered tile that turns coin when picked — round length, team count. */
+        tile: "rounded-control border-2 border-hairline bg-card data-[state=on]:border-primary data-[state=on]:bg-coin-soft data-[state=on]:text-coin-ink",
+        /** Segment on the sand track — the picked one lifts to the card. */
+        segment: "rounded-control data-[state=on]:bg-card",
       },
       size: {
         default: "h-9.5 px-3.5 text-13",

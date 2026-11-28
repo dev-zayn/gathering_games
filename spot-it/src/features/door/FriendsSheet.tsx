@@ -7,7 +7,7 @@ import { EntryLine } from '@/features/room/components/EntryLine'
 import { roomWords } from '@/features/room/data/room-words'
 import { useEntry } from '@/features/room/hooks/use-entry'
 import { realtime } from '@/lib/realtime/connection'
-import { SouqSheet } from './SouqSheet'
+import { GameSheet } from './GameSheet'
 import { Emoji } from './Emoji'
 
 /**
@@ -26,7 +26,7 @@ export function FriendsSheet({ onClose }: { onClose: () => void }) {
     })
 
   return (
-    <SouqSheet title="ويّا ربعك" description="سوّي غرفة أو انضم لغرفة بكود" onClose={onClose}>
+    <GameSheet title="ويّا ربعك" description="سوّي غرفة أو انضم لغرفة بكود" onClose={onClose}>
       <div className="flex flex-col items-center gap-3 pb-2">
         <span className="flex items-end gap-1">
           <Emoji glyph="☕" className="-rotate-12 text-48" />
@@ -51,12 +51,12 @@ export function FriendsSheet({ onClose }: { onClose: () => void }) {
             الغرفة لأصدقائي بس
           </Label>
         </div>
-        <Button size="lg" variant="cream" disabled={busy} className="w-full" onClick={() => { enter('join') }}>
+        <Button size="lg" variant="outline" disabled={busy} className="w-full" onClick={() => { enter('join') }}>
           <LogIn />
           انضم لغرفة بكود
         </Button>
         <EntryLine line={line} />
       </div>
-    </SouqSheet>
+    </GameSheet>
   )
 }

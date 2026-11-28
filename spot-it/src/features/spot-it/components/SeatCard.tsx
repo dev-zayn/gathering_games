@@ -12,7 +12,7 @@ interface Props {
   shake: number
 }
 
-/** Another player's stall: their tray to match against, their name and count on a tag, frozen or gone. */
+/** Another player's place at the table: their card to match against, their name and count, frozen or gone. */
 export function SeatCard({ seat, view, now, onSpot, shake }: Props) {
   const frozen = seat.frozenUntil > now
   return (
@@ -26,15 +26,15 @@ export function SeatCard({ seat, view, now, onSpot, shake }: Props) {
         shake={shake}
         onSpot={onSpot}
         dense
-        label={`صينية ${seat.name}`}
+        label={`ورقة ${seat.name}`}
         empty={view.mode === 'potato' ? 'سالم' : undefined}
-        className={cn('animate-deal', frozen && 'opacity-55 saturate-50')}
+        className={cn('animate-deal', frozen && 'opacity-60')}
       />
-      <span className="absolute bottom-0 start-0 flex max-w-full items-center gap-1 rounded-control border-2 border-ink bg-cream px-2 pt-0.5 font-sign text-14 leading-snug shadow-sticker-sm">
+      <span className="absolute bottom-0 start-0 flex max-w-full items-center gap-1 rounded-control border-2 border-plasma bg-screen px-2 py-1 font-display text-12 font-bold leading-none text-ink shadow-pixel">
         {!seat.connected && <WifiOff aria-label="طالع" className="size-3.5 shrink-0 text-ink-faint" />}
-        {frozen && <Snowflake aria-label="مجمّد" className="size-3.5 shrink-0 text-ice-deep" />}
+        {frozen && <Snowflake aria-label="مجمّد" className="size-3.5 shrink-0 text-neon" />}
         <span className="truncate">{seat.name}</span>
-        <span dir="ltr" className="shrink-0 text-sumac">
+        <span dir="ltr" className="shrink-0 font-pixel text-9 text-plasma">
           {String(seat.count)}
         </span>
       </span>

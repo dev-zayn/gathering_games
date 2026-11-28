@@ -6,7 +6,7 @@ interface Props {
   room: RoomView
   isHost: boolean
   clockOffset: number
-  /** The room's own keys, for the awning's end. */
+  /** The room's own keys, for the marquee's end. */
   aside?: ReactNode
 }
 

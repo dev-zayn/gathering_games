@@ -9,7 +9,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   // The icon is drawn by a tool run by hand with bun, outside every tsconfig.
-  globalIgnores(['dist', 'public', 'scripts/render-icon.tsx']),
+  globalIgnores(['dist', 'public', 'scripts/render-icon.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
