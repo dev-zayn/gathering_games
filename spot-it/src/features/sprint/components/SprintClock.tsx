@@ -6,11 +6,11 @@ interface Props {
   doneAt: number | null
 }
 
-/** The run's clock in seconds and tenths, ticking on its own so the cards don't redraw with it. */
+/** The run's clock in seconds and tenths, ticking on its own so the trays don't redraw with it. */
 export function SprintClock({ go, doneAt }: Props) {
   const ms = useStopwatch(go, doneAt)
   return (
-    <span dir="ltr" role="timer" className="font-pixel text-20 text-coin glow-text">
+    <span dir="ltr" role="timer" className="min-w-12 text-center tabular-nums">
       {seconds(ms)}
     </span>
   )

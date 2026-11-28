@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
-import { SYMBOLS } from '@shared/data/spot-symbols'
 import type { SpotView } from '@shared/protocol'
+import { SymbolCoin } from '@/components/souq/SymbolCoin'
 import { haptic } from '@/lib/miniapp'
 import { cn } from '@/lib/utils'
 
-/** The latest catch, in a line over the board: who caught what, and who it landed on. */
+/** The latest catch, in a line over the trays: who caught what, and who it landed on. */
 export function CatchLine({ view }: { view: SpotView }) {
   const last = view.last
   const n = last?.n ?? 0
@@ -16,18 +16,13 @@ export function CatchLine({ view }: { view: SpotView }) {
   }, [n, hitYou])
 
   if (!last) {
-    return <p className="min-h-10 text-center font-display text-15 font-bold text-ink-faint">لگط الرمز المشترك!</p>
+    return <p className="flex min-h-11 items-center justify-center text-center font-sign text-20 text-ink-soft">لگط الشي المشترك!</p>
   }
-  const glyph = SYMBOLS[last.symbol]?.glyph ?? '؟'
-  const text = last.you
-    ? last.to
-      ? `لگطتها ${glyph} وراحت لـ${last.to}`
-      : `لگطتها! ${glyph}`
+  const [before, after] = last.you
+    ? [last.to ? 'لگطتها' : 'لگطتها!', last.to ? `وراحت لـ${last.to}` : '']
     : last.toYou
-      ? `${last.by} لگط ${glyph} وانطاك الورق`
-      : last.to
-        ? `${last.by} لگط ${glyph} وانطاها لـ${last.to}`
-        : `${last.by} لگط ${glyph}`
+      ? [`${last.by} لگط`, 'وانطاك الصواني']
+      : [`${last.by} لگط`, last.to ? `وانطاها لـ${last.to}` : '']
 
   return (
     <p
@@ -35,11 +30,13 @@ export function CatchLine({ view }: { view: SpotView }) {
       role="status"
       aria-live="polite"
       className={cn(
-        'flex min-h-10 animate-pixel-pop items-center justify-center text-center font-display text-17 font-extrabold',
-        last.you ? 'text-success' : last.toYou ? 'text-plasma' : 'text-ink',
+        'flex min-h-11 animate-pop items-center justify-center gap-2 text-center font-sign text-22 leading-none',
+        last.you ? 'text-pistachio-deep' : last.toYou ? 'text-sumac' : 'text-ink',
       )}
     >
-      {text}
+      <span className="truncate">{before}</span>
+      <SymbolCoin symbol={last.symbol} />
+      {after && <span className="truncate">{after}</span>}
     </p>
   )
 }

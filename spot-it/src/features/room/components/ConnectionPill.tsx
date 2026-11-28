@@ -1,22 +1,13 @@
-import { Wifi, WifiOff } from 'lucide-react'
-import { PixelTag } from '@/components/game/PixelTag'
+import { WifiOff } from 'lucide-react'
 import type { Status } from '@/lib/realtime/connection'
-import { cn } from '@/lib/utils'
 
-/** ONLINE / RECONNECTING… — so a frozen screen is never a mystery. */
+/** Said only when the line drops («دا نرجع نتصل…»), so a frozen stall is never a mystery. */
 export function ConnectionPill({ status }: { status: Status }) {
-  const online = status === 'open'
-  const Icon = online ? Wifi : WifiOff
+  if (status === 'open') return null
   return (
-    <span
-      role="status"
-      className={cn(
-        'flex items-center gap-1.5 rounded-full border-2 px-2.5 py-1',
-        online ? 'border-success/40 text-success' : 'animate-blink border-plasma/50 text-plasma',
-      )}
-    >
-      <Icon aria-hidden className="size-3.5" />
-      <PixelTag className="text-9">{online ? 'ONLINE' : 'RECONNECTING'}</PixelTag>
+    <span role="status" className="flex animate-pop items-center gap-1.5 rounded-control border-2 border-ink bg-cream px-2.5 pt-1 font-sign text-15 leading-none text-sumac shadow-sticker-sm">
+      <WifiOff aria-hidden className="size-4" />
+      دا نرجع نتصل…
     </span>
   )
 }

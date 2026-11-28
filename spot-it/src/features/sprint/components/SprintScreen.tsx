@@ -1,12 +1,12 @@
 import { X } from 'lucide-react'
-import { SPRINT_CARDS } from '@engine/games/spot-it/sprint'
-import { SYMBOLS } from '@shared/data/spot-symbols'
-import { PixelTag } from '@/components/game/PixelTag'
+import { Awning } from '@/components/souq/Awning'
+import { SymbolCoin } from '@/components/souq/SymbolCoin'
+import { Tag } from '@/components/souq/Tag'
+import { TinSign } from '@/components/souq/TinSign'
 import { Button } from '@/components/ui/button'
 import { CountdownCover } from '@/features/spot-it/components/CountdownCover'
 import { FreezeCover } from '@/features/spot-it/components/FreezeCover'
 import { useHostNow } from '@/features/spot-it/hooks/use-host-now'
-import { cn } from '@/lib/utils'
 import { useSprint } from '../hooks/use-sprint'
 import { scrollToTop } from '../lib/format'
 import { SprintBoard } from './SprintBoard'
@@ -19,9 +19,9 @@ interface Props {
 }
 
 /**
- * ضد الساعة in the front door's place: the clock and the cards cleared, the
- * latest catch, the board under the countdown and a miss's freeze; at the
- * twentieth card, the end.
+ * ضد الساعة in the front door's place: the sign and the clock on the awning,
+ * the latest catch, the two trays under the countdown and a miss's ice; at the
+ * twentieth tray, the end.
  */
 export function SprintScreen({ onExit }: Props) {
   const { run, end, friends, spot, again, shakeOf } = useSprint()
@@ -29,27 +29,22 @@ export function SprintScreen({ onExit }: Props) {
   const now = useHostNow(0, [run.go, run.frozenUntil])
   const started = now >= run.go
   const frozen = run.frozenUntil > now
-  const glyph = run.last === null ? null : (SYMBOLS[run.last]?.glyph ?? '؟')
   const exit = () => {
     scrollToTop()
     onExit()
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-3">
-        <div className="flex min-w-0 flex-1 flex-col">
-          <PixelTag className="text-coin">TIME ATTACK</PixelTag>
-          <span className="truncate font-display text-17 font-extrabold">ضد الساعة</span>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1">
+    <div className="flex flex-1 flex-col gap-3">
+      <Awning>
+        <TinSign className="-rotate-2 text-24">ضد الساعة</TinSign>
+        <Tag tone="turmeric" className="rotate-2 text-20">
           <SprintClock go={run.go} doneAt={run.doneAt} />
-          <PixelTag className="text-neon">{`${String(run.taken)}/${String(SPRINT_CARDS)}`}</PixelTag>
-        </div>
-        <Button variant="ghost" size="icon" aria-label="رجوع للباب" className="-my-2 -me-2" onClick={exit}>
+        </Tag>
+        <Button variant="cream" size="icon" aria-label="رجوع للباب" className="ms-auto rounded-full" onClick={exit}>
           <X />
         </Button>
-      </div>
+      </Awning>
 
       {end ? (
         <SprintOver
@@ -63,16 +58,15 @@ export function SprintScreen({ onExit }: Props) {
         />
       ) : (
         <>
-          <p
-            key={run.taken}
-            role="status"
-            aria-live="polite"
-            className={cn(
-              'flex min-h-10 items-center justify-center text-center font-display',
-              glyph ? 'animate-pixel-pop text-17 font-extrabold text-success' : 'text-15 font-bold text-ink-faint',
+          <p key={run.taken} role="status" aria-live="polite" className="flex min-h-11 animate-pop items-center justify-center gap-2 font-sign leading-none">
+            {run.last === null ? (
+              <span className="text-20 text-ink-soft">لگط الشي المشترك!</span>
+            ) : (
+              <>
+                <span className="text-22 text-pistachio-deep">لگطتها!</span>
+                <SymbolCoin symbol={run.last} />
+              </>
             )}
-          >
-            {glyph ? `لگطتها! ${glyph}` : 'لگط الرمز المشترك!'}
           </p>
           <div className="relative">
             <SprintBoard run={run} faceUp={started} live={started && !frozen} spot={spot} shakeOf={shakeOf} />

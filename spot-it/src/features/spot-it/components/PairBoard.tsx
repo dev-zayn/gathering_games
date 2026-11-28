@@ -1,10 +1,11 @@
+import { Tag } from '@/components/souq/Tag'
 import type { BoardProps } from '../lib/board'
 import { isUp, shared } from '../lib/board'
 import { SpotDisc } from './SpotDisc'
 
 /**
- * The tower and the well: the middle card over yours. The one symbol they
- * share is the catch; tap it on either card.
+ * The tower and the well: the middle tray over yours. The one thing they
+ * share is the catch; tap it on either tray.
  */
 export function PairBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
   const { center, mine } = view
@@ -15,37 +16,37 @@ export function PairBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="flex w-full max-w-64 flex-col items-center gap-1.5">
-        <span className="font-display text-13 font-bold text-coin">
-          {view.mode === 'well' ? 'البير' : 'ورقة النص'}
-        </span>
+    <div className="flex flex-col items-center gap-2">
+      <Tag className="text-15">{view.mode === 'well' ? 'البير' : 'صينية النص'}</Tag>
+      <div key={center?.id ?? 'none'} className="w-full max-w-60 animate-deal short:max-w-46">
         <SpotDisc
           card={center}
           seed={view.seed}
           faceUp={isUp(center, now)}
-          tone="coin"
           shake={shakeOf(center?.id)}
           onSpot={live ? tap(center.id) : undefined}
-          label="ورقة النص"
+          label="صينية النص"
           empty="خلص الكوم"
         />
       </div>
-      <div className="flex w-full max-w-64 flex-col items-center gap-1.5">
+      <div className="w-full max-w-60 short:max-w-46">
         <SpotDisc
           card={mine}
           seed={view.seed}
           faceUp={isUp(mine, now)}
-          tone="neon"
+          tone="mine"
           shake={shakeOf(mine?.id)}
           onSpot={live ? tap(mine.id) : undefined}
-          label="ورقتك"
-          empty={view.dealt ? 'خلص ورقك!' : 'تتفرج هالجولة'}
+          label="صينيتك"
+          empty={view.dealt ? 'خلصت صوانيك!' : 'تتفرج هالجولة'}
         />
-        <span className="font-display text-13 font-bold text-neon">
-          {view.mode === 'well' ? `ورقتك · باقي ${String(view.count)}` : `برجك · ${String(view.count)} ورقة`}
-        </span>
       </div>
+      <Tag tone="turmeric" className="text-15">
+        {view.mode === 'well' ? 'صينيتك، باقي' : 'برجك'}
+        <span dir="ltr" className="text-sumac">
+          {String(view.count)}
+        </span>
+      </Tag>
     </div>
   )
 }

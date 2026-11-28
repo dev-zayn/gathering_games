@@ -1,8 +1,7 @@
-import { DoorOpen } from 'lucide-react'
+import { Crown, DoorOpen } from 'lucide-react'
 import type { RoomView } from '@shared/protocol'
-import { GameScreen } from '@/components/game/GameScreen'
-import { PixelTag } from '@/components/game/PixelTag'
-import { PixelSprite } from '@/components/PixelSprite'
+import { Board } from '@/components/souq/Board'
+import { TinSign } from '@/components/souq/TinSign'
 import { Button } from '@/components/ui/button'
 import type { Result } from '@/lib/gathering/bridge'
 import { realtime } from '@/lib/realtime/connection'
@@ -18,26 +17,34 @@ export function RoundOver({ room, results }: Props) {
   const nameOf = (id: string) => room?.players.find((p) => p.id === id)?.name ?? '؟'
   const rows = [...(results ?? [])].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))
   return (
-    <div className="flex flex-col gap-4">
-      <GameScreen tone="coin">
-        <PixelTag className="animate-blink text-coin">GAME OVER</PixelTag>
-        <PixelSprite name="crown" className="size-16 animate-sprite-hop" />
-        <p className="font-display text-24 font-extrabold text-coin glow-text">خلصت الجولة</p>
-      </GameScreen>
+    <div className="flex flex-1 flex-col gap-4 pt-2">
+      <div className="flex justify-center">
+        <TinSign className="animate-slap text-40">خلصت الجولة</TinSign>
+      </div>
       {rows.length > 0 && (
-        <ol className="flex flex-col rounded-card border-2 border-hairline bg-card px-4 py-1 shadow-pixel">
-          {rows.map((r) => (
-            <li key={r.player} className="flex min-h-11 items-center gap-3 border-b border-divider last:border-b-0">
-              <PixelTag className={cn('w-8', r.rank === 1 ? 'text-coin' : 'text-ink-faint')}>{`#${String(r.rank ?? '-')}`}</PixelTag>
-              <span className={cn('flex-1 truncate font-display text-15 font-semibold', r.player === room?.you && 'text-neon')}>
-                {nameOf(r.player)}
-              </span>
-              <PixelTag className="text-ink-soft">{String(r.score)}</PixelTag>
-            </li>
-          ))}
-        </ol>
+        <Board className="p-2">
+          <ol className="flex flex-col">
+            {rows.map((r) => (
+              <li
+                key={r.player}
+                className={cn(
+                  'flex min-h-12 items-center gap-3 rounded-control px-3 font-sign text-20',
+                  r.player === room?.you && 'bg-turmeric-soft',
+                )}
+              >
+                <span dir="ltr" className={cn('w-7 text-center', r.rank === 1 ? 'text-brass-deep' : 'text-ink-faint')}>
+                  {r.rank === 1 ? <Crown aria-label="الأول" className="mx-auto size-5" /> : String(r.rank ?? '-')}
+                </span>
+                <span className="flex-1 truncate">{nameOf(r.player)}</span>
+                <span dir="ltr" className="text-sumac">
+                  {String(r.score)}
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Board>
       )}
-      <Button size="lg" onClick={() => { realtime.close() }}>
+      <Button size="xl" className="mt-auto" onClick={() => { realtime.close() }}>
         <DoorOpen />
         رجوع للغرفة
       </Button>

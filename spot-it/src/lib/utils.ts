@@ -26,7 +26,9 @@ const twMerge = extendTailwindMerge({
         'text-28',
         'text-32',
         'text-40',
+        'text-48',
         'text-56',
+        'text-64',
         'text-72',
       ],
     },
@@ -37,7 +39,7 @@ export function cn(...inputs: ClassValue[]): string {
   return twMerge(clsx(inputs))
 }
 
-/** Arabic with Latin numerals — scores read «12», not «١٢», beside the pixel face. */
+/** Arabic with Latin numerals — counts read «12», not «١٢», as on a price tag. */
 export const LOCALE = 'ar-IQ-u-nu-latn'
 
 const numberFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 })

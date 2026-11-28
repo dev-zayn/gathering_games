@@ -63,7 +63,7 @@ function claim(s: State, ctx: Ctx, me: string, raw: Record<string, unknown>): St
   const target = typeof raw.target === 'string' ? raw.target : null
   const seen = Array.isArray(raw.seen) ? raw.seen.filter((x): x is number => Number.isInteger(x)) : []
   if (typeof symbol !== 'number' || !Number.isInteger(symbol)) return refuse('حركة مو صحيحة')
-  if (s.mode === 'potato' && top(s, me) === null) return refuse('ما عندك ورق هالجولة')
+  if (s.mode === 'potato' && top(s, me) === null) return refuse('ما عندك صواني هالجولة')
   const cards = involved(s, me, target)
   if (!cards) return refuse('سبقوك عليها')
 

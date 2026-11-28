@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Loader2, Trophy } from 'lucide-react'
 import type { OnlineGameId } from '@shared/games'
-import { PixelTag } from '@/components/game/PixelTag'
 import { AppShell } from '@/components/layout/AppShell'
+import { Awning } from '@/components/souq/Awning'
+import { Tag } from '@/components/souq/Tag'
 import { Button } from '@/components/ui/button'
-import { GAME } from '@/features/arcade/data/games'
 import { SprintScreen } from '@/features/sprint/components/SprintScreen'
 import { scrollToTop } from '@/features/sprint/lib/format'
 import { useHostBar } from '@/hooks/use-host-bar'
@@ -12,92 +12,102 @@ import { joinRound, realtime } from '@/lib/realtime/connection'
 import { useRoom } from '../hooks/use-room'
 import { ConnectionPill } from './ConnectionPill'
 import { FrontDoor } from './FrontDoor'
-import { GameDoor } from './GameDoor'
 import { GameLobby } from './GameLobby'
-import { LeaveKey } from './LeaveKey'
 import { GamePlay } from './GamePlay'
+import { LeaveKey } from './LeaveKey'
 import { MatchBanner } from './MatchBanner'
 import { PlayerList } from './PlayerList'
 import { RoundOver } from './RoundOver'
 import { TurnAlert } from './TurnAlert'
 
 /**
- * One round of an online game in گعدة's room: the host's setup (the game's
- * own options), the game, and the round's end. The room itself — the code,
- * who joins, the start and the results — is the app's.
+ * One round of لگطها in گعدة's room: the host's pick of a mini-game, the
+ * stall, and the round's end. The room itself — the code, who joins, the
+ * start and the results — is the app's. Outside a room, the front door (a
+ * title screen of its own), and from it ضد الساعة on this phone alone.
  */
 export function RoomScreen({ game }: { game: OnlineGameId }) {
   const { room, phase, status, results, isHost, clockOffset, match } = useRoom()
-  const info = GAME
   // ضد الساعة: a run on this phone alone, in the front door's place.
   const [solo, setSolo] = useState(false)
   const sprinting = solo && phase === 'no-room'
   // In play the game has the whole screen, under its own navigation.
-  const immersive = (phase === 'live' && !!room && room.stage !== 'lobby') || sprinting
-  useHostBar(!immersive)
+  const playing = phase === 'live' && !!room && room.stage !== 'lobby'
+  useHostBar(!(playing || sprinting))
 
   useEffect(() => {
     void joinRound(game)
   }, [game])
 
+  if (phase === 'no-room' && !sprinting) {
+    return (
+      <AppShell>
+        <FrontDoor
+          onSolo={() => {
+            scrollToTop()
+            setSolo(true)
+          }}
+        />
+      </AppShell>
+    )
+  }
+
   return (
     <AppShell>
       <TurnAlert />
-      <div className="flex flex-1 flex-col gap-4 px-4 pt-safe-4 pb-safe-8 pixel-grid">
-        {/* A run has its own way back to the door, so no second ✕ over it. */}
-        {!sprinting && (
-          <div className="flex items-center justify-between gap-3">
-            {phase === 'no-room' ? <span /> : <ConnectionPill status={status} />}
-            {room && <PixelTag className="text-coin">{`ROOM ${room.code}`}</PixelTag>}
-            {immersive && <LeaveKey />}
-          </div>
-        )}
-
-        {match && phase !== 'no-room' && <MatchBanner match={match} room={room} />}
-
-        {phase === 'booting' || phase === 'waiting' ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3">
-            <Loader2 aria-label="جاري الاتصال" className="size-8 animate-spin text-neon" />
-            {phase === 'waiting' && (
-              <p className="font-display text-15 font-bold text-ink-soft">ننتظر موبايل صاحب الغرفة…</p>
-            )}
-          </div>
-        ) : sprinting ? (
+      <div className="jute-ground flex flex-1 flex-col gap-4 px-4 pb-safe-6">
+        {sprinting ? (
           <SprintScreen
             onExit={() => {
               setSolo(false)
             }}
           />
-        ) : phase === 'no-room' ? (
-          <FrontDoor game={info}>
-            <GameDoor
-              onSolo={() => {
-                scrollToTop()
-                setSolo(true)
-              }}
+        ) : playing ? (
+          <>
+            <GamePlay
+              room={room}
+              isHost={isHost}
+              clockOffset={clockOffset}
+              aside={
+                <>
+                  <ConnectionPill status={status} />
+                  <LeaveKey />
+                </>
+              }
             />
-          </FrontDoor>
-        ) : phase === 'ended' ? (
-          <RoundOver room={room} results={results} />
-        ) : room?.stage === 'lobby' ? (
-          <>
-            <PlayerList room={room} />
-            <GameLobby room={room} isHost={isHost} />
-          </>
-        ) : room ? (
-          <>
-            <GamePlay room={room} isHost={isHost} clockOffset={clockOffset} />
+            {match && <MatchBanner match={match} room={room} />}
             {/* Once the mini-game is decided its own key shows the results. */}
             {isHost && room.view?.phase !== 'over' && (
-              <div className="mt-auto flex flex-col gap-1 pt-4">
-                <Button variant="ghost" size="sm" className="text-ink-faint" onClick={() => void realtime.askToFinish()}>
-                  <Trophy />
-                  إنهاء الجولة وعرض النتائج
-                </Button>
-              </div>
+              <Button variant="ghost" size="sm" className="mt-auto self-center text-ink-soft" onClick={() => void realtime.askToFinish()}>
+                <Trophy />
+                إنهاء الجولة وعرض النتائج
+              </Button>
             )}
           </>
-        ) : null}
+        ) : (
+          <>
+            <Awning>
+              {room && <Tag tone="turmeric">{`الغرفة ${room.code}`}</Tag>}
+              <span className="ms-auto">
+                <ConnectionPill status={status} />
+              </span>
+            </Awning>
+            {match && <MatchBanner match={match} room={room} />}
+            {phase === 'booting' || phase === 'waiting' ? (
+              <div className="flex flex-1 flex-col items-center justify-center gap-3">
+                <Loader2 aria-label="جاري الاتصال" className="size-10 animate-spin text-teal-deep" />
+                {phase === 'waiting' && <p className="font-sign text-20 text-ink-soft">ننتظر موبايل صاحب الغرفة…</p>}
+              </div>
+            ) : phase === 'ended' ? (
+              <RoundOver room={room} results={results} />
+            ) : room ? (
+              <>
+                <PlayerList room={room} />
+                <GameLobby room={room} isHost={isHost} />
+              </>
+            ) : null}
+          </>
+        )}
       </div>
     </AppShell>
   )

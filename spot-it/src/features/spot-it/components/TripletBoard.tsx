@@ -1,24 +1,25 @@
+import { Tag } from '@/components/souq/Tag'
 import type { BoardProps } from '../lib/board'
 import { isUp } from '../lib/board'
 import { SpotDisc } from './SpotDisc'
 
-/** The triplet: the face-up cards in place. A symbol on three of them is the catch; tap it on any. */
+/** The triplet: copper trays laid out in the middle. A thing on three of them is the catch; tap it on any. */
 export function TripletBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
   const seen = view.grid.map((c) => c.id)
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-center text-13 text-ink-faint">لگط رمز موجود على ثلاث ورقات</p>
-      <div className="grid grid-cols-3 gap-2.5">
+    <div className="flex flex-col items-center gap-2.5">
+      <p className="text-center text-14 font-medium text-ink-soft">لگط شي موجود على ثلاث صواني</p>
+      <div className="grid w-full grid-cols-3 gap-2">
         {view.grid.map((card, i) => (
           <SpotDisc
             key={`${String(i)}-${String(card.id)}`}
             card={card}
             seed={view.seed}
             faceUp={isUp(card, now)}
-            tone="coin"
+            tone="grid"
             shake={shakeOf(card.id)}
-            label={`ورقة ${String(i + 1)}`}
-            className="animate-pixel-pop"
+            label={`صينية ${String(i + 1)}`}
+            className="animate-deal"
             dense
             onSpot={
               canTap && isUp(card, now)
@@ -31,7 +32,7 @@ export function TripletBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
           />
         ))}
       </div>
-      <span className="text-center font-display text-13 font-bold text-neon">{`جمعت ${String(view.count)} ورقة`}</span>
+      <Tag tone="turmeric" className="text-15">{`جمعت ${String(view.count)} صينية`}</Tag>
     </div>
   )
 }

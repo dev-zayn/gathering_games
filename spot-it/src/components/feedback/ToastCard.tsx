@@ -4,23 +4,23 @@ import { toast as toastApi, type Toast, type ToastVariant } from '@/lib/toast-st
 import { cn } from '@/lib/utils'
 
 const ICONS: Record<ToastVariant, { icon: LucideIcon; tone: string }> = {
-  success: { icon: CircleCheck, tone: 'text-success-soft' },
-  error: { icon: CircleAlert, tone: 'text-danger-soft' },
-  warning: { icon: TriangleAlert, tone: 'text-primary' },
-  info: { icon: Info, tone: 'text-neon-soft' },
+  success: { icon: CircleCheck, tone: 'text-pistachio-deep' },
+  error: { icon: CircleAlert, tone: 'text-sumac' },
+  warning: { icon: TriangleAlert, tone: 'text-turmeric-deep' },
+  info: { icon: Info, tone: 'text-teal-deep' },
 }
 
 interface Props {
   toast: Toast
 }
 
-/** One ink capsule: icon, message, an optional action (the «تراجع» undo). */
+/** One cream tag on its ink shadow: icon, message, an optional action (the «تراجع» undo). */
 export function ToastCard({ toast }: Props) {
   const { icon: Icon, tone } = ICONS[toast.variant]
   return (
     <div
       role={toast.variant === 'error' ? 'alert' : 'status'}
-      className="flex items-center gap-2.5 rounded-full bg-screen/92 py-1.5 ps-3.5 pe-1.5 text-white shadow-xl"
+      className="flex items-center gap-2.5 rounded-full border-2 border-ink bg-cream py-1.5 ps-3.5 pe-1.5 text-ink shadow-sticker"
     >
       <Icon aria-hidden className={cn('size-5 shrink-0', tone)} strokeWidth={2.25} />
       <p className="min-w-0 flex-1 text-13 leading-snug font-medium">{toast.message}</p>
@@ -28,7 +28,7 @@ export function ToastCard({ toast }: Props) {
         <Button
           variant="ghost"
           size="inline"
-          className="px-1.5 font-bold text-primary hover:bg-transparent"
+          className="px-1.5 text-teal-deep hover:bg-transparent"
           onClick={() => {
             toast.action?.onClick()
             toastApi.dismiss(toast.id)
@@ -41,7 +41,7 @@ export function ToastCard({ toast }: Props) {
         variant="ghost"
         size="icon"
         aria-label="إغلاق"
-        className="size-8 rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+        className="size-8 rounded-full text-ink-faint hover:bg-cream-deep hover:text-ink"
         onClick={() => {
           toastApi.dismiss(toast.id)
         }}

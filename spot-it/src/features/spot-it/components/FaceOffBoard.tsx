@@ -1,3 +1,4 @@
+import { Tag } from '@/components/souq/Tag'
 import { cn } from '@/lib/utils'
 import type { BoardProps } from '../lib/board'
 import { isUp, shared } from '../lib/board'
@@ -5,38 +6,37 @@ import { SeatCard } from './SeatCard'
 import { SpotDisc } from './SpotDisc'
 
 /**
- * The hot potato and the poisoned gift: your card (the potato) or the
- * middle card (the gift) over everyone else's. The catch is a symbol it
- * shares with another player's card: tap it on THEIR card, and the cards go
- * to them.
+ * The hot potato and the poisoned gift: your tray (the potato) or the middle
+ * tray (the gift) over everyone else's. The catch is a thing it shares with
+ * another player's tray: tap it on THEIR tray, and the cards go to them.
  */
 export function FaceOffBoard({ view, now, canTap, spot, shakeOf }: BoardProps) {
   const potato = view.mode === 'potato'
   const main = potato ? view.mine : view.center
   const live = canTap && isUp(main, now)
   // One rival sits in the middle; up to four in pairs; more in threes.
-  const cols = view.seats.length === 1 ? 'mx-auto max-w-44 grid-cols-1' : view.seats.length <= 4 ? 'grid-cols-2' : 'grid-cols-3'
+  const cols = view.seats.length === 1 ? 'mx-auto w-1/2 grid-cols-1' : view.seats.length <= 4 ? 'grid-cols-2' : 'grid-cols-3'
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <div className="flex w-full max-w-56 flex-col items-center gap-1.5">
+    <div className="flex flex-col items-center gap-2.5">
+      <div key={main?.id ?? 'none'} className="w-full max-w-48 animate-deal short:max-w-40">
         <SpotDisc
           card={main}
           seed={view.seed}
           faceUp={isUp(main, now)}
-          tone={potato ? 'neon' : 'coin'}
+          tone={potato ? 'mine' : 'pile'}
           shake={shakeOf(main?.id)}
-          label={potato ? 'ورقتك' : 'ورقة النص'}
+          label={potato ? 'صينيتك' : 'صينية النص'}
           empty={potato ? (view.dealt ? 'إنت سالم هالجولة، تفرّج' : 'تتفرج هالجولة') : 'خلص الكوم'}
         />
-        <span className={cn('font-display text-13 font-bold', potato ? 'text-neon' : 'text-coin')}>
-          {potato ? `بإيدك ${String(view.count)} ورقة` : `ورقة النص · مسموم عندك ${String(view.count)}`}
-        </span>
       </div>
-      <p className="text-center text-13 text-ink-faint">
-        {potato ? 'لگط الرمز على ورقة غيرك وانطيه ورقك' : 'لگط الرمز على ورقة واحد، والهدية تروح له'}
+      <Tag tone={potato ? 'turmeric' : 'sumac'} className="text-15">
+        {potato ? `بإيدك ${String(view.count)} صينية` : `مسموم عندك ${String(view.count)}`}
+      </Tag>
+      <p className="text-center text-14 font-medium text-ink-soft">
+        {potato ? 'لگط الشي على صينية غيرك وانطيه صوانيك' : 'لگط الشي على صينية واحد، والهدية تروح له'}
       </p>
-      <div className={cn('grid w-full gap-3', cols)}>
+      <div className={cn('grid w-full gap-x-3 gap-y-2', cols)}>
         {view.seats.map((seat) => (
           <SeatCard
             key={seat.id}

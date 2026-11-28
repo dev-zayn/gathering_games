@@ -1,0 +1,41 @@
+/* لگطها's animated art. Every loop inside an SVG is a class here, and every
+   one runs only under `.live` (on the picture or an ancestor), so a screen of
+   trays costs nothing. Transform and opacity only. `transform-box: fill-box`
+   on anything that turns round its own middle. */
+
+/* A CSS animation inside an SVG, even paused, promotes its element to a compositor
+   layer. So a picture that isn't `.live` has no animations at all: a screen of still
+   pictures costs nothing. `.art-once` (a burst, a pop) always plays. */
+.art:not(.live, .live *, .art-once) * {
+  animation: none;
+}
+.art * {
+  animation-play-state: var(--play, paused);
+}
+.live,
+.art-once {
+  --play: running;
+}
+
+/* ── The loops. A loop's frame at rest is the picture's pose, so a picture that
+   isn't `.live` (no animation at all) still looks right. ── */
+
+/* The shop sign's bulbs: one after another warms up, like a sign at dusk. */
+.sign-bulb {
+  animation: sign-bulb 2.4s ease-in-out infinite;
+}
+@keyframes sign-bulb {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* The tea's steam over the istikan on the title. */
+.steam-curl {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: steam-curl 2.8s ease-in-out infinite;
+}
+@keyframes steam-curl {
+  0%, 100% { opacity: 0.85; transform: translateY(0) scaleX(1); }
+  50% { opacity: 0.35; transform: translateY(-4px) scaleX(0.85); }
+}
