@@ -3,7 +3,8 @@
 لگطها! · QUICK EYE (`arcade.spot-it`): one party game, its own mini app in
 گعدة, 2–8 players, each on their own phone: the card game where any two
 cards share exactly one symbol, with the box's five mini-games (the tower,
-the well, the hot potato, the poisoned gift, the triplet). Built on the
+the well, the hot potato, the poisoned gift, the triplet), and ضد الساعة, a
+time attack for one on their own phone with no room. Built on the
 arcade kit (from منو أكثر واحد؟); the room is گعدة's and the host's phone runs
 the game. React 19 + Vite 8 + Tailwind v4 + shadcn (radix-nova, RTL).
 Arabic, RTL, mobile-only, retro-arcade look. See README.md.
@@ -18,8 +19,8 @@ fix to the kit lands in each game that has it.
 
 `bun run build` (`tsc -b`, then `vite build` into `dist/`), `bun run lint` and
 `bun run test` (the deck's one-shared-symbol property, the race, the five
-mini-games played out by bots, the host's table over a fake relay) must
-all be clean. Never `npm` — the lockfile is `bun.lock`.
+mini-games played out by bots, the host's table over a fake relay, ضد الساعة's
+run, record and board) must all be clean. Never `npm` — the lockfile is `bun.lock`.
 
 ## Serving
 
@@ -41,16 +42,24 @@ reorder; no name that is just «ورقة», the screens' word for a card) →
 `rules.ts` (the five mini-games: dealing, `involved` (the cards a claim
 matches across, in the order the phone's `seen` must list them), `apply`,
 the timings), `index.ts` (the engine: claims, the window, the view, `scores`
-— the mini-game's own count, negated where the fewest win) → `test/` →
+— the mini-game's own count, negated where the fewest win), `sprint.ts`
+(ضد الساعة, pure: the deal, `tapSprint`, the time, `recordRun`,
+`SPRINT_BOARD` in step with the manifest's `scores.boards`) → `test/` →
 `src/features/spot-it/`: `SpotRules` (front door, guests' lobby),
 `ModePicker` + `spot-store.ts` (the host's pick), `SpotRoom` (the round),
 `SpotDisc` (one card), `PairBoard` (tower, well), `FaceOffBoard` + `SeatCard`
 (hot potato, gift), `TripletBoard`, `CatchLine`, `SpotStandings`,
-`CountdownCover`, `FreezeCover`, `SpotOver` →
+`CountdownCover` (any face-down deal; `DealNote` over it between potato
+deals), `FreezeCover`, `SpotOver` → `src/features/sprint/` (ضد الساعة:
+`SprintDoor` on the front door, `SprintScreen` + `use-sprint` (the run),
+`SprintBoard` (the pile's `SpotDisc` over the hand's), `SprintClock`,
+`SprintOver`, `FriendsBoard`, `sprint-store.ts` (the phone's best),
+`lib/sprint-board.ts` (the platform's board)) →
 `features/room/components/GameDoor|GameLobby|GamePlay` (where the room's
 screens hand over to the game) → the cabinet in
 `features/arcade/data/games.ts` (no poster: the eye sprite stands in) → the
-manifest in `public/.well-known/` (`pace: realtime`).
+manifest in `public/.well-known/` (`pace: realtime`; `scores.boards`:
+`sprint`, `low`, 8000–900000 ms, in step with `SPRINT_BOARD`).
 
 ## Components
 
@@ -131,7 +140,20 @@ physics → framer `m.*` (never `motion.*`) under `<LazyMotion>`.
   app's Join sheet for this game), refusals in words
   (`features/room/data/room-words.ts`, إكس أو's table; `cancelled` says
   nothing). The app then puts the room's lobby in the page's place. Under
-  the keys the game shows its rules (`GameDoor` → `SpotRules`).
+  the keys the game shows ضد الساعة and its rules (`GameDoor` →
+  `SprintDoor`, `SpotRules`).
+- ضد الساعة (README "Time attack") is the one game played in a page with no
+  room: «ضد الساعة» on the front door puts `SprintScreen` in the door's
+  place (`RoomScreen`'s `solo`, the app's bar hidden, its own «رجوع للباب»).
+  The run is the phone's alone: its own clock (`Date.now()`), no relay, no
+  table, nothing in `realtime`. A finished run records the phone's best
+  (`sprintBest`, `StorageKeys.sprintBest`) at once; then, only when the
+  bridge has `scores` (`scoresOf()`: an older app and a plain browser have
+  none, and it never throws), `sendSprint` submits the time to board
+  `sprint` (never one outside `SPRINT_BOARD`'s bounds: the platform refuses
+  it) and reads `scores.board('sprint')`. Nothing waits on either and no
+  refusal is shown; the friends' board appears when it arrives, and not at
+  all with nobody but the player on it.
 - Tournaments (`../../gathering/docs/TOURNAMENTS.md`): in an app that has
   them (`snapshot.tournaments`: the bridge's `tournament` is there), the
   front door also offers a tournament of this game (`TournamentDoor`: «سوّي
@@ -145,4 +167,7 @@ physics → framer `m.*` (never `motion.*`) under `<LazyMotion>`.
   `tournament.open()`. Each round is counted by the app as it closes, so the
   store reads the match again 1.5 s after `ended`.
 - In a plain browser, `?dev&name=…` in several tabs plays one room across
-  them (`lib/gathering/dev-bridge.ts`): `bun run dev`.
+  them (`lib/gathering/dev-bridge.ts`): `bun run dev`. `?dev&door` opens
+  the front door as in گعدة (room and tournament keys answer `cancelled`).
+  Either way the stand-in has `scores` (`dev-scores.ts`: the tab's bests in
+  memory, three made-up friends, answers 600 ms late).

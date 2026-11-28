@@ -94,6 +94,40 @@ export interface TournamentApi {
   join: (opts?: { code?: string }) => Promise<{ id: string; code: string }>
 }
 
+/** A score sent to one of the game's boards (gathering/docs/SCORES.md): the player's best after it. */
+export interface ScoreSent {
+  board: string
+  score: number
+  best: number
+  newBest: boolean
+  plays: number
+}
+
+/** One line of a friends' board: the player or a friend, ranked by best in the board's order. */
+export interface BoardEntry {
+  id: string
+  nickname: string
+  avatarUrl: string | null
+  rank: number
+  best: number
+  plays: number
+  you: boolean
+}
+
+export interface ScoreBoard {
+  board: string
+  order: 'high' | 'low'
+  entries: BoardEntry[]
+}
+
+/** The solo boards the manifest's `scores.boards` declares, inside a room or outside one alike. */
+export interface ScoresApi {
+  /** Rejects with a bare code: `invalid_fields` (unknown board, out of bounds), `not_found`, `too_many_requests`, `failed`. */
+  submit: (opts: { board: string; score: number }) => Promise<ScoreSent>
+  /** The player and their friends with a score on the board, ranked. Rejects `not_found`, `failed`. */
+  board: (board: string) => Promise<ScoreBoard>
+}
+
 /** The app's own sounds (GAME_BRIDGE.md `playSound`): silent while the player has muted the app. */
 export type SoundId = 'tap' | 'tick' | 'join' | 'leave' | 'win' | 'lose' | 'countdown'
 
@@ -101,6 +135,8 @@ export interface Gathering {
   room: RoomApi
   /** Absent in an app from before tournaments. */
   tournament?: TournamentApi
+  /** Absent in an app from before scores, as is `gathering` in a plain browser: read it through `scoresOf`. */
+  scores?: ScoresApi
   player: { me: () => Promise<Player | null> }
   haptic: (type?: 'light' | 'medium' | 'heavy' | 'selection' | 'vibrate') => void
   playSound: (id: SoundId) => void
@@ -164,6 +200,22 @@ export function codeOf(e: unknown): string {
     return (e as { code: string }).code
   }
   return String(e)
+}
+
+/**
+ * The app's solo boards when it has them; undefined in an app from before
+ * scores, in a plain browser, or on anything not shaped like them. Never
+ * throws: a game without them keeps its best on the phone and says nothing.
+ */
+export function scoresOf(g: Gathering | null): ScoresApi | undefined {
+  try {
+    const s: unknown = g?.scores
+    if (typeof s !== 'object' || s === null) return undefined
+    const api = s as Partial<ScoresApi>
+    return typeof api.submit === 'function' && typeof api.board === 'function' ? (s as ScoresApi) : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /** The bridge if it has arrived, for fire-and-forget calls. */

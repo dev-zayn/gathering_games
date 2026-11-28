@@ -26,5 +26,15 @@
     "rejoin": true,
     "spectators": false,
     "chat": false
+  },
+  "scores": {
+    "boards": [
+      {
+        "id": "sprint",
+        "order": "low",
+        "min": 8000,
+        "max": 900000
+      }
+    ]
   }
 }

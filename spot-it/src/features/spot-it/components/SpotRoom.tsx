@@ -7,6 +7,7 @@ import { useSpot } from '../hooks/use-spot'
 import type { BoardProps } from '../lib/board'
 import { CatchLine } from './CatchLine'
 import { CountdownCover } from './CountdownCover'
+import { DealNote } from './DealNote'
 import { FaceOffBoard } from './FaceOffBoard'
 import { FreezeCover } from './FreezeCover'
 import { PairBoard } from './PairBoard'
@@ -61,7 +62,11 @@ export function SpotRoom({ room, isHost, clockOffset }: Props) {
             ) : (
               <FaceOffBoard {...board} />
             )}
-            {view.phase === 'countdown' && <CountdownCover view={view} clockOffset={clockOffset} />}
+            {view.phase === 'countdown' && (
+              <CountdownCover until={view.until} clockOffset={clockOffset}>
+                <DealNote view={view} />
+              </CountdownCover>
+            )}
             {view.phase === 'play' && frozen && <FreezeCover until={view.frozenUntil} clockOffset={clockOffset} />}
           </div>
           {!view.dealt && <p className="text-center text-13 text-ink-faint">دخلت بعد التوزيع: تفرّج هالجولة، وبالجاية تلعب.</p>}

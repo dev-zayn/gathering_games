@@ -4,7 +4,8 @@ A speed-matching party game for گعدة (`arcade.spot-it`), 2–8 players, ever
 one on **their own phone** in one of گعدة's rooms. Arabic-first (RTL),
 mobile-only. The well-known card game where any two cards share exactly one
 symbol (rules: https://officialgamerules.org/game-rules/spot-it/), with the
-box's five mini-games. Built on the same kit as the other arcade games in
+box's five mini-games, and **ضد الساعة**, a time attack for one player on
+their own phone with no room. Built on the same kit as the other arcade games in
 `gathering_games/`, as a project of its own.
 
 ## The game
@@ -31,6 +32,38 @@ box's five mini-games. Built on the same kit as the other arcade games in
   count, below zero where the fewest win; گعدة ranks them. The box's
   tournament points (+5, +10, −20…) are left out: گعدة's tournaments already
   score each round by place.
+
+## ضد الساعة · Time attack (one player)
+
+The front door's «ضد الساعة» key (card «العب لحالك», under the room's keys)
+plays on this phone alone: no room, no relay, so it works in a plain browser
+and inside گعدة outside a room alike.
+
+- **The deal**: a fresh shuffle of the 57 each run, 21 dealt: one into your
+  hand, twenty on the pile. The same 3 · 2 · 1 face down as a round
+  (`COUNTDOWN_MS`), then the clock starts.
+- **A catch**: the symbol your card shares with the pile's (tapped on either
+  card, as the tower takes it) takes the pile's card into your hand and turns
+  up the next. Any two cards share exactly one symbol, so there is always
+  one.
+- **A miss** freezes you for 2 s (`FREEZE_MS`, the room's `FreezeCover`),
+  and the clock keeps running.
+- **The score** is the time from the go to the twentieth card, in ms, shown as
+  seconds and tenths (cut, as a stopwatch cuts). The end shows it against the
+  phone's best («رقم جديد!», «ما كسرت رقمك», «أول وقت إلك!»), the run's misses,
+  «مرة ثانية» (a new shuffle) and «رجوع» (the front door).
+- **The phone's best** is kept in localStorage (`arcade.spot-it.sprint.v1`),
+  whatever the app has.
+- **The platform's board** (`../../gathering/docs/SCORES.md`): the manifest
+  declares `scores.boards: [{ id: "sprint", order: "low", min: 8000, max:
+  900000 }]` (8 s is 400 ms a card, past anyone's eye; 15 minutes is a
+  phone left on the table). In an app whose bridge has `gathering.scores`,
+  the end then sends the time (`scores.submit`, only when inside the bounds)
+  and reads `scores.board('sprint')`: the player and their friends, the
+  first five and the player under them when further down, «أنت» on their
+  row. The end screen never waits on it and never shows a refusal; with no
+  friends on the board, or no `gathering.scores` (an older app, a browser),
+  it shows nothing more.
 
 ## A fair race over Wi-Fi
 
@@ -76,33 +109,35 @@ host's phone                         گعدة relay                 other phones
   leaves the room ends a round under way.
 - Tournaments: the game seats two, so its front door offers both formats
   (`tournament.create()` without a format: the app's sheet asks).
+- Under them, «ضد الساعة» for one (above), then the rules.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
 | `bun install` | the dependencies (never `npm`) |
-| `bun run dev` | Vite; open `http://localhost:5173/?dev&name=P1` in several tabs to play one room across them |
+| `bun run dev` | Vite; open `http://localhost:5173/?dev&name=P1` in several tabs to play one room across them; `?dev&door` the front door as in گعدة (its room and tournament keys answer «cancelled»), with a stand-in `scores` (the tab's bests in memory, three made-up friends); with no `?dev`, the front door outside the app, where ضد الساعة plays without a board |
 | `bun run build` | `tsc -b`, then the page into `dist/` (the manifest included) |
 | `bun run lint` | ESLint (strict, type-checked) |
-| `bun run test` | the deck, the race, all five mini-games played out by bots, and the host's table over a fake relay |
+| `bun run test` | the deck, the race, all five mini-games played out by bots, the host's table over a fake relay, and ضد الساعة (the deal, the catch, the freeze, the finish, the record, the board) |
 | `bun run fonts` | re-download the self-hosted fonts into `src/fonts/` |
 
 ## Project structure
 
 ```
-engine/                 the rules, run on the host's phone
+engine/                 the rules: a round's, run on the host's phone; ضد الساعة's, on the player's
 ├── engine.ts           the engine contract + helpers
-└── games/spot-it/      deck (the plane), rules (the five mini-games), index (claims, the window, the view)
+└── games/spot-it/      deck (the plane), rules (the five mini-games), index (claims, the window, the view), sprint (ضد الساعة, its board's bounds)
 shared/                 the view, the options, the 57 symbols
 src/
-├── lib/gathering/      bridge, table (the host's room), mailer, wire, host-clock, dev-bridge
+├── lib/gathering/      bridge, table (the host's room), mailer, wire, host-clock, dev-bridge, dev-scores
 ├── lib/realtime/       the store the screens read (useRealtime / realtime.*)
 ├── features/room/      the round's screen: front door, setup, play, round over
 ├── features/spot-it/   the mini-game picker, the cards, the boards
+├── features/sprint/    ضد الساعة: the door's card, the run, the end, the friends' board, the phone's best
 └── features/arcade/    the loading screen (the eye sprite stands in for a poster), the cabinet
-public/.well-known/     the manifest, copied into dist/
-test/                   spot-it.test.ts, table.test.ts
+public/.well-known/     the manifest (with the `sprint` board), copied into dist/
+test/                   spot-it.test.ts, table.test.ts, sprint.test.ts
 art/icon.png            the store tile (the registry keeps its copy under the api's FILES_DIR; re-upload after a wipe: PUT /v1/admin/games/arcade.spot-it/icon)
 ```
 

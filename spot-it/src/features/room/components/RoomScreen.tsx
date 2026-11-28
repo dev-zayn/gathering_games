@@ -1,10 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Loader2, Trophy } from 'lucide-react'
 import type { OnlineGameId } from '@shared/games'
 import { PixelTag } from '@/components/game/PixelTag'
 import { AppShell } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/button'
 import { GAME } from '@/features/arcade/data/games'
+import { SprintScreen } from '@/features/sprint/components/SprintScreen'
+import { scrollToTop } from '@/features/sprint/lib/format'
 import { useHostBar } from '@/hooks/use-host-bar'
 import { joinRound, realtime } from '@/lib/realtime/connection'
 import { useRoom } from '../hooks/use-room'
@@ -27,8 +29,11 @@ import { TurnAlert } from './TurnAlert'
 export function RoomScreen({ game }: { game: OnlineGameId }) {
   const { room, phase, status, results, isHost, clockOffset, match } = useRoom()
   const info = GAME
+  // ضد الساعة: a run on this phone alone, in the front door's place.
+  const [solo, setSolo] = useState(false)
+  const sprinting = solo && phase === 'no-room'
   // In play the game has the whole screen, under its own navigation.
-  const immersive = phase === 'live' && !!room && room.stage !== 'lobby'
+  const immersive = (phase === 'live' && !!room && room.stage !== 'lobby') || sprinting
   useHostBar(!immersive)
 
   useEffect(() => {
@@ -39,11 +44,14 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
     <AppShell>
       <TurnAlert />
       <div className="flex flex-1 flex-col gap-4 px-4 pt-safe-4 pb-safe-8 pixel-grid">
-        <div className="flex items-center justify-between gap-3">
-          {phase === 'no-room' ? <span /> : <ConnectionPill status={status} />}
-          {room && <PixelTag className="text-coin">{`ROOM ${room.code}`}</PixelTag>}
-          {immersive && <LeaveKey />}
-        </div>
+        {/* A run has its own way back to the door, so no second ✕ over it. */}
+        {!sprinting && (
+          <div className="flex items-center justify-between gap-3">
+            {phase === 'no-room' ? <span /> : <ConnectionPill status={status} />}
+            {room && <PixelTag className="text-coin">{`ROOM ${room.code}`}</PixelTag>}
+            {immersive && <LeaveKey />}
+          </div>
+        )}
 
         {match && phase !== 'no-room' && <MatchBanner match={match} room={room} />}
 
@@ -54,9 +62,20 @@ export function RoomScreen({ game }: { game: OnlineGameId }) {
               <p className="font-display text-15 font-bold text-ink-soft">ننتظر موبايل صاحب الغرفة…</p>
             )}
           </div>
+        ) : sprinting ? (
+          <SprintScreen
+            onExit={() => {
+              setSolo(false)
+            }}
+          />
         ) : phase === 'no-room' ? (
           <FrontDoor game={info}>
-            <GameDoor />
+            <GameDoor
+              onSolo={() => {
+                scrollToTop()
+                setSolo(true)
+              }}
+            />
           </FrontDoor>
         ) : phase === 'ended' ? (
           <RoundOver room={room} results={results} />

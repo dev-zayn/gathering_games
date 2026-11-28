@@ -6,4 +6,6 @@
 export const StorageKeys = {
   /** لگطها: the mini-game the host last picked. */
   spotOptions: 'arcade.spot-it.options.v1',
+  /** ضد الساعة: this phone's best time, `{ best: ms | null }`. */
+  sprintBest: 'arcade.spot-it.sprint.v1',
 } as const
