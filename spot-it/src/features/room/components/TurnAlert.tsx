@@ -29,7 +29,7 @@ export function TurnAlert() {
         realtime.dismissTurn()
       }}
       aria-live="assertive"
-      className="fixed inset-x-0 top-0 z-80 flex justify-center px-3 pt-safe-3"
+      className="fixed inset-x-0 top-0 z-80 flex w-full justify-center px-3 pt-safe-3"
     >
       <span className="tin flex w-full max-w-md animate-slap items-center gap-3 rounded-card px-4 py-3.5 text-ink">
         <BellRing aria-hidden className="size-7 shrink-0 animate-shake text-sumac" />

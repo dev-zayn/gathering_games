@@ -52,7 +52,8 @@ export function TitleScreen({ onLift, onDone }: { onLift: () => void; onDone: ()
       aria-label="دوس حتى تبدي"
       onClick={tap}
       className={cn(
-        'fixed inset-0 z-70 flex flex-col overflow-hidden px-4 jute-ground transition-[translate,opacity] duration-500 ease-in-cubic',
+        // A button does not stretch to its insets in Safari (iOS's web view): its size is said outright.
+        'fixed inset-0 z-70 flex h-full w-full flex-col overflow-hidden px-4 jute-ground transition-[translate,opacity] duration-500 ease-in-cubic',
         step === 'leaving' && '-translate-y-full opacity-0',
       )}
     >
