@@ -4,7 +4,8 @@
 // host. The tabs talk over a BroadcastChannel with the relay's rules: a
 // message to the room comes back to its sender, one with `to` reaches that
 // tab alone. Never used inside the app (bridge.ts asks for it only when the
-// app's channel is missing).
+// app's channel is missing). `&door`: the page opened outside a room, the
+// front door with the app's room and tournament keys (they answer `cancelled`).
 
 import type { Gathering, Member, Result, RoomEvents } from './bridge'
 
@@ -38,7 +39,10 @@ export function devBridge(): Gathering {
   const channel = new BroadcastChannel(`arcade-dev:${location.pathname}`)
   const id = sessionValue('arcade.dev.id', () => `dev_${Math.random().toString(36).slice(2, 8)}`)
   const joinedAt = Number(sessionValue('arcade.dev.joined', () => String(Date.now())))
-  const name = new URLSearchParams(location.search).get('name') || `لاعب ${id.slice(-3)}`
+  const params = new URLSearchParams(location.search)
+  const name = params.get('name') || `لاعب ${id.slice(-3)}`
+  const door = params.has('door')
+  const cancelled = () => Promise.reject(new Error('cancelled'))
   const peers = new Map<string, Presence>()
   const handlers = new Map<string, Set<(detail: never) => void>>()
   let lastMembers = ''
@@ -107,7 +111,7 @@ export function devBridge(): Gathering {
             resolve({
               id: 'room_dev',
               code: 'DEV123',
-              status: 'playing',
+              status: door ? 'lobby' : 'playing',
               round: 1,
               you: { role: seat === 0 ? 'host' : 'player', seat },
             })
@@ -115,8 +119,8 @@ export function devBridge(): Gathering {
         }),
       members: () => Promise.resolve(members()),
       // The tabs are always at one table: there is no other room to make or join.
-      create: () => Promise.reject(new Error('in_room')),
-      join: () => Promise.reject(new Error('in_room')),
+      create: () => (door ? cancelled() : Promise.reject(new Error('in_room'))),
+      join: () => (door ? cancelled() : Promise.reject(new Error('in_room'))),
       send(data, opts) {
         const packet: Packet = { t: 'msg', from: id, data, to: opts?.to }
         channel.postMessage(packet)
@@ -134,6 +138,7 @@ export function devBridge(): Gathering {
         handlers.set(event, set)
       },
     },
+    tournament: door ? { current: () => Promise.resolve(null), open: cancelled, create: cancelled, join: cancelled } : undefined,
     player: { me: () => Promise.resolve({ id, nickname: name }) },
     haptic: () => undefined,
     playSound: () => undefined,

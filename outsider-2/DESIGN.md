@@ -60,6 +60,16 @@ Phone portrait, 360–430 wide, 640–932 high, RTL, `dir="rtl"` on the page. Th
 rug and the seats are placed by numbers, so the stage is `dir="ltr"` inside.
 Western digits. Tap targets ≥ 44 px. Respect `useReducedMotion`.
 
+The front door (outside a room) is a game's title screen on one screen, no
+scroll at 360×640 (`short:` draws its pictures smaller under 720 px high): a
+hello and round keys for the rules and the sound, the logo slapped down over an
+indigo ribbon, four round a little rug with the hand's category by the tray,
+three cards with the word and one «؟», the mask flying to a new outsider every
+few seconds (a tap deals the next), then the ways in where the thumb is: one
+saffron key («العب ويّا ربعك» in گعدة, the rules outside it) and paper tiles
+(the set-up, a league or the rules), each opening a sheet. It rises in as the
+title lifts. Two `live` pictures there: the logo and the outsider's face.
+
 Layers, back to front (fixed, full screen):
 - z-0 `Stage`: the floor, the rug, the tray, the seats round it (this phone's
   seat at the bottom, the others round the rug in the order of play).

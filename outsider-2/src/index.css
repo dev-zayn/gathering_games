@@ -10,6 +10,8 @@
 /* One theme ships: an afternoon in the living room. Pinning the variant to a
    class nobody sets keeps the shadcn primitives' `dark:` utilities inert. */
 @custom-variant dark (&:is(.dark *));
+/* A short phone, or the page under the app's bar: the front door draws its pictures smaller. */
+@custom-variant short (@media (max-height: 720px));
 
 :root {
   /* برا السالفة's palette: the cream floor tiles, the red rug, cut-paper
@@ -418,6 +420,14 @@
   box-shadow:
     0 6px 0 var(--ink),
     0 22px 40px -18px rgb(42 26 20 / 0.55);
+}
+/* A paper ribbon's swallow-tailed ends. */
+@utility ribbon-cut {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.75rem) 50%, 100% 100%, 0 100%, 0.75rem 50%);
+}
+/* A cut shape's hard ink shadow, following its edge (a box shadow is clipped with it). */
+@utility drop-sticker {
+  filter: drop-shadow(0 3px 0 var(--ink));
 }
 /* A sheet never covers the whole screen: the top of the room stays in sight. */
 @utility max-h-sheet {

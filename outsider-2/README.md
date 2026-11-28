@@ -47,7 +47,7 @@ host who leaves ends a round under way (the kit's rule).
 | Command | What it does |
 | --- | --- |
 | `bun install` | the dependencies (never `npm`) |
-| `bun run dev` | Vite; `http://localhost:5173/?dev&name=علي` in three to twelve tabs plays one room across them; without `?dev`, the front door |
+| `bun run dev` | Vite; `http://localhost:5173/?dev&name=علي` in three to twelve tabs plays one room across them; `?dev&door` the front door as in گعدة (its room and tournament keys answer «cancelled»); without `?dev`, the front door outside the app |
 | `bun run build` | `tsc -b`, then the page into `dist/` |
 | `bun run lint` | ESLint (strict, type-checked) |
 | `bun run test` | the rules by hand, two hundred random games with every screen replayed at every step, the host's table |

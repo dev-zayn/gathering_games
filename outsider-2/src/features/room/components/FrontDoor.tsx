@@ -1,99 +1,83 @@
-import { useState, type ReactNode } from 'react'
-import { LogIn, Users } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
-import { Logo } from '@/features/salfa/art'
-import { Face } from '@/features/salfa/art/faces/Face'
-import { GAME } from '@/features/salfa/data/game'
-import { realtime, useRealtime } from '@/lib/realtime/connection'
-import { cn } from '@/lib/utils'
-import { roomWords } from '../data/room-words'
-import { TournamentDoor } from './TournamentDoor'
+import { useState } from 'react'
+import { AnimatePresence, m, useReducedMotion } from 'framer-motion'
+import { useIntroOpen } from '@/features/intro/intro-store'
+import { Crown, Magnifier, TeaTray } from '@/features/salfa/art'
+import { DoorBar } from '@/features/salfa/door/DoorBar'
+import { DoorTitle } from '@/features/salfa/door/DoorTitle'
+import { FaceTrio } from '@/features/salfa/door/FaceTrio'
+import { MenuKey } from '@/features/salfa/door/MenuKey'
+import { ModeTile } from '@/features/salfa/door/ModeTile'
+import { RISE, STAGGER } from '@/features/salfa/door/door-motion'
+import { SetupSheet } from '@/features/salfa/door/SetupSheet'
+import { WordShowcase } from '@/features/salfa/door/WordShowcase'
+import { RulesSheet } from '@/features/salfa/sheets/RulesSheet'
+import { useRealtime } from '@/lib/realtime/connection'
+import { FriendsSheet } from './FriendsSheet'
+import { TournamentSheet } from './TournamentSheet'
 
-const CAST = [0, 3, 4, 8, 9, 10] as const
+type DoorSheet = 'friends' | 'setup' | 'tournament' | 'rules'
 
 /**
- * The game opened on its own, outside a room: the name in its bubble, a few
- * faces of the cast, the way into a room with friends («العب ويّا ربعك» makes
- * one with this phone as host, «انضم لغرفة» opens گعدة's Join sheet), a league
- * when the app has them, then the game's own part (`children`): the set-up and
- * the rules. Outside the app the rooms are shut.
+ * The game opened on its own, outside a room: a game's title screen, one screen with no scroll.
+ * The logo over its ribbon, the game in one picture (four round the rug, one of them outside
+ * the talk), then the ways in where the thumb is: one big key for a room with friends, and
+ * tiles for the set-up and a league (the rules, in an app without tournaments). Each opens a
+ * sheet. Outside گعدة the rooms are shut, so the big key is the rules.
  */
-export function FrontDoor({ children }: { children?: ReactNode }) {
+export function FrontDoor() {
   const { me, inApp, tournaments } = useRealtime()
-  const [busy, setBusy] = useState(false)
-  const [friendsOnly, setFriendsOnly] = useState(false)
-  const [line, setLine] = useState<{ text: string; refused: boolean } | null>(null)
-
-  const enter = async (kind: 'create' | 'join') => {
-    setBusy(true)
-    setLine(kind === 'create' ? { text: 'دا نسوّي الغرفة…', refused: false } : null)
-    try {
-      const code = await realtime.enter(kind, friendsOnly ? 'friends' : 'private')
-      setLine({ text: `الغرفة ${code} جاهزة.`, refused: false })
-    } catch (e) {
-      setBusy(false)
-      const code = e instanceof Error ? e.message : ''
-      setLine(code === 'cancelled' ? null : { text: roomWords(code), refused: true })
-    }
+  const open = useIntroOpen()
+  const still = useReducedMotion()
+  const [sheet, setSheet] = useState<DoorSheet | null>(null)
+  const show = (s: DoorSheet) => () => {
+    setSheet(s)
+  }
+  const close = () => {
+    setSheet(null)
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <header className="relative flex flex-col items-center gap-2 px-4 pt-3 pb-1 text-center">
-        <Logo className="live w-60" />
-        <div dir="ltr" className="flex justify-center -space-x-3">
-          {CAST.map((look, i) => (
-            <span key={look} className="size-12 animate-rise-in overflow-hidden rounded-full border-[2.5px] border-ink bg-paper shadow-sticker-sm" style={{ animationDelay: `${String(i * 70)}ms` }}>
-              <Face look={look} mood={i === 2 ? 'sweat' : 'happy'} className="size-full" />
-            </span>
-          ))}
-        </div>
-        {me && <p className="font-display text-18 text-ink">{`هلا ${me.nickname}`}</p>}
-        <p className="max-w-80 text-14 leading-relaxed text-ink-soft">{GAME.tagline}</p>
-        <p className="text-12 text-ink-faint">{GAME.players}</p>
-      </header>
+    <>
+      <m.div
+        variants={STAGGER}
+        initial={still ? false : 'out'}
+        animate={open || still ? 'in' : 'out'}
+        className="flex min-h-dvh flex-1 flex-col px-4 pt-safe-2 pb-safe-4 sm:min-h-0"
+      >
+        <DoorBar name={me?.nickname ?? null} onRules={show('rules')} />
+        <DoorTitle />
+        <WordShowcase open={open} />
 
-      {inApp && (
-        <section aria-labelledby="room-door" className="flex flex-col gap-3 rounded-card border-[2.5px] border-ink paper-grain p-4 shadow-sticker">
-          <h2 id="room-door" className="font-display text-18 text-ink">
-            ويّا ربعك
-          </h2>
-          <Button size="xl" disabled={busy} onClick={() => void enter('create')}>
-            <Users />
-            العب ويّا ربعك
-          </Button>
-          <Button size="lg" variant="paper" disabled={busy} onClick={() => void enter('join')}>
-            <LogIn />
-            انضم لغرفة
-          </Button>
-          <div className="flex min-h-11 items-center gap-3">
-            <Checkbox
-              id="friends-only"
-              checked={friendsOnly}
-              disabled={busy}
-              onCheckedChange={(v) => {
-                setFriendsOnly(v === true)
-              }}
-            />
-            <Label htmlFor="friends-only" className="text-14 font-normal text-ink-soft">
-              الغرفة لأصدقائي بس
-            </Label>
-          </div>
-          {line && (
-            <p role="status" aria-live="polite" className={cn('text-center text-14 font-semibold', line.refused ? 'text-pome' : 'text-mint-deep')}>
-              {line.text}
-            </p>
+        <nav aria-label="شلون تلعب" className="flex flex-col">
+          {inApp ? (
+            <>
+              <MenuKey title="العب ويّا ربعك" note="من 3 لـ 12، كل واحد بموبايله" art={<FaceTrio />} onClick={show('friends')} />
+              <div className="grid grid-cols-2 gap-3">
+                <ModeTile title="رتّب الگعدة" note="السوالف، الأدوار، والأسئلة" art={<TeaTray className="size-full" />} onClick={show('setup')} />
+                {tournaments ? (
+                  <ModeTile title="دوري الشلة" note="كم جولة، واللقب لواحد" art={<Crown className="size-full" />} onClick={show('tournament')} />
+                ) : (
+                  <ModeTile title="شلون نلعب" note="تتعلمها بدقيقة" art={<Magnifier className="size-full" />} onClick={show('rules')} />
+                )}
+              </div>
+            </>
+          ) : (
+            <MenuKey title="شلون نلعب" note="تتعلمها بدقيقة" art={<Magnifier className="size-22" />} onClick={show('rules')} />
           )}
-        </section>
-      )}
+        </nav>
+        {!inApp && (
+          <m.p variants={RISE} className="pt-4 text-center text-12 text-ink-faint">
+            الغرف والبطولات تشتغل داخل تطبيق گعدة.
+          </m.p>
+        )}
+      </m.div>
 
-      {inApp && tournaments && <TournamentDoor />}
-
-      {children}
-
-      {!inApp && <p className="text-center text-12 text-ink-faint">الغرف والبطولات تشتغل داخل تطبيق گعدة.</p>}
-    </div>
+      <AnimatePresence>
+        {sheet === 'friends' && <FriendsSheet key="friends" onClose={close} />}
+        {sheet === 'setup' && <SetupSheet key="setup" onClose={close} />}
+        {sheet === 'tournament' && <TournamentSheet key="tournament" onClose={close} />}
+        {sheet === 'rules' && <RulesSheet key="rules" onClose={close} />}
+      </AnimatePresence>
+    </>
   )
 }

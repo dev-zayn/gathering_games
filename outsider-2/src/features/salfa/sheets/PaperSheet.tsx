@@ -7,15 +7,17 @@ interface Props {
   /** Read by a screen reader under the title. */
   description: string
   children: ReactNode
+  /** Who puts it away: the game's one open sheet by default, the front door's own state there. */
+  onClose?: () => void
 }
 
 /** Every sheet of the game: a paper sticker sliding up from the bottom, the room still in sight above it. */
-export function PaperSheet({ title, description, children }: Props) {
+export function PaperSheet({ title, description, children, onClose = closeSheet }: Props) {
   return (
     <Sheet
       open
       onOpenChange={(o) => {
-        if (!o) closeSheet()
+        if (!o) onClose()
       }}
     >
       <SheetContent side="bottom" className="gap-3">

@@ -43,8 +43,12 @@ a call to a function named `declare`.
   `moments/` what they show), `hud/` (the top bar, the clock, the dock's panels
   per phase, the hold-to-peek card, the composer), `sheets/` (more, card, the
   typed talk, rules), `lobby/` (the set-up store, the pickers, the group's own
-  categories), `end/`, `art/` (faces, props; a loop runs only under class `live`).
-- `lib/sound.ts`: the game's own Web Audio; `setSoundOn` is the switch in «أكثر».
+  categories), `door/` (the front door: one screen, no scroll at 360×640; the
+  logo over its ribbon, `WordShowcase` the game in one picture, a big key and
+  tiles that each open a sheet; its entrance plays as the title lifts,
+  `features/intro/intro-store`), `end/`, `art/` (faces, props; a loop runs only
+  under class `live`).
+- `lib/sound.ts`: the game's own Web Audio; `setSoundOn` is the switch in «أكثر» and on the front door.
 
 The dock keeps its height while the theatre plays, so the seats never move under
 a flight. A view stays under the relay's 16 KiB frame (typed lines are capped at

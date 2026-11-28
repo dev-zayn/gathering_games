@@ -18,7 +18,7 @@ const OUT = 3
  * room turns on one of them: the mask goes on, «?», and the screen lifts off
  * the front door waiting behind it.
  */
-export function TitleScreen({ onDone }: { onDone: () => void }) {
+export function TitleScreen({ onLift, onDone }: { onLift: () => void; onDone: () => void }) {
   const reduced = useReducedMotion()
   const [step, setStep] = useState<Step>('waiting')
   const timers = useRef<number[]>([])
@@ -38,6 +38,7 @@ export function TitleScreen({ onDone }: { onDone: () => void }) {
     const after = (ms: number, run: () => void) => timers.current.push(window.setTimeout(run, ms))
     after(reduced ? 300 : 1300, () => {
       setStep('leaving')
+      onLift()
     })
     after(reduced ? 500 : 1850, onDone)
   }
