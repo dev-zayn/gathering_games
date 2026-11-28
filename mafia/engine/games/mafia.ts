@@ -29,11 +29,15 @@ interface State {
   kills: Record<string, string>
   save: string | null
   check: { target: string; isMafia: boolean } | null
+  /** The detective's answers, night by night. Absent in a round saved before it was kept. */
+  notes?: { target: string; isMafia: boolean }[]
   /** Voter → target, or '' for «محد». */
   votes: Record<string, string>
   dawn: { victim: string | null; saved: boolean } | null
   verdict: { victim: string | null; tally: [string, number][] } | null
   winner: 'town' | 'mafia' | null
+  /** What decided the game: the last night or the last vote. Absent in a round saved before it was kept. */
+  endedBy?: 'night' | 'vote'
 }
 
 const SKIP = ''
@@ -89,7 +93,7 @@ function endNight(s: State): State {
   const victim = saved ? null : target
   const next = kill(s, victim)
   const winner = winnerOf(next)
-  return { ...next, phase: winner ? 'over' : 'dawn', dawn: { victim, saved }, winner }
+  return { ...next, phase: winner ? 'over' : 'dawn', dawn: { victim, saved }, winner, endedBy: winner ? 'night' : undefined }
 }
 
 function endDay(s: State): State {
@@ -98,7 +102,14 @@ function endDay(s: State): State {
   const victim = top && top !== SKIP ? top : null
   const next = kill(s, victim)
   const winner = winnerOf(next)
-  return { ...next, phase: winner ? 'over' : 'verdict', verdict: { victim, tally }, winner }
+  return { ...next, phase: winner ? 'over' : 'verdict', verdict: { victim, tally }, winner, endedBy: winner ? 'vote' : undefined }
+}
+
+/** Who went in the hour that decided the game. */
+function lastOf(s: State, ctx: Parameters<typeof nameOf>[0]): { by: 'night' | 'vote'; name: string | null } {
+  const by = s.endedBy ?? 'vote'
+  const victim = by === 'night' ? s.dawn?.victim : s.verdict?.victim
+  return { by, name: victim ? nameOf(ctx, victim) : null }
 }
 
 export const mafia: Engine<State, MafiaOptions> = {
@@ -128,6 +139,7 @@ export const mafia: Engine<State, MafiaOptions> = {
     kills: {},
     save: null,
     check: null,
+    notes: [],
     votes: {},
     dawn: null,
     verdict: null,
@@ -153,6 +165,7 @@ export const mafia: Engine<State, MafiaOptions> = {
           kills: role === 'mafia' ? { ...s.kills, [me]: target } : s.kills,
           save: role === 'doctor' ? target : s.save,
           check: role === 'detective' ? { target, isMafia: roleOf(s, target) === 'mafia' } : s.check,
+          notes: role === 'detective' ? [...(s.notes ?? []), { target, isMafia: roleOf(s, target) === 'mafia' }] : s.notes,
         }
       }
       case 'day': {
@@ -211,9 +224,10 @@ export const mafia: Engine<State, MafiaOptions> = {
       acted,
       waiting,
       check:
-        role === 'detective' && s.phase === 'night' && s.check
+        role === 'detective' && (s.phase === 'night' || s.phase === 'dawn') && s.check
           ? { name: nameOf(ctx, s.check.target), isMafia: s.check.isMafia }
           : null,
+      notes: role === 'detective' ? (s.notes ?? []).map((n) => ({ name: nameOf(ctx, n.target), isMafia: n.isMafia })) : [],
       dawn: s.dawn && s.phase !== 'reveal' ? { victim: s.dawn.victim ? nameOf(ctx, s.dawn.victim) : null, saved: s.dawn.saved } : null,
       verdict: s.verdict
         ? {
@@ -227,6 +241,7 @@ export const mafia: Engine<State, MafiaOptions> = {
           ? {
               winner: s.winner,
               seats: s.ids.map((id) => ({ name: nameOf(ctx, id), role: roleOf(s, id), alive: s.seats[id]?.alive ?? false })),
+              last: lastOf(s, ctx),
             }
           : null,
     }

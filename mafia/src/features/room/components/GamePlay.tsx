@@ -1,13 +1,15 @@
+import type { ReactNode } from 'react'
 import type { RoomView } from '@shared/protocol'
-import { MafiaRoom } from '@/features/mafia/components/MafiaRoom'
+import { MafiaRoom } from '@/features/mafia/play/MafiaRoom'
 
 interface Props {
   room: RoomView
   isHost: boolean
-  clockOffset: number
+  /** The room's own keys, at the bar's end. */
+  aside?: ReactNode
 }
 
 /** The running game's screen. */
-export function GamePlay({ room, isHost }: Props) {
-  return <MafiaRoom room={room} isHost={isHost} />
+export function GamePlay({ room, isHost, aside }: Props) {
+  return <MafiaRoom room={room} isHost={isHost} aside={aside} />
 }

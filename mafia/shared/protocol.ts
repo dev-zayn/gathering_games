@@ -95,11 +95,22 @@ export interface MafiaView {
   acted: boolean
   /** How many living players the phase still waits on — a count, never names, so the night gives nothing away. */
   waiting: number
-  /** The detective's answer for tonight — detective phone only. */
+  /**
+   * The detective's answer for tonight, through the night and the dawn after
+   * it (the night ends the moment the last phone picks, which may be theirs)
+   * — detective phone only.
+   */
   check: { name: string; isMafia: boolean } | null
+  /** Every answer the detective has had, the oldest first — detective phone only. */
+  notes: { name: string; isMafia: boolean }[]
   dawn: { victim: string | null; saved: boolean } | null
   verdict: { name: string | null; role: Role | null; tally: Tally[] } | null
-  over: { winner: 'town' | 'mafia'; seats: { name: string; role: Role; alive: boolean }[] } | null
+  over: {
+    winner: 'town' | 'mafia'
+    seats: { name: string; role: Role; alive: boolean }[]
+    /** What ended it: the night's killing or the town's vote, and who went (null: nobody). */
+    last: { by: 'night' | 'vote'; name: string | null }
+  } | null
 }
 
 // ── Start options ─────────────────────────────────────────────────

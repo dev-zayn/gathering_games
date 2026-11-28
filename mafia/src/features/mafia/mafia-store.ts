@@ -3,7 +3,7 @@ import { StorageKeys } from '@/constants/storage'
 import { createPersistedStore, usePersisted } from '@/lib/persisted-store'
 
 // The host's role setup, kept on their phone: picked at the front door or in
-// the room's setup, sent with «ابدأ».
+// the room's setup, sent with «وزّع الأدوار».
 
 const isMafiaOptions = (v: unknown): v is MafiaOptions =>
   typeof v === 'object' &&

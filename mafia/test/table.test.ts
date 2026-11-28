@@ -201,8 +201,45 @@ describe('المافيا', () => {
       p.act({ type: 'seen' })
     })
     await Promise.all(phones.map((p) => p.until((q) => q.mafia().phase === 'night')))
-    for (const p of phones) p.act({ type: 'night', target: p.mafia().targets[0]?.id })
+    // The detective picks last: the night ends on their pick, and the answer still reaches them at dawn.
+    const detective = phones.find((p) => p.mafia().role === 'detective')
+    if (!detective) throw new Error('no detective')
+    for (const p of phones) if (p !== detective) p.act({ type: 'night', target: p.mafia().targets[0]?.id })
+    const suspect = detective.mafia().targets[0]
+    if (!suspect) throw new Error('nobody to check')
+    detective.act({ type: 'night', target: suspect.id })
     await host.until((p) => ['dawn', 'over'].includes(p.mafia().phase))
+    await detective.until((p) => p.mafia().phase !== 'night')
+    if (detective.mafia().phase === 'dawn') expect(detective.mafia().check?.name).toBe(suspect.name)
+    expect(detective.mafia().notes.map((n) => n.name)).toEqual([suspect.name])
+    // Nobody else hears the answer, then or ever.
+    for (const p of phones) if (p !== detective) expect(p.mafia().check === null && p.mafia().notes.length === 0).toBe(true)
+    table.dispose()
+  })
+
+  test('a game decided by the vote says so at the end', async () => {
+    const { phones, host, table } = tableOf('mafia', 5)
+    await Promise.all(phones.map((p) => p.until((q) => q.room?.players.length === 5)))
+    host.send({ k: 'start', options: { doctor: false, detective: false } })
+    await Promise.all(phones.map((p) => p.until((q) => q.room?.view?.game === 'mafia')))
+    for (const p of phones) p.act({ type: 'seen' })
+    await Promise.all(phones.map((p) => p.until((q) => q.mafia().phase === 'night')))
+    // A quiet night: the mafioso's only pick is someone; the town decoys. Then dawn, the day, and everyone votes out the mafioso.
+    for (const p of phones) p.act({ type: 'night', target: p.mafia().targets[0]?.id })
+    await host.until((p) => p.mafia().phase === 'dawn')
+    host.act({ type: 'continue' })
+    await Promise.all(phones.filter((p) => p.mafia().alive).map((p) => p.until((q) => q.mafia().phase === 'day')))
+    const mafioso = phones.find((p) => p.mafia().role === 'mafia')
+    if (!mafioso) throw new Error('no mafioso')
+    const target = mafioso.id
+    for (const p of phones) {
+      if (!p.mafia().alive) continue
+      p.act({ type: 'day', target: p === mafioso ? p.mafia().targets[0]?.id : target })
+    }
+    await host.until((p) => p.mafia().phase === 'over')
+    const over = host.mafia().over
+    expect(over?.winner).toBe('town')
+    expect(over?.last).toEqual({ by: 'vote', name: mafioso.room?.players.find((x) => x.id === target)?.name ?? '' })
     table.dispose()
   })
 })

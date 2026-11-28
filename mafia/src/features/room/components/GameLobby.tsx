@@ -1,5 +1,5 @@
 import type { RoomView } from '@shared/protocol'
-import { MafiaLobby } from '@/features/mafia/components/MafiaLobby'
+import { MafiaLobby } from '@/features/mafia/lobby/MafiaLobby'
 
 interface Props {
   room: RoomView

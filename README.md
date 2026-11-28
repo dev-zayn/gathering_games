@@ -13,7 +13,7 @@ as a studio would ship one: a page beside its manifest at
 | `tap/` | `fixture.tap` | 2–8 | سباق النقر: ten seconds of real-time tapping, no state blob. Plain HTML, CSS and JS. |
 | `outsider/` | `arcade.outsider` | 3–12 | برا السالفة: find the one who doesn't know the word. |
 | `outsider-2/` | `arcade.outsider-2` | 3–12 | برا السالفة, rebuilt on طابو's architecture (the store's «برا السالفة 2»): every change a played event, typed or out-loud questions, a secret vote with a runoff, the outsider's last guess from eight. A look of its own: an afternoon گعدة on a red rug, cut out of paper, twelve faces drawn for it. The first version stays beside it. |
-| `mafia/` | `arcade.mafia` | 5–16 | المافيا: private roles, night moves, a day vote. |
+| `mafia/` | `arcade.mafia` | 5–16 | المافيا: private roles, night moves, a day vote. A look of its own: a noir city in the rain, the morning's news as the city's paper, the verdict as a stamped case file, a card drawn for each role and a mugshot for each player. |
 | `charades/` | `arcade.charades` | 4–16 | مثّلها: two teams, the actor's phone shows the word. |
 | `most-likely/` | `arcade.most-likely` | 3–16 | منو أكثر واحد؟: secret votes, crowns as scores. |
 | `reflex/` | `arcade.reflex` | 2–12 | أسرع إصبع: every phone lights at once, first finger down takes the point (timed on each phone, so lag never decides). Without a room: «وحدك», five lights and their average on the platform's board, and the split-screen duel on one phone. |

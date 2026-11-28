@@ -2,36 +2,38 @@ export type Role = 'mafia' | 'doctor' | 'detective' | 'citizen'
 
 export interface RoleInfo {
   name: string
-  code: string
-  tone: 'coin' | 'neon' | 'plasma'
+  /** Which side wins with this card. */
+  side: 'mafia' | 'town'
   /** What the card tells its holder to do. */
   brief: string
+  /** The card's whole job in a few words: the front door's showcase, the rules. */
+  short: string
 }
 
 export const ROLES: Record<Role, RoleInfo> = {
   mafia: {
     name: 'مافيا',
-    code: 'MAFIA',
-    tone: 'plasma',
+    side: 'mafia',
     brief: 'كل ليلة تختارون ضحية. بالنهار سوّي نفسك مواطن بريء.',
+    short: 'يختارون ضحية كل ليلة',
   },
   doctor: {
     name: 'الطبيب',
-    code: 'DOCTOR',
-    tone: 'neon',
+    side: 'town',
     brief: 'كل ليلة تختار واحد تحميه. إذا المافيا اختاروه، ما يموت.',
+    short: 'يحمي واحد كل ليلة',
   },
   detective: {
     name: 'المحقق',
-    code: 'DETECTIVE',
-    tone: 'coin',
+    side: 'town',
     brief: 'كل ليلة تحقق بواحد وتعرف إذا هو مافيا لو لا. لا تنكشف!',
+    short: 'يكشف واحد كل ليلة',
   },
   citizen: {
     name: 'مواطن',
-    code: 'CITIZEN',
-    tone: 'neon',
+    side: 'town',
     brief: 'ما عندك قوة بالليل. بالنهار ناقش وصوّت واكشف المافيا.',
+    short: 'يناقش ويصوّت بالنهار',
   },
 }
 

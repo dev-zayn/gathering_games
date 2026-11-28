@@ -5,7 +5,7 @@ import { Direction } from 'radix-ui'
 import './index.css'
 import { Toaster } from '@/components/feedback/Toaster'
 import { wireTapFeedback } from '@/lib/miniapp'
-import { GameGate } from '@/features/arcade/components/GameGate'
+import { IntroGate } from '@/features/intro/IntroGate'
 import { RoomScreen } from '@/features/room/components/RoomScreen'
 
 // App-like touch: suppress the webview's long-press context menu (save image /
@@ -31,8 +31,10 @@ if (root) {
             up front (the segmented tabs' sliding pill uses `layoutId`). */}
         <LazyMotion features={domMax}>
           <Toaster />
-          {/* Every game boots through its poster loading screen. */}
-          <GameGate><RoomScreen game="mafia" /></GameGate>
+          {/* Outside a room the title lies over the front door until tapped. */}
+          <IntroGate>
+            <RoomScreen game="mafia" />
+          </IntroGate>
         </LazyMotion>
       </Direction.DirectionProvider>
     </StrictMode>,

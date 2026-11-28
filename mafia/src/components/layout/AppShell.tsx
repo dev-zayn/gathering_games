@@ -17,7 +17,7 @@ interface Props {
 export function AppShell({ hostBar, bottomBar, children }: Props) {
   return (
     <div className="min-h-dvh sm:py-4">
-      <div className="mx-auto flex min-h-dvh w-full flex-col overflow-x-clip bg-background sm:h-shell sm:min-h-0 sm:max-w-md sm:overflow-hidden sm:rounded-card sm:border sm:border-hairline">
+      <div className="relative mx-auto flex min-h-dvh w-full flex-col overflow-x-clip city-ground sm:h-shell sm:min-h-0 sm:max-w-md sm:overflow-hidden sm:rounded-card sm:border-2 sm:border-ink">
         {hostBar}
         <main data-scroll-area className="flex flex-1 flex-col sm:min-h-0 sm:overflow-y-auto">
           {children}
