@@ -473,6 +473,8 @@
     @apply border-border outline-ring/50;
   }
   html {
+    /* No sideways scroll, ever: a page wider than the phone slides what is pinned to the screen on iOS. */
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-touch-callout: none;

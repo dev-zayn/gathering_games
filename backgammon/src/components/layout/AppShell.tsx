@@ -12,7 +12,7 @@ interface Props {
 export function AppShell({ children }: Props) {
   return (
     <div className="min-h-dvh cafe-ground sm:py-4">
-      <div className="mx-auto flex min-h-dvh w-full flex-col sm:h-shell sm:min-h-0 sm:max-w-md sm:overflow-hidden sm:rounded-sheet sm:border sm:border-hairline">
+      <div className="mx-auto flex min-h-dvh w-full flex-col overflow-x-clip sm:h-shell sm:min-h-0 sm:max-w-md sm:overflow-hidden sm:rounded-sheet sm:border sm:border-hairline">
         <main data-scroll-area className="flex flex-1 flex-col sm:min-h-0 sm:overflow-y-auto">
           {children}
         </main>

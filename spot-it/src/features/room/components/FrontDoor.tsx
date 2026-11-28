@@ -46,10 +46,10 @@ export function FrontDoor({ onSolo }: { onSolo: () => void }) {
         variants={STAGGER}
         initial={still ? false : 'out'}
         animate={open || still ? 'in' : 'out'}
-        className="jute-ground flex min-h-dvh flex-1 flex-col px-4 pb-safe-4 sm:min-h-0"
+        className="jute-ground flex min-h-dvh flex-1 flex-col overflow-x-clip px-4 pb-safe-4 sm:min-h-0"
       >
         <DoorBar name={me?.nickname ?? null} onRules={show('rules')} />
-        <m.div variants={SLAP} className="-mt-1">
+        <m.div variants={SLAP} className="mx-auto -mt-1 w-fit">
           <ShopSign live />
         </m.div>
         <Showcase open={open} />
