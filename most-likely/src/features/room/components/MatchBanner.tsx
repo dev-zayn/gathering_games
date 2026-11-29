@@ -25,14 +25,14 @@ export function MatchBanner({ match, room }: Props) {
   const top = match.tally.at(0)
 
   return (
-    <section aria-label="مباراة البطولة" className="flex flex-col gap-3 rounded-card border-2 border-plasma bg-card p-4 shadow-pixel">
+    <section aria-label="مباراة البطولة" className="flex flex-col gap-3 rounded-card border-2 border-ink bg-cream p-4 text-ink shadow-card">
       <div className="flex items-center gap-3">
-        <Trophy aria-hidden className="size-6 shrink-0 text-coin" />
+        <Trophy aria-hidden className="size-6 shrink-0 text-gold-deep" />
         <div className="flex min-w-0 flex-1 flex-col">
-          <p className="truncate font-display text-16 font-extrabold text-ink">{match.name}</p>
+          <p className="truncate font-display text-20 leading-tight text-ink">{match.name}</p>
           <p className="text-13 text-ink-soft">{matchLine(match)}</p>
         </div>
-        <Button variant="link" size="inline" onClick={() => { realtime.openTournament() }}>
+        <Button variant="link" size="sm" onClick={() => { realtime.openTournament() }}>
           البطولة
           <ChevronLeft />
         </Button>
@@ -42,7 +42,7 @@ export function MatchBanner({ match, room }: Props) {
         <Duel tally={match.tally} you={you} nameOf={nameOf} />
       ) : top ? (
         <div className="flex items-center gap-3 border-t-2 border-dashed border-divider pt-3">
-          <p className="min-w-0 flex-1 truncate font-display text-14 font-bold text-ink">
+          <p className="min-w-0 flex-1 truncate font-display text-17 leading-snug text-ink">
             {`يتصدّر ${nameOf(top)} بـ ${String(top.points)} نقطة`}
           </p>
           {yours && yours.player !== top.player && (
@@ -61,12 +61,12 @@ function Duel({ tally, you, nameOf }: { tally: TallyLine[]; you: string | undefi
   if (!first) return null
   return (
     <div className="flex items-center gap-3 border-t-2 border-dashed border-divider pt-3">
-      <span className="min-w-0 flex-1 truncate font-display text-14 font-bold text-ink">{nameOf(first)}</span>
+      <span className="min-w-0 flex-1 truncate font-display text-17 leading-snug text-ink">{nameOf(first)}</span>
       {/* Left to right, so each number sits by its own side in the RTL row. */}
-      <span dir="ltr" className="shrink-0 font-display text-22 font-extrabold text-coin tabular-nums">
+      <span dir="ltr" className="shrink-0 font-display text-24 text-ink tabular-nums">
         {second ? `${String(second.wins)} : ${String(first.wins)}` : String(first.wins)}
       </span>
-      <span className="min-w-0 flex-1 truncate text-end font-display text-14 font-bold text-ink">
+      <span className="min-w-0 flex-1 truncate text-end font-display text-17 leading-snug text-ink">
         {second ? nameOf(second) : ''}
       </span>
     </div>

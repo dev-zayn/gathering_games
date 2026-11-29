@@ -9,7 +9,6 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "bun test test",
-    "posters": "sh scripts/posters.sh",
     "fonts": "node scripts/selfhost-fonts.mjs"
   },
   "dependencies": {

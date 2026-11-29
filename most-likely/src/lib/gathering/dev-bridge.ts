@@ -3,7 +3,9 @@
 // of one browser and each tab is a player at one table, the first one the
 // host. The tabs talk over a BroadcastChannel with the relay's rules: a
 // message to the room comes back to its sender, one with `to` reaches that
-// tab alone. Never used inside the app (bridge.ts asks for it only when the
+// tab alone. `?dev&door` opens the game outside a room instead, as the app
+// does from its store: the front door (its room and tournament keys answer
+// `in_room`). Never used inside the app (bridge.ts asks for it only when the
 // app's channel is missing).
 
 import type { Gathering, Member, Result, RoomEvents } from './bridge'
@@ -36,9 +38,13 @@ function sessionValue(key: string, make: () => string): string {
 
 export function devBridge(): Gathering {
   const channel = new BroadcastChannel(`arcade-dev:${location.pathname}`)
-  const id = sessionValue('arcade.dev.id', () => `dev_${Math.random().toString(36).slice(2, 8)}`)
-  const joinedAt = Number(sessionValue('arcade.dev.joined', () => String(Date.now())))
-  const name = new URLSearchParams(location.search).get('name') || `لاعب ${id.slice(-3)}`
+  const params = new URLSearchParams(location.search)
+  // Kept per name as well as per tab, so frames of one page can each be a player.
+  const who = params.get('name') ?? ''
+  const id = sessionValue(`arcade.dev.id.${who}`, () => `dev_${Math.random().toString(36).slice(2, 8)}`)
+  const joinedAt = Number(sessionValue(`arcade.dev.joined.${who}`, () => String(Date.now())))
+  const name = who || `لاعب ${id.slice(-3)}`
+  const door = params.has('door')
   const peers = new Map<string, Presence>()
   const handlers = new Map<string, Set<(detail: never) => void>>()
   let lastMembers = ''
@@ -99,10 +105,14 @@ export function devBridge(): Gathering {
 
   return {
     room: {
-      // A beat for the other tabs to answer the first presence.
+      // A beat for the other tabs to answer the first presence; `door`: no room at all.
       current: () =>
         new Promise((resolve) => {
           window.setTimeout(() => {
+            if (door) {
+              resolve(null)
+              return
+            }
             const seat = members().findIndex((m) => m.id === id)
             resolve({
               id: 'room_dev',

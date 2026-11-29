@@ -81,12 +81,25 @@ export interface Tally {
 
 export interface MostLikelyView {
   game: 'most-likely'
-  phase: 'voting' | 'reveal'
+  /** `over`: the last card's crown is given; the champion's ceremony, until the host ends the round. */
+  phase: 'voting' | 'reveal' | 'over'
   card: number
+  /** How many cards the round plays; 0: until the host ends it. */
+  limit: number
   prompt: string
   candidates: Named[]
   voted: boolean
   waitingOn: string[]
   reveal: { counts: Tally[]; crowned: string[] } | null
   crowns: { name: string; score: number }[]
+}
+
+// ── Start options ─────────────────────────────────────────────────
+
+/** How many cards a round plays (0: no end but the host's). */
+export const CARD_COUNTS = [5, 10, 20, 0] as const
+export type CardCount = (typeof CARD_COUNTS)[number]
+
+export interface MostLikelyOptions {
+  cards: CardCount
 }

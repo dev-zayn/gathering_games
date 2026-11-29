@@ -1,32 +1,34 @@
 import { Crown } from 'lucide-react'
 import type { RoomView } from '@shared/protocol'
-import { PixelTag } from '@/components/game/PixelTag'
+import { ContestantTile } from '@/features/most-likely/cards/ContestantTile'
 import { cn } from '@/lib/utils'
 
-interface Props {
-  room: RoomView
-}
-
-/** Who's in the room — online dot, host crown, and «you». */
-export function PlayerList({ room }: Props) {
+/**
+ * Tonight's contestants: everyone in the room at their podium (the face each
+ * keeps all game), «إنت», the host's crown, faded while away.
+ */
+export function PlayerList({ room }: { room: RoomView }) {
   return (
-    <section className="flex flex-col gap-2 rounded-card border-2 border-hairline bg-card p-4 shadow-pixel">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-16 font-bold">اللاعبين</h2>
-        <PixelTag className="text-neon">{`${String(room.players.length)} P`}</PixelTag>
-      </div>
-      <ul className="flex flex-col">
-        {room.players.map((p) => (
-          <li key={p.id} className="flex min-h-11 animate-rise-in items-center gap-2.5 border-b border-divider last:border-b-0">
-            <span
-              aria-label={p.connected ? 'متصل' : 'مو متصل'}
-              className={cn('size-2.5 rounded-control', p.connected ? 'bg-success' : 'bg-rule')}
+    <section className="flex flex-col gap-3 rounded-card border-2 border-ink bg-stage-lit/80 p-3">
+      <h2 className="flex items-center justify-between px-1 font-display text-24 leading-tight text-chalk">
+        المتسابقين
+        <span className="rounded-full border-2 border-ink bg-gold px-2.5 pt-0.5 text-17 leading-snug text-ink">{String(room.players.length)}</span>
+      </h2>
+      <ul className="grid grid-cols-4 gap-x-2 gap-y-3">
+        {room.players.map((p, i) => (
+          <li key={p.id} aria-label={p.connected ? p.name : `${p.name}، مو متصل`} className={cn('animate-pop', !p.connected && 'opacity-45')}>
+            <ContestantTile
+              seat={i}
+              name={p.id === room.you ? 'إنت' : p.name}
+              size="sm"
+              tag={
+                p.id === room.hostId ? (
+                  <span className="grid size-6 place-items-center rounded-full border-2 border-ink bg-gold">
+                    <Crown aria-label="صاحب الغرفة" className="size-3.5 text-ink" />
+                  </span>
+                ) : undefined
+              }
             />
-            <span className={cn('flex-1 truncate font-display text-15 font-semibold', !p.connected && 'text-ink-faint')}>
-              {p.name}
-              {p.id === room.you && <span className="ms-1.5 text-12 text-neon">(إنت)</span>}
-            </span>
-            {p.id === room.hostId && <Crown aria-label="صاحب الغرفة" className="size-4 text-coin" />}
           </li>
         ))}
       </ul>

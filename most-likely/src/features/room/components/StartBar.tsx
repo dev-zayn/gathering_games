@@ -1,5 +1,4 @@
 import { Play } from 'lucide-react'
-import { ActionBar } from '@/components/layout/ActionBar'
 import { Button } from '@/components/ui/button'
 
 interface Props {
@@ -11,24 +10,22 @@ interface Props {
   disabled?: boolean
 }
 
-/** The lobby's bottom key: the host starts; everyone else waits for them. */
+/** The lobby's bottom key: the host starts the show; everyone else waits for them. */
 export function StartBar({ isHost, present, min, onStart, disabled = false }: Props) {
   const short = Math.max(0, min - present)
   return (
-    <ActionBar className="flex-col items-stretch gap-2">
+    <div className="sticky bottom-0 z-30 -mx-4 mt-auto flex flex-col gap-2 bg-linear-to-t from-stage-lit from-55% to-transparent px-4 pt-8 pb-safe-4">
       {short > 0 && (
-        <p className="text-center text-13 font-semibold text-plasma">
-          {short === 1 ? 'تحتاجون لاعب واحد بعد' : `تحتاجون ${String(short)} لاعبين بعد`}
-        </p>
+        <p className="text-center font-display text-17 text-gold">{short === 1 ? 'تحتاجون لاعب واحد بعد' : `تحتاجون ${String(short)} لاعبين بعد`}</p>
       )}
       {isHost ? (
-        <Button size="lg" disabled={short > 0 || disabled} onClick={onStart}>
+        <Button size="xl" disabled={short > 0 || disabled} onClick={onStart}>
           <Play />
-          ابدأ اللعبة
+          يلا نبدأ
         </Button>
       ) : (
-        <p className="py-3 text-center font-display text-15 font-bold text-ink-soft">ننتظر صاحب الغرفة يبدأ…</p>
+        <p className="py-3 text-center font-display text-20 text-chalk">ننتظر صاحب الغرفة يبدأ الحلقة…</p>
       )}
-    </ActionBar>
+    </div>
   )
 }

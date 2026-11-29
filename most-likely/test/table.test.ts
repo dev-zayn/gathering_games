@@ -195,4 +195,39 @@ describe('منو أكثر واحد؟', () => {
     ])
     table.dispose()
   })
+
+  test('a round of five cards ends on the champion, and only the host turns a card', async () => {
+    const { phones, host, table } = tableOf('most-likely', 3)
+    await Promise.all(phones.map((p) => p.until((q) => q.room?.players.length === 3)))
+    host.send({ k: 'start', options: { cards: 5 } })
+    const view = (p: (typeof phones)[number]) => {
+      const v = p.room?.view
+      if (v?.game !== 'most-likely') throw new Error('no view')
+      return v
+    }
+    await Promise.all(phones.map((p) => p.until((q) => q.room?.view?.game === 'most-likely')))
+    expect(view(host).limit).toBe(5)
+    const [, b] = phones
+    for (let card = 1; card <= 5; card++) {
+      await host.until((p) => view(p).card === card && view(p).phase === 'voting')
+      for (const p of phones) p.act({ type: 'vote', target: p === b ? host.room?.you : b?.room?.you })
+      await host.until((p) => view(p).phase === 'reveal')
+      b?.act({ type: 'next' })
+      await b?.until((p) => p.errors.length > 0)
+      host.act({ type: 'next' })
+    }
+    await host.until((p) => view(p).phase === 'over')
+    expect(view(host).card).toBe(5)
+    expect(view(host).crowns[0]).toEqual({ name: 'P1', score: 5 })
+    table.dispose()
+  })
+
+  test('the host\'s options are checked: an unknown count deals ten', async () => {
+    const { phones, host, table } = tableOf('most-likely', 3)
+    await Promise.all(phones.map((p) => p.until((q) => q.room?.players.length === 3)))
+    host.send({ k: 'start', options: { cards: 7 } })
+    await host.until((p) => p.room?.view?.game === 'most-likely')
+    expect(host.room?.view?.limit).toBe(10)
+    table.dispose()
+  })
 })

@@ -7,7 +7,7 @@ its own Bun game server; here گعدة owns the room and the host's phone runs t
 game. One of the five arcade games, each a project of its own in
 `gathering_games/`.
 
-Card on every phone, secret vote, most votes takes a crown (ties crown all).
+Card on every phone, secret vote, most votes takes a crown (ties crown all). The host picks how many cards a round plays (5, 10, 20 or no end); after the last one, the champion with the most crowns is crowned on the podium.
 
 ## How a round runs
 
@@ -45,8 +45,8 @@ host's phone                         گعدة relay                 other phones
 | `bun run build` | `tsc -b`, then the page into `dist/` (the manifest included) |
 | `bun run lint` | ESLint (strict, type-checked) |
 | `bun run test` | whole rounds against the host's table over a fake relay |
-| `bun run posters` | re-encode `art/*.png` to `public/images/games/most-likely.webp` (needs `cwebp`) |
 | `bun run fonts` | re-download the self-hosted fonts into `src/fonts/` |
+| `bun scripts/render-icon.tsx` | draw `public/favicon.svg` and `art/icon.png` (the store's tile) from the game's art |
 
 ## Project structure
 
@@ -59,16 +59,18 @@ src/
 ├── lib/gathering/      bridge, table (the host's room), mailer, wire, dev-bridge
 ├── lib/realtime/       the store the screens read (useRealtime / realtime.*)
 ├── features/room/      the round's screen: front door, setup, play, round over
-├── features/most-likely/      the game's own setup and screens
-└── features/arcade/    the poster loading screen, the cabinet
+├── features/door/      the front door's parts and its sheets
+├── features/intro/     the title screen
+└── features/most-likely/  the art, the cards, the room's setup and the show's screens
 public/.well-known/     the manifest, copied into dist/
 test/                   table.test.ts
-art/                    the poster source
+art/                    the store's icon (drawn by scripts/render-icon.tsx)
 ```
 
 ## The look
 
-An arcade after closing. A night floor with a pixel grid, cabinets on hard
-"pixel" shadows, CRT screens with scanlines, and three neon tubes: coin yellow,
-cyan and hot pink. Latin labels (SCORE, 1UP, GO!) are 8-bit Press Start 2P;
-Arabic text is Alexandria. The game boots through its poster loading screen.
+A TV game show: a purple stage between velvet curtains, spotlights swinging,
+a sign lit by bulbs, cream question cards, contestants smiling at their podiums,
+and a gold crown dropping onto whoever the room picks, with confetti. Marhey for
+the big words, IBM Plex Sans Arabic for sentences. DESIGN.md has the whole of
+it.

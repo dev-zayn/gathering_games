@@ -1,5 +1,5 @@
 import { PROMPTS } from '../../shared/data/most-likely-prompts'
-import type { MostLikelyView } from '../../shared/protocol'
+import { CARD_COUNTS, type CardCount, type MostLikelyOptions, type MostLikelyView } from '../../shared/protocol'
 import { shuffle } from '../../shared/random'
 import { actionOf, count, nameOf, named, pending, refuse, type Engine } from '../engine'
 
@@ -11,16 +11,23 @@ interface State {
   votes: Record<string, string>
   crowned: string[]
   crowns: Record<string, number>
+  /** How many cards the round plays; 0: until the host ends it. Absent in a round saved before it was kept. */
+  limit?: number
 }
 
-export const mostLikely: Engine<State, null> = {
+const isCount = (v: unknown): v is CardCount => (CARD_COUNTS as readonly unknown[]).includes(v)
+
+export const mostLikely: Engine<State, MostLikelyOptions> = {
   id: 'most-likely',
 
   scores: (s) => s.ids.map((id) => ({ player: id, score: s.crowns[id] ?? 0 })),
 
-  options: () => null,
+  options(raw) {
+    const o = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
+    return { cards: isCount(o.cards) ? o.cards : 10 }
+  },
 
-  start: (ctx) => ({
+  start: (ctx, options) => ({
     ids: [...ctx.ids],
     deck: shuffle(PROMPTS),
     card: 0,
@@ -28,6 +35,7 @@ export const mostLikely: Engine<State, null> = {
     votes: {},
     crowned: [],
     crowns: {},
+    limit: options.cards,
   }),
 
   act(s, ctx, me, raw) {
@@ -41,6 +49,8 @@ export const mostLikely: Engine<State, null> = {
         return { ...s, votes: { ...s.votes, [me]: a.target } }
       case 'next': {
         if (s.phase !== 'reveal' || me !== ctx.hostId) return refuse('بس صاحب الغرفة يقلب البطاقة')
+        // The round's last card: on to the champion's crowning.
+        if ((s.limit ?? 0) > 0 && s.card + 1 >= (s.limit ?? 0)) return { ...s, phase: 'over' }
         const last = s.card >= s.deck.length - 1
         return { ...s, deck: last ? shuffle(PROMPTS) : s.deck, card: last ? 0 : s.card + 1, phase: 'voting', votes: {}, crowned: [] }
       }
@@ -66,6 +76,7 @@ export const mostLikely: Engine<State, null> = {
       game: 'most-likely',
       phase: s.phase,
       card: s.card + 1,
+      limit: s.limit ?? 0,
       prompt: s.deck[s.card] ?? '',
       candidates: named(
         ctx,
@@ -74,7 +85,7 @@ export const mostLikely: Engine<State, null> = {
       voted: me in s.votes,
       waitingOn: pending(s.ids, (id) => id in s.votes, ctx).map((id) => nameOf(ctx, id)),
       reveal:
-        s.phase === 'reveal'
+        s.phase === 'reveal' || s.phase === 'over'
           ? {
               counts: count(s.votes).map(([id, votes]) => ({ name: nameOf(ctx, id), votes })),
               crowned: s.crowned.map((id) => nameOf(ctx, id)),
