@@ -1,0 +1,38 @@
+/* The props' one loop: the lantern's flame. A CSS animation inside an SVG makes a
+   compositing layer on Android even while paused, so nothing animates unless the
+   picture or an ancestor has class `live`. Transform and opacity only. */
+
+.live .lantern-glow,
+.live.lantern-glow {
+  animation: lantern-flicker 3.2s ease-in-out infinite;
+}
+.live .lantern-halo,
+.live.lantern-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lantern-halo 3.2s ease-in-out infinite;
+}
+
+@keyframes lantern-flicker {
+  0%, 100% { opacity: 1; }
+  18% { opacity: 0.86; }
+  27% { opacity: 0.97; }
+  52% { opacity: 0.9; }
+  71% { opacity: 1; }
+  83% { opacity: 0.88; }
+}
+@keyframes lantern-halo {
+  0%, 100% { opacity: 0.16; transform: scale(1); }
+  18% { opacity: 0.11; transform: scale(0.97); }
+  52% { opacity: 0.13; transform: scale(0.985); }
+  71% { opacity: 0.18; transform: scale(1.02); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live .lantern-glow,
+  .live.lantern-glow,
+  .live .lantern-halo,
+  .live.lantern-halo {
+    animation: none;
+  }
+}
