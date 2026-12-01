@@ -38,8 +38,12 @@ export interface RunControl extends Run {
 
 let nextRun = 1
 
+/** A skip this soon after a run began is the tail of the tap that started it (its click), not a wish to skip, ms. */
+const DEAF_MS = 450
+
 export function createRun(e: MonoEvent, me: string, view: MonopolyView, speed: number): RunControl {
   const id = nextRun++
+  const born = performance.now()
   const wakes = new Set<() => void>()
   const cues = new Set<number>()
   let landed = false
@@ -121,7 +125,7 @@ export function createRun(e: MonoEvent, me: string, view: MonopolyView, speed: n
     },
     skip() {
       // Only a run with a skippable moment still up: a late tap must not skip the event after it.
-      if (skipped || cut || !momentStore.get().some((m) => m.run === id && m.skippable)) return
+      if (skipped || cut || performance.now() - born < DEAF_MS || !momentStore.get().some((m) => m.run === id && m.skippable)) return
       skipped = true
       clearCues()
       momentStore.skip(id)
