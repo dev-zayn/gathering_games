@@ -1,5 +1,0 @@
-export { Coin } from './Coin'
-export { GateArch } from './GateArch'
-export { LionFrieze } from './LionFrieze'
-export { Rosette } from './Rosette'
-export { Ziggurat } from './Ziggurat'

@@ -1,0 +1,1 @@
+export { DealerArt } from './DealerArt'
