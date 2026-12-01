@@ -23,6 +23,7 @@ as a studio would ship one: a page beside its manifest at
 | `coup/` | `arcade.coup` | 2–6 | انقلاب: Coup by the box's rules: two hidden characters each, claim any of them, «ما أصدّگ!» to challenge, block, coup. The Ambassador or the newer edition's Inquisitor, one game or the first to 2/3. A look of its own: a palace at midnight, the six characters' emblems. |
 | `monopoly/` | `arcade.monopoly` | 2–8 | طابو: Monopoly by the box's rules on a board of Iraq's places (Baghdad's markets to Baghdad Tower): each on their own phone, computer players in any free seat, or alone against the computer. Must-ask rent, auctions, even building, trades at any time. A look of its own: the Ishtar Gate at night, a toy city in CSS 3D, every picture a moving SVG. |
 | `chess/` | `arcade.chess` | 2 | كش ملك: chess by the rules (castling, en passant, promotion, every draw), each side on its own phone with a clock if the host wants one; without a room, against the computer (أبو جاسم, الأستاذ, الصولي: a real search, three strengths) with take-backs and a hint, or two passing one phone. A look of its own: a night in Abbasid Baghdad's House of Wisdom, a walnut board inlaid with mother-of-pearl, ivory and ebony pieces drawn for it. |
+| `babylon/` | `arcade.babylon` | 2–8 | جنجفة بابل: a poker-hand run through Babylon's eight gates: play up to five cards, count points × mult against each trial's target, buy cylinder seals, star tablets and omens in the bazaar, face each gate's keeper and its curse. A room races on the same shuffle (3, 5 or all 8 gates), the furthest wins; without a room, a run alone (eight gates and on) with its reach and biggest play on the platform's boards. A look of its own: Babylon at dusk in fired clay, the gates in lapis, every card, seal and keeper drawn for it. |
 | `domino/` | `arcade.domino` | 2–4 | الدومينو: double-six dominoes, each player on their own phone (the host's phone deals and sends every phone its own hand), or one player against the computer outside a room. A plain game; its source is github.com/haider-majid/domino. |
 
 ## Two shapes
@@ -30,7 +31,7 @@ as a studio would ship one: a page beside its manifest at
 - **A plain game** (`xo`, `tap`, `domino`): the folder is the page. No build step,
   nothing loaded from the network; opened from disk in a desktop browser, a
   stand-in bridge keeps it working.
-- **A built game** (the twelve arcade games): a React + Vite project of its
+- **A built game** (the thirteen arcade games): a React + Vite project of its
   own (`bun install`, `bun run build`, `bun run lint`, `bun run test`), with
   its own `package.json`, `bun.lock`, tests, README and CLAUDE.md. The
   manifest's source is `public/.well-known/`; the build puts the page and
@@ -38,7 +39,7 @@ as a studio would ship one: a page beside its manifest at
   kit (components, the bridge, the host's table, the look); `spot-it` was
   built from منو أكثر واحد؟'s copy, `giant-uno` from `spot-it`'s,
   `backgammon` from `giant-uno`'s, `coup` from `backgammon`'s, `monopoly`
-  from `coup`'s, and `outsider-2` and `chess` from `monopoly`'s (the logic only: each look is its own). Each holds its own copy cut down to what
+  from `coup`'s, `outsider-2` and `chess` from `monopoly`'s, and `babylon` from `chess`'s (the logic only: each look is its own). Each holds its own copy cut down to what
   it uses: change the kit in each game that has it. Only `spot-it`'s and
   `reflex`'s copies read the host's clock (`host-clock.ts`, `ping`/`pong` on
   the wire), which a reaction race needs.
@@ -66,8 +67,8 @@ in each game; in a built game through `src/lib/miniapp.ts` and `src/hooks/use-ho
   a surface tapped against the clock carries `data-own-feedback` and answers for
   itself. The game's own turn, a phase moving on, the go, the last seconds of a
   clock, someone joining or dropping use `haptic` and `playSound`, which honour
-  the player's sound switch. `backgammon`, `coup`, `monopoly` and `chess` also have their own Web Audio
-  sounds, which that switch does not reach yet (`monopoly` and `chess` have their own switch in «أكثر»).
+  the player's sound switch. `backgammon`, `coup`, `monopoly`, `chess` and `babylon` also have their own Web Audio
+  sounds, which that switch does not reach yet (`monopoly`, `chess` and `babylon` have their own switch in «أكثر»).
 - **Toasts** are the app's (`showToast`); only one with an action key stays the game's.
   The host's early end of a round is behind `showDialog`.
 - **A game played alone keeps its best on a board** (`../gathering/docs/SCORES.md`):
@@ -75,14 +76,14 @@ in each game; in a built game through `src/lib/miniapp.ts` and `src/hooks/use-ho
   once and, only when the bridge has `scores` (an app from before them and a
   browser have none), sends it with `scores.submit` and shows `scores.board`
   among friends. Nothing waits on the platform and no refusal is shown.
-  `reflex`, `spot-it` and `giant-uno` do (`?dev&door` shows their front door
+  `reflex`, `spot-it`, `giant-uno` and `babylon` do (`?dev&door` shows the first three's front door
   with stand-in boards in a browser).
 
 ## Tournaments
 
 The room games take part in the platform's tournaments
 (`../gathering/docs/TOURNAMENTS.md`) through `window.gathering.tournament`.
-Opened outside a room, `xo`, `tap`, `reflex`, `spot-it`, `giant-uno`, `backgammon`, `coup`, `monopoly` and `chess` offer «سوّي
+Opened outside a room, `xo`, `tap`, `reflex`, `spot-it`, `giant-uno`, `backgammon`, `coup`, `monopoly`, `chess` and `babylon` offer «سوّي
 بطولة» and «انضم لبطولة» (any format: they seat two), and the four other
 arcade room games offer a league («سوّي دوري»: they seat three or more, too
 many for a knockout's duels). In a match room each shows a

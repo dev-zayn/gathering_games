@@ -1,0 +1,15 @@
+/* جنجفة بابل's animated art. Every loop inside an SVG runs only under `.live` (on
+   the picture or an ancestor). Transform and opacity only.
+
+   A CSS animation inside an SVG, even paused, promotes its element to a compositor
+   layer on Android. So a picture that isn't `.live` has no animations at all: a
+   hand of still cards costs nothing. `.art-once` (a burst) always plays. */
+.art:not(.live, .live *, .art-once) * {
+  animation: none;
+}
+.art * {
+  animation-play-state: var(--play, paused);
+}
+.live {
+  --play: running;
+}
