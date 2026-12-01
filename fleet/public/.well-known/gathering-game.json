@@ -1,0 +1,34 @@
+{
+  "id": "arcade.fleet",
+  "name": "معركة الأساطيل",
+  "version": "1.0.0",
+  "mode": "embedded",
+  "entry": "${PUBLIC_URL}/fleet/",
+  "orientation": "portrait",
+  "splash": true,
+  "publisher": {
+    "tier": "partner",
+    "name": "أركيد گعدة"
+  },
+  "scopes": [
+    "identity:read"
+  ],
+  "permissions": [],
+  "room": {
+    "players": {
+      "min": 2,
+      "max": 2
+    },
+    "host": "authoritative",
+    "pace": "turn",
+    "lan": true,
+    "state": "none",
+    "rejoin": true,
+    "spectators": false
+  },
+  "scores": {
+    "boards": [
+      { "id": "classic", "order": "low", "min": 17, "max": 81 }
+    ]
+  }
+}

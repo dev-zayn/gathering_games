@@ -1,0 +1,70 @@
+/* معركة الأساطيل's animated art. Every loop inside an SVG is a class here, and every
+   one runs only under `.live` (on the picture or an ancestor). Transform and opacity
+   only.
+
+   A CSS animation inside an SVG, even paused, promotes its element to a compositor
+   layer on Android. So a picture that isn't `.live` has no animations at all: a grid
+   of still marks costs nothing. `.art-once` (a burst) always plays. */
+.art:not(.live, .live *, .art-once) * {
+  animation: none;
+}
+.art * {
+  animation-play-state: var(--play, paused);
+}
+.live {
+  --play: running;
+}
+
+/* A radar's sweep turns about the glass's centre (its group holds a clear disc the
+   glass's size, so its box's centre is the glass's); its echoes glow and fade. */
+.live .radar-sweep,
+.live.radar-sweep {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radar-sweep 3.6s linear infinite;
+}
+.live .radar-blip,
+.live.radar-blip {
+  animation: radar-blip 3.6s ease-out infinite;
+}
+.live .radar-blip:nth-of-type(2n) {
+  animation-delay: -1.4s;
+}
+.live .radar-blip:nth-of-type(3n) {
+  animation-delay: -2.5s;
+}
+
+/* A console's lamps blink, each on its own beat. */
+.live .lamp-blink,
+.live.lamp-blink {
+  animation: lamp-blink 1.6s steps(1, end) infinite;
+}
+.live .lamp-blink:nth-of-type(2n) {
+  animation-delay: -0.7s;
+}
+
+@keyframes radar-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes radar-blip {
+  0%, 100% { opacity: 0.25; }
+  8% { opacity: 1; }
+  60% { opacity: 0.45; }
+}
+@keyframes lamp-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live .radar-sweep,
+  .live.radar-sweep,
+  .live .radar-blip,
+  .live.radar-blip,
+  .live .lamp-blink,
+  .live.lamp-blink {
+    animation: none;
+  }
+}
