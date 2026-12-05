@@ -1,0 +1,46 @@
+/* The domino's animated art. Every loop inside an SVG is a class here, and every one runs
+   only under `.live` (on the picture or an ancestor). Transform and opacity only.
+
+   A CSS animation inside an SVG, even paused, promotes its element to a compositor
+   layer on Android. So a picture that isn't `.live` has no animations at all: a table
+   of still tiles costs nothing. `.art-once` (a burst) always plays. */
+.art:not(.live, .live *, .art-once) * {
+  animation: none;
+}
+.art * {
+  animation-play-state: var(--play, paused);
+}
+.live {
+  --play: running;
+}
+
+/* The bulbs on their string, glowing and dimming one after another. */
+.live .bulb,
+.live.bulb {
+  animation: bulb 3.2s ease-in-out infinite;
+}
+@keyframes bulb {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+/* The front door's tile, rocking on a corner. */
+.live .tile-rock,
+.live.tile-rock {
+  transform-origin: 50% 100%;
+  animation: tile-rock 2.8s ease-in-out infinite;
+}
+@keyframes tile-rock {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}

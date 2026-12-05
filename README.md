@@ -26,14 +26,14 @@ as a studio would ship one: a page beside its manifest at
 | `golden-hand/` | `arcade.golden-hand` | 2–8 | اليد الذهبية: a poker-hand run up the eight floors of a 1920s card club: play up to five cards as a hand, count points × mult against each table's target, buy gold charms, tickets and magician's tricks in the shop, face each floor's dealer and his house rule. A room races on the same shuffle (3, 5 or all 8 floors), the furthest wins; without a room, a run alone (eight floors and on) with its reach and biggest play on the platform's boards. A look of its own: an art deco club at night, black lacquer and gold, every card, charm and dealer drawn for it; neutral Arabic, not the arcade's Iraqi. |
 | `fleet/` | `arcade.fleet` | 2 | معركة الأساطيل: two hidden fleets on a 9×9 grid (a battleship, an attack plane, a spy plane, a fighter, a tank), shots called by coordinate; a classic battle (one shot a turn) or an advanced one (three a turn, a missile salvo, an air raid, an artillery blast, a radar scan). Each side on its own phone; without a room, against the computer (الملازم، الرائد، الأدميرال), a classic win's attacks on the platform's board. A look of its own: a command centre at night, radar green and stencil yellow; neutral Arabic. |
 | `ludo/` | `arcade.ludo` | 2–4 | لودو: the classic race round a cross board: a six brings a pawn out, captures send pawns back to their yard, the stars and start squares are safe, home must be reached exactly; house rules for blocks, the bonus rolls and playing on to the last place. Each on their own phone with the computer in the free seats; without a room, against the computer (سهل، متوسط، صعب) or friends passing one phone, a win's turns on the platform's board. A look of its own: the classic printed board on a walnut games table; neutral Arabic. |
-| `domino/` | `arcade.domino` | 2–4 | الدومينو: double-six dominoes, each player on their own phone (the host's phone deals and sends every phone its own hand), or one player against the computer outside a room. A plain game; its source is github.com/haider-majid/domino. |
+| `domino/` | `arcade.domino` | 2–4 | الدومينو: double-six dominoes, draw or block, to 50, 100 or 150 or one round, four as two teams: match an open end, draw or knock when nothing fits, go out first and take the pips left in the other hands. Each on their own phone (the host's phone deals and sends every phone its own hand only) with the computer in the free seats; without a room, against the computer (سهل، متوسط، صعب) or friends passing one phone. A look of its own: a courtyard at night, ivory tiles on a dark terrazzo table under a string of bulbs; neutral Arabic. Rebuilt 2026-12-05 on لودو's kit (version 1 was a plain game). |
 
 ## Two shapes
 
-- **A plain game** (`xo`, `tap`, `domino`): the folder is the page. No build step,
+- **A plain game** (`xo`, `tap`): the folder is the page. No build step,
   nothing loaded from the network; opened from disk in a desktop browser, a
   stand-in bridge keeps it working.
-- **A built game** (the fourteen arcade games): a React + Vite project of its
+- **A built game** (the sixteen arcade games): a React + Vite project of its
   own (`bun install`, `bun run build`, `bun run lint`, `bun run test`), with
   its own `package.json`, `bun.lock`, tests, README and CLAUDE.md. The
   manifest's source is `public/.well-known/`; the build puts the page and
@@ -41,7 +41,7 @@ as a studio would ship one: a page beside its manifest at
   kit (components, the bridge, the host's table, the look); `spot-it` was
   built from منو أكثر واحد؟'s copy, `giant-uno` from `spot-it`'s,
   `backgammon` from `giant-uno`'s, `coup` from `backgammon`'s, `monopoly`
-  from `coup`'s, `outsider-2` and `chess` from `monopoly`'s, `golden-hand` from `chess`'s, `fleet` from `golden-hand`'s with `chess`'s two seats, and `ludo` from `fleet`'s (the logic only: each look is its own). Each holds its own copy cut down to what
+  from `coup`'s, `outsider-2` and `chess` from `monopoly`'s, `golden-hand` from `chess`'s, `fleet` from `golden-hand`'s with `chess`'s two seats, `ludo` from `fleet`'s, and `domino` from `ludo`'s (the logic only: each look is its own). Each holds its own copy cut down to what
   it uses: change the kit in each game that has it. Only `spot-it`'s and
   `reflex`'s copies read the host's clock (`host-clock.ts`, `ping`/`pong` on
   the wire), which a reaction race needs.
@@ -69,8 +69,8 @@ in each game; in a built game through `src/lib/miniapp.ts` and `src/hooks/use-ho
   a surface tapped against the clock carries `data-own-feedback` and answers for
   itself. The game's own turn, a phase moving on, the go, the last seconds of a
   clock, someone joining or dropping use `haptic` and `playSound`, which honour
-  the player's sound switch. `backgammon`, `coup`, `monopoly`, `chess`, `golden-hand`, `fleet` and `ludo` also have their own Web Audio
-  sounds, which that switch does not reach yet (`monopoly`, `chess`, `golden-hand`, `fleet` and `ludo` have their own switch in «أكثر»).
+  the player's sound switch. `backgammon`, `coup`, `monopoly`, `chess`, `golden-hand`, `fleet`, `ludo` and `domino` also have their own Web Audio
+  sounds, which that switch does not reach yet (`monopoly`, `chess`, `golden-hand`, `fleet`, `ludo` and `domino` have their own switch in «أكثر»).
 - **Toasts** are the app's (`showToast`); only one with an action key stays the game's.
   The host's early end of a round is behind `showDialog`.
 - **A game played alone keeps its best on a board** (`../gathering/docs/SCORES.md`):
@@ -85,7 +85,7 @@ in each game; in a built game through `src/lib/miniapp.ts` and `src/hooks/use-ho
 
 The room games take part in the platform's tournaments
 (`../gathering/docs/TOURNAMENTS.md`) through `window.gathering.tournament`.
-Opened outside a room, `xo`, `tap`, `reflex`, `spot-it`, `giant-uno`, `backgammon`, `coup`, `monopoly`, `chess`, `golden-hand`, `fleet` and `ludo` offer «سوّي
+Opened outside a room, `xo`, `tap`, `reflex`, `spot-it`, `giant-uno`, `backgammon`, `coup`, `monopoly`, `chess`, `golden-hand`, `fleet`, `ludo` and `domino` offer «سوّي
 بطولة» and «انضم لبطولة» (any format: they seat two), and the four other
 arcade room games offer a league («سوّي دوري»: they seat three or more, too
 many for a knockout's duels). In a match room each shows a
