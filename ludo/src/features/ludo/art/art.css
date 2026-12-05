@@ -1,0 +1,32 @@
+/* لودو's animated art. Every loop inside an SVG is a class here, and every one runs only
+   under `.live` (on the picture or an ancestor). Transform and opacity only.
+
+   A CSS animation inside an SVG, even paused, promotes its element to a compositor
+   layer on Android. So a picture that isn't `.live` has no animations at all: a board
+   of still pawns costs nothing. `.art-once` (a burst) always plays. */
+.art:not(.live, .live *, .art-once) * {
+  animation: none;
+}
+.art * {
+  animation-play-state: var(--play, paused);
+}
+.live {
+  --play: running;
+}
+
+/* The title's die, rocking on a corner. */
+.live .die-rock,
+.live.die-rock {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: die-rock 2.4s ease-in-out infinite;
+}
+@keyframes die-rock {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}

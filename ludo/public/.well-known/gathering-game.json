@@ -1,0 +1,39 @@
+{
+  "id": "arcade.ludo",
+  "name": "لودو",
+  "version": "1.0.0",
+  "mode": "embedded",
+  "entry": "${PUBLIC_URL}/ludo/",
+  "orientation": "portrait",
+  "splash": true,
+  "publisher": {
+    "tier": "partner",
+    "name": "أركيد گعدة"
+  },
+  "scopes": [
+    "identity:read"
+  ],
+  "permissions": [],
+  "room": {
+    "players": {
+      "min": 2,
+      "max": 4
+    },
+    "host": "authoritative",
+    "pace": "turn",
+    "lan": true,
+    "state": "none",
+    "rejoin": true,
+    "spectators": false
+  },
+  "scores": {
+    "boards": [
+      {
+        "id": "fast",
+        "order": "low",
+        "min": 10,
+        "max": 500
+      }
+    ]
+  }
+}

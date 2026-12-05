@@ -1,0 +1,691 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* Self-hosted Baloo Bhaijaan 2 + IBM Plex Sans Arabic (see src/fonts.css): the same
+   files Google serves, from our own origin, so a game on a Wi-Fi without the
+   internet still paints in its own hand. */
+@import "./fonts.css";
+@import "./features/ludo/art/art.css";
+
+/* One theme ships: the games table. Pinning the variant to a class nobody sets
+   keeps the shadcn primitives' `dark:` utilities inert. */
+@custom-variant dark (&:is(.dark *));
+/* A short phone, or the page under the app's bar: the screens draw their pictures smaller. */
+@custom-variant short (@media (max-height: 720px));
+
+:root {
+  /* لودو's palette: a games table at home. The ground is a walnut table top (kept under
+     the kit's name, palace), the panels dark lacquered wood (velvet), brass is every key a
+     hand reaches for (gold), the board's ivory card is what is printed and written
+     (paper), a fresh green is a good thing (turquoise), red is danger (crimson). The
+     board's four colours are art/palette.ts, and the tokens red, green, yellow and blue. */
+  --palace: #3a2416;
+  --velvet: #24160e;
+  --velvet-raised: #3b2618;
+  --velvet-deep: #170d07;
+  --gold: #f0a83a;
+  --crimson: #e0393e;
+  --parchment: #fbf1e1;
+
+  /* Semantic tokens mapped onto the palette (shadcn-compatible names). */
+  --background: var(--palace);
+  --foreground: var(--parchment);
+  --card: var(--velvet);
+  --card-foreground: var(--parchment);
+  --popover: var(--velvet-raised);
+  --popover-foreground: var(--parchment);
+  /* The hand's reach: a glazed gold key with ink type. */
+  --primary: var(--gold);
+  --primary-foreground: #2a1709;
+  --secondary: var(--velvet-raised);
+  --secondary-foreground: var(--parchment);
+  --muted: #3b2618;
+  --muted-foreground: #d9c6ad;
+  --accent: #5a3a22;
+  --accent-foreground: #ffd58a;
+  --destructive: var(--crimson);
+  --border: rgb(251 241 225 / 0.12);
+  --input: rgb(251 241 225 / 0.18);
+  --ring: var(--gold);
+
+  /* Safe-area insets, indirected so a frame that misreports them can be
+     corrected in one place. Always consume these, never raw env(). */
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  /* Baloo Bhaijaan 2, round like a board game's box: titles, call-outs, the big moments (kit name: decree). */
+  --font-decree: "Baloo Bhaijaan 2", "IBM Plex Sans Arabic", sans-serif;
+  /* The same face for what is printed on the card (kit name: deed). */
+  --font-deed: "Baloo Bhaijaan 2", "IBM Plex Sans Arabic", sans-serif;
+  /* Numbers: Plex's bold digits, steady in a count. */
+  --font-num: "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  /* Font-size-only tokens, px-named, with NO line-height companion. Register
+     every new one in the tailwind-merge font-size group in src/lib/utils.ts. */
+  --text-9: 0.5625rem;
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-12: 0.75rem;
+  --text-13: 0.8125rem;
+  --text-14: 0.875rem;
+  --text-15: 0.9375rem;
+  --text-16: 1rem;
+  --text-17: 1.0625rem;
+  --text-18: 1.125rem;
+  --text-20: 1.25rem;
+  --text-22: 1.375rem;
+  --text-24: 1.5rem;
+  --text-28: 1.75rem;
+  --text-32: 2rem;
+  --text-40: 2.5rem;
+  --text-48: 3rem;
+  --text-64: 4rem;
+
+  /* Radii by role: a toy's soft corners. */
+  --radius-control: 0.5rem; /* 8 — chips, tiles */
+  --radius-button: 0.75rem; /* 12 — keys */
+  --radius-card: 1rem; /* 16 — slabs */
+  --radius-sheet: 1.5rem; /* 24 — sheets */
+  --radius-court: 0.5rem; /* 8 — a playing card */
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Ink: a warm cream on the dark wood. */
+  --color-ink: var(--parchment);
+  --color-ink-soft: #d9c6ad;
+  --color-ink-faint: #a68d74;
+  /* Surfaces: the walnut table, the lacquered panels, a panel lifted under the hand. */
+  --color-palace: var(--palace);
+  --color-palace-lit: #4a2f1d;
+  --color-velvet: var(--velvet);
+  --color-velvet-raised: var(--velvet-raised);
+  --color-velvet-deep: var(--velvet-deep);
+  --color-hairline: rgb(251 241 225 / 0.1);
+  --color-hairline-strong: rgb(251 241 225 / 0.22);
+  /* The board's wooden rim (kit name: lapis): a frame, a well the board sits in. */
+  --color-lapis: #6b4529;
+  --color-lapis-lit: #9a6a42;
+  --color-lapis-deep: #1c100a;
+  --color-glaze: #9a6a42;
+  /* Brass (kit name: gold): every key, the turn's glow. */
+  --color-gold: var(--gold);
+  --color-gold-lit: #ffd58a;
+  --color-gold-deep: #9a5a12;
+  --color-gold-soft: #3d2610;
+  --color-gold-ink: #2a1709;
+  /* Red: danger, a capture, a game lost. */
+  --color-crimson: var(--crimson);
+  --color-crimson-lit: #ff7b72;
+  --color-crimson-deep: #8e1b22;
+  --color-crimson-soft: #3a1412;
+  /* The board's ivory card (kit name: paper): the rules, the results. */
+  --color-paper: #f6efdf;
+  --color-paper-lit: #fffaf0;
+  --color-paper-deep: #e3d6bc;
+  --color-paper-ink: #2a1d14;
+  --color-paper-soft: #7a634e;
+  /* A fresh green (kit name: turquoise): good news, a seat finished, a game to carry on. */
+  --color-turquoise: #3cc489;
+  --color-turquoise-lit: #8ef0bf;
+  --color-turquoise-deep: #17603f;
+  --color-turquoise-soft: #11301f;
+  /* Light wood (kit name: clay): a neutral key. */
+  --color-clay: #8a6a52;
+  --color-clay-lit: #b8977c;
+  --color-clay-deep: #4a3424;
+  /* The die's white (kit name: silver). */
+  --color-silver: #fffaf0;
+  --color-silver-deep: #d8ccb8;
+  /* The board's four colours, for the screens (the art's are art/palette.ts). */
+  --color-red: #e0393e;
+  --color-red-lit: #ff7b72;
+  --color-red-deep: #8e1b22;
+  --color-green: #2c9f4b;
+  --color-green-lit: #73d98a;
+  --color-green-deep: #14592a;
+  --color-yellow: #f4bd1a;
+  --color-yellow-lit: #ffe07a;
+  --color-yellow-deep: #a3730a;
+  --color-blue: #2878dc;
+  --color-blue-lit: #78b4ff;
+  --color-blue-deep: #14478c;
+  /* Status. */
+  --color-jade: #3cc489;
+  --color-jade-soft: #11301f;
+
+  /* Easings: `settle` comes to rest; `out-back` overshoots; `slam` is a stamp. */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-cubic: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+  --ease-slam: cubic-bezier(0.5, 0, 0.75, 0);
+
+  /* ── Motion ────────────────────────────────────────────────────────────────
+     Transform/opacity only, every loop on the compositor.  */
+
+  /* A slab or a line settling into place. `backwards`, not `both`: a kept
+     transform would trap any `position: fixed` child. */
+  --animate-rise-in: rise-in 360ms var(--ease-settle) backwards;
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  /* A panel laid on the table: a short drop and a settle. */
+  --animate-lay-down: lay-down 420ms var(--ease-out-back) backwards;
+  @keyframes lay-down {
+    from {
+      opacity: 0;
+      transform: translateY(-8px) scale(0.94);
+    }
+  }
+  /* A proclamation unrolling: the claim's board when an action is declared. */
+  --animate-unroll: unroll 520ms var(--ease-out-back) backwards;
+  @keyframes unroll {
+    from {
+      opacity: 0;
+      transform: scaleY(0.2) translateY(-12px);
+    }
+    60% {
+      opacity: 1;
+    }
+  }
+  --animate-fade-out: fade-out 520ms ease-in 240ms both;
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* Light running across gold. */
+  --animate-glint: glint 3.6s ease-in-out infinite;
+  @keyframes glint {
+    0%,
+    55% {
+      transform: translateX(-120%) skewX(-18deg);
+    }
+    100% {
+      transform: translateX(220%) skewX(-18deg);
+    }
+  }
+  /* The seat whose turn it is: a slow gold pulse. */
+  --animate-lamp: lamp 2.2s ease-in-out infinite;
+  @keyframes lamp {
+    0%,
+    100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* A refused move, a challenge: the table shakes its head. */
+  --animate-shake: shake 420ms ease-out both;
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-7px) rotate(-0.4deg);
+    }
+    45% {
+      transform: translateX(6px) rotate(0.3deg);
+    }
+    70% {
+      transform: translateX(-3px);
+    }
+  }
+  /* A coup: the whole hall jolts. */
+  --animate-quake: quake 620ms ease-out both;
+  @keyframes quake {
+    0%,
+    100% {
+      transform: translate(0, 0);
+    }
+    10% {
+      transform: translate(-9px, 4px) rotate(-0.6deg);
+    }
+    25% {
+      transform: translate(8px, -5px) rotate(0.5deg);
+    }
+    40% {
+      transform: translate(-6px, 3px);
+    }
+    60% {
+      transform: translate(4px, -2px);
+    }
+    80% {
+      transform: translate(-2px, 1px);
+    }
+  }
+  /* A stamp slammed onto the table, held, then lifted. */
+  --animate-stamp: stamp 1500ms var(--ease-slam) both;
+  @keyframes stamp {
+    0% {
+      opacity: 0;
+      transform: scale(2.4) rotate(-14deg);
+    }
+    16% {
+      opacity: 1;
+      transform: scale(0.94) rotate(-6deg);
+    }
+    24% {
+      transform: scale(1.04) rotate(-6deg);
+    }
+    30% {
+      transform: scale(1) rotate(-6deg);
+    }
+    82% {
+      opacity: 1;
+      transform: scale(1) rotate(-6deg);
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.08) rotate(-6deg) translateY(-8px);
+    }
+  }
+  /* A stamp that stays: «منفي» on a seat. */
+  --animate-stamp-stay: stamp-stay 520ms var(--ease-slam) backwards;
+  @keyframes stamp-stay {
+    from {
+      opacity: 0;
+      transform: scale(2.2) rotate(-24deg);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(0.95) rotate(-12deg);
+    }
+  }
+  /* The ring a stamp throws when it lands. */
+  --animate-shockwave: shockwave 700ms var(--ease-settle) 200ms both;
+  @keyframes shockwave {
+    from {
+      opacity: 0.8;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
+  /* The hall flashing red (a coup) or gold (a crown). */
+  --animate-flash: flash 900ms ease-out both;
+  @keyframes flash {
+    0% {
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  /* «+3» rising off a purse. */
+  --animate-float-up: float-up 1300ms var(--ease-settle) both;
+  @keyframes float-up {
+    0% {
+      opacity: 0;
+      transform: translateY(6px) scale(0.7);
+    }
+    18% {
+      opacity: 1;
+      transform: translateY(-4px) scale(1.1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-34px) scale(1);
+    }
+  }
+  /* A purse's count bumping when coins land in it. */
+  --animate-bump: bump 420ms var(--ease-out-back) both;
+  @keyframes bump {
+    40% {
+      transform: scale(1.35);
+    }
+  }
+  /* The crown dropping onto the winner. */
+  --animate-crown: crown 900ms var(--ease-out-back) backwards;
+  @keyframes crown {
+    0% {
+      opacity: 0;
+      transform: translateY(-60px) rotate(-12deg) scale(1.3);
+    }
+    60% {
+      opacity: 1;
+      transform: translateY(4px) rotate(3deg) scale(1);
+    }
+  }
+  /* Gold leaf falling for the winner (`--x`, `--r` set per leaf). */
+  --animate-leaf: leaf 2600ms ease-in both;
+  @keyframes leaf {
+    0% {
+      opacity: 0;
+      transform: translate(0, -20px) rotate(0deg);
+    }
+    10% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--x, 0px), 420px) rotate(var(--r, 360deg));
+    }
+  }
+  /* Decision windows breathing while they wait on this phone. */
+  --animate-breathe: breathe 1.6s ease-in-out infinite;
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* A king in check: its square flares red, twice. */
+  --animate-flare: flare 900ms ease-out both;
+  @keyframes flare {
+    0%,
+    50% {
+      opacity: 0;
+    }
+    15%,
+    65% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0.55;
+    }
+  }
+  /* A clock in its last seconds. */
+  --animate-urgent: urgent 1s ease-in-out infinite;
+  @keyframes urgent {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+  /* A step's clock running down: a bar drawn back to nothing (its duration set inline). */
+  --animate-drain: drain linear both;
+  @keyframes drain {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+  /* The die waiting to be thrown, rocking in the hand. */
+  --animate-wiggle: wiggle 1.2s ease-in-out infinite;
+  @keyframes wiggle {
+    0%,
+    60%,
+    100% {
+      transform: rotate(0deg);
+    }
+    15% {
+      transform: rotate(-12deg) scale(1.06);
+    }
+    30% {
+      transform: rotate(10deg) scale(1.06);
+    }
+    45% {
+      transform: rotate(-5deg);
+    }
+  }
+  /* The plate whose turn it is: a slow lift and settle. */
+  --animate-bob: bob 1.4s ease-in-out infinite;
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-2px);
+    }
+  }
+  /* A win's headline landing. */
+  --animate-celebrate: celebrate 640ms var(--ease-out-back) backwards;
+  @keyframes celebrate {
+    0% {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.05);
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    /* No sideways scroll, ever: a page wider than the phone slides what is pinned to the screen on iOS. */
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+    background-color: var(--background);
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    -webkit-user-select: none;
+    user-select: none;
+    overscroll-behavior: none;
+  }
+  a,
+  img,
+  svg {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Safe-area padding with a spacing-scale floor: `pb-safe-4` →
+   max(bottom-inset, 1rem). Always these, never raw env(). */
+@utility pt-safe-* {
+  padding-top: max(var(--safe-top), --spacing(--value(number)));
+}
+@utility pb-safe-* {
+  padding-bottom: max(var(--safe-bottom), --spacing(--value(number)));
+}
+
+/* The ground: a walnut table top, its grain running across, a lamp's warm pool from
+   above. Never animated. */
+@utility palace-ground {
+  background-color: var(--palace);
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, rgb(255 196 120 / 0.14), transparent 65%),
+    radial-gradient(110% 50% at 50% 110%, rgb(0 0 0 / 0.35), transparent 70%),
+    repeating-linear-gradient(176deg, rgb(255 220 170 / 0.035) 0 2px, transparent 2px 9px, rgb(0 0 0 / 0.05) 9px 11px, transparent 11px 23px);
+}
+
+/* A lacquered wooden panel: a lit top edge, a faint grain. */
+@utility wood-face {
+  background-color: var(--velvet);
+  background-image:
+    linear-gradient(180deg, rgb(255 220 180 / 0.08), transparent 40%),
+    repeating-linear-gradient(92deg, rgb(255 220 170 / 0.025) 0 1px, transparent 1px 7px);
+}
+
+/* A dark band (kit name: lapis): a big moment's plate. */
+@utility lapis-face {
+  background-color: var(--color-lapis-deep);
+  background-image:
+    linear-gradient(180deg, rgb(255 220 180 / 0.09), transparent 50%),
+    repeating-linear-gradient(92deg, rgb(255 220 170 / 0.03) 0 1px, transparent 1px 6px);
+}
+
+/* A slab: a lit top edge, a soft fall of shadow. */
+@utility shadow-slab {
+  box-shadow:
+    inset 0 1px 0 rgb(255 220 180 / 0.1),
+    0 1px 0 rgb(0 0 0 / 0.45),
+    0 14px 30px -16px rgb(0 0 0 / 0.75);
+}
+/* A key: polished face, the darker lip it presses into. */
+@utility shadow-key {
+  box-shadow:
+    inset 0 1px 0 rgb(255 245 220 / 0.4),
+    inset 0 -2px 0 rgb(0 0 0 / 0.2),
+    0 3px 0 rgb(0 0 0 / 0.4),
+    0 10px 18px -10px rgb(0 0 0 / 0.65);
+}
+@utility shadow-key-pressed {
+  box-shadow:
+    inset 0 1px 0 rgb(255 245 220 / 0.3),
+    inset 0 2px 4px rgb(0 0 0 / 0.28),
+    0 1px 0 rgb(0 0 0 / 0.4);
+}
+/* A card or a deed lying on the table. */
+@utility shadow-court {
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.5),
+    0 10px 22px -10px rgb(0 0 0 / 0.85);
+}
+/* Brass, lit from above: the face of every key a hand reaches for. */
+@utility gold-face {
+  background-image: linear-gradient(180deg, #ffd58a 0%, #f0a83a 52%, #9a5a12 100%);
+}
+@utility crimson-face {
+  background-image: linear-gradient(180deg, #ff7b72 0%, #e0393e 55%, #8e1b22 100%);
+}
+/* A fresh green, lit from above (kit name: turquoise). */
+@utility turquoise-face {
+  background-image: linear-gradient(180deg, #8ef0bf 0%, #3cc489 55%, #17603f 100%);
+}
+/* Light wood, lit from above (kit name: clay): a neutral key. */
+@utility clay-face {
+  background-image: linear-gradient(180deg, #b8977c 0%, #8a6a52 55%, #4a3424 100%);
+}
+/* The board's ivory card (kit name: paper). */
+@utility paper-face {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.45), transparent 60%);
+  color: var(--color-paper-ink);
+}
+/* The four colours in a row (kit name: inlay): a big moment's edge. */
+@utility inlay-face {
+  background-image: linear-gradient(90deg, #e0393e 0 25%, #2c9f4b 25% 50%, #f4bd1a 50% 75%, #2878dc 75% 100%);
+}
+/* A seat's own colour, lit from above. */
+@utility red-face {
+  background-image: linear-gradient(180deg, #ff7b72 0%, #e0393e 55%, #8e1b22 100%);
+}
+@utility green-face {
+  background-image: linear-gradient(180deg, #73d98a 0%, #2c9f4b 55%, #14592a 100%);
+}
+@utility yellow-face {
+  background-image: linear-gradient(180deg, #ffe07a 0%, #f4bd1a 55%, #a3730a 100%);
+}
+@utility blue-face {
+  background-image: linear-gradient(180deg, #78b4ff 0%, #2878dc 55%, #14478c 100%);
+}
+
+/* A gradient stop in a token colour: `<stop className="stop-gold-lit" />`. */
+@utility stop-* {
+  stop-color: --value(--color-*);
+}
+
+/* A paper ribbon's swallow-tailed ends. */
+@utility ribbon-cut {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.75rem) 50%, 100% 100%, 0 100%, 0.75rem 50%);
+}
+
+/* Bottom-sheet ceiling. */
+@utility max-h-sheet {
+  max-height: 85dvh;
+}
+
+/* Stagger a one-off entrance: `animation-delay-150` → 150ms. */
+@utility animation-delay-* {
+  animation-delay: calc(--value(integer) * 1ms);
+}
+
+/* Wide screens: the app is framed as a phone-width card with a 1rem margin,
+   and its <main> becomes the scroller. */
+@utility h-shell {
+  height: calc(100dvh - 2rem);
+}
+
+/* 3D card flips: the parent keeps its children's depth; a face hides its back. */
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+@utility backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+@utility perspective-card {
+  perspective: 700px;
+}
+
+/* Baloo is drawn at its own 800 (a variable font): the titles never take a faked weight. */
+@layer utilities {
+  .font-decree {
+    font-weight: 800;
+    font-synthesis-weight: none;
+  }
+  .text-outline {
+    paint-order: stroke fill;
+    -webkit-text-stroke: 0.14em var(--color-paper-ink);
+  }
+}
